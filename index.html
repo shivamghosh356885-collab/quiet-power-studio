@@ -3,18 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Quiet Power Studio (v1.3)</title>
+  <title>Quiet Power Studio (v1.4)</title>
   <style>
     :root {
       --bg: #050608;
-      --bg-glow: rgba(148, 163, 184, 0.08);
-      --card: rgba(16, 18, 24, 0.85);
-      --card-solid: #101218;
+      --card: rgba(16, 18, 24, 0.88);
       --border: rgba(255, 255, 255, 0.09);
       --border-strong: rgba(255, 255, 255, 0.16);
       --text: #f8fafc;
       --muted: #94a3b8;
-      --accent: #f1f5f9;
       --accent-gold: #d4af37;
       --input-bg: #090a0e;
     }
@@ -41,7 +38,7 @@
       align-items: center;
       justify-content: space-between;
       padding: 14px 20px;
-      background: rgba(5, 6, 8, 0.82);
+      background: rgba(5, 6, 8, 0.85);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
@@ -99,10 +96,7 @@
       }
     }
 
-    .stack {
-      display: grid;
-      gap: 16px;
-    }
+    .stack { display: grid; gap: 16px; }
 
     .panel {
       background: var(--card);
@@ -165,9 +159,7 @@
     }
 
     input::placeholder,
-    textarea::placeholder {
-      color: #475569;
-    }
+    textarea::placeholder { color: #475569; }
 
     input:focus, select:focus, textarea:focus {
       outline: none;
@@ -196,6 +188,7 @@
       background: #171b24;
       border: 1px solid var(--border-strong);
       color: var(--text);
+      flex: 1 1 140px;
     }
 
     button:hover {
@@ -203,9 +196,7 @@
       border-color: rgba(255, 255, 255, 0.28);
     }
 
-    button:active {
-      transform: scale(0.985);
-    }
+    button:active { transform: scale(0.985); }
 
     button.primary {
       background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
@@ -213,14 +204,23 @@
       border: none;
     }
 
-    button.primary:hover {
-      background: linear-gradient(135deg, #ffffff 0%, #f1f5f9 100%);
-    }
-
     button.gold {
       background: linear-gradient(135deg, #e5c158 0%, #c49b28 100%);
       color: #090a0f;
       border: none;
+    }
+
+    .audio-box {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px dashed rgba(212, 175, 55, 0.35);
+    }
+
+    .audio-box input[type="file"] {
+      padding: 8px;
+      font-size: 12px;
     }
 
     .stage-wrap {
@@ -268,7 +268,7 @@
       <div class="brand-dot"></div>
       <div class="brand">Quiet Power Studio</div>
     </div>
-    <div id="versionBadge" class="version-badge">v1.3</div>
+    <div id="versionBadge" class="version-badge">v1.4</div>
   </header>
 
   <main class="layout">
@@ -276,7 +276,7 @@
       <!-- 1. Script & Voice -->
       <section class="panel">
         <div class="panel-header">
-          <h2 class="panel-title">Script &amp; Voice</h2>
+          <h2 class="panel-title">Script &amp; Voice (Audio Fixed)</h2>
           <span class="step-pill">Step 1</span>
         </div>
 
@@ -308,7 +308,18 @@
           </div>
         </div>
 
+        <!-- Real Browser Audio Preview + Optional MP3/WAV Mixer -->
+        <div class="audio-box">
+          <label for="audioUpload">Optional: Upload Voiceover (.mp3 / .wav) to Burn into Export</label>
+          <input id="audioUpload" type="file" accept="audio/*" />
+          <div class="hint" style="text-align:left; margin-top:6px;">
+            If no file is uploaded, <b>Speak Preview</b> uses your device's built-in voice (Hindi/English), and <b>Export WebM</b> includes a subtle dark ambient pulse so your video always has sound.
+          </div>
+        </div>
+
         <div class="btn-row">
+          <button id="speakBtn" type="button">Speak Preview</button>
+          <button id="stopSpeakBtn" type="button">Stop Audio</button>
           <button id="useInVideoBtn" class="primary" type="button">Use Script in Video</button>
         </div>
       </section>
@@ -351,7 +362,7 @@
 
         <div class="btn-row">
           <button id="previewBtn" type="button">Preview Animation</button>
-          <button id="exportBtn" class="gold" type="button">Export WebM (1080×1920)</button>
+          <button id="exportBtn" class="gold" type="button">Export WebM (Video + Audio)</button>
         </div>
         <div id="statusText" class="status"></div>
       </section>
@@ -371,7 +382,7 @@
   </main>
 
   <script>
-    const APP_VERSION = "v1.3";
+    const APP_VERSION = "v1.4";
     document.getElementById("versionBadge").textContent = APP_VERSION;
     document.title = `Quiet Power Studio (${APP_VERSION})`;
 
@@ -386,9 +397,91 @@
     const watermarkPosEl = document.getElementById("watermarkPos");
     const handleInputEl = document.getElementById("handleInput");
     const durationInput = document.getElementById("durationInput");
+    const audioUpload = document.getElementById("audioUpload");
     const statusText = document.getElementById("statusText");
 
     let animId = null;
+    let uploadedAudioBuffer = null;
+    let audioCtx = null;
+
+    function getAudioContext() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AC();
+      }
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    }
+
+    audioUpload.addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) {
+        uploadedAudioBuffer = null;
+        return;
+      }
+      try {
+        const ac = getAudioContext();
+        const arr = await file.arrayBuffer();
+        uploadedAudioBuffer = await ac.decodeAudioData(arr);
+        durationInput.value = Math.min(60, Math.max(5, Math.ceil(uploadedAudioBuffer.duration)));
+        statusText.textContent = `Audio loaded: ${file.name} (${uploadedAudioBuffer.duration.toFixed(1)}s)`;
+      } catch (err) {
+        uploadedAudioBuffer = null;
+        statusText.textContent = "Could not decode audio file. Try MP3 or WAV.";
+      }
+    });
+
+    function getVoiceTuning(preset) {
+      const map = {
+        Charon: { pitch: 0.72, rate: 0.88 },
+        Orus: { pitch: 0.82, rate: 0.84 },
+        Fenrir: { pitch: 0.78, rate: 0.98 },
+        Algenib: { pitch: 0.68, rate: 0.82 },
+        Sadaltager: { pitch: 0.90, rate: 0.94 },
+        Zubenelgenubi: { pitch: 0.65, rate: 0.78 },
+        Rasalgethi: { pitch: 0.86, rate: 0.90 },
+        Kore: { pitch: 1.02, rate: 0.90 },
+        Aoede: { pitch: 1.08, rate: 0.92 }
+      };
+      return map[preset] || { pitch: 0.85, rate: 0.9 };
+    }
+
+    function speakText(text) {
+      const clean = (text || "").trim();
+      if (!clean) {
+        statusText.textContent = "Type a script first to hear Speak Preview.";
+        return;
+      }
+      if (!("speechSynthesis" in window)) {
+        statusText.textContent = "Device browser doesn't support Speech Synthesis.";
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(clean);
+      const hasHindi = /[ऀ-ॿ]/.test(clean);
+      utter.lang = hasHindi ? "hi-IN" : "en-US";
+      const tuning = getVoiceTuning(voicePresetEl.value);
+      utter.pitch = tuning.pitch;
+      utter.rate = tuning.rate;
+
+      const voices = window.speechSynthesis.getVoices();
+      const preferred = voices.find(v => v.lang && v.lang.toLowerCase().startsWith(hasHindi ? "hi" : "en"));
+      if (preferred) utter.voice = preferred;
+
+      utter.onstart = () => { statusText.textContent = `Speaking (${utter.lang}, ${voicePresetEl.value})...`; };
+      utter.onend = () => { statusText.textContent = "Audio preview finished."; };
+      utter.onerror = () => { statusText.textContent = "Audio preview stopped or blocked by browser."; };
+      window.speechSynthesis.speak(utter);
+    }
+
+    document.getElementById("speakBtn").addEventListener("click", () => {
+      speakText(scriptInput.value || hookInput.value);
+    });
+
+    document.getElementById("stopSpeakBtn").addEventListener("click", () => {
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      statusText.textContent = "Audio stopped.";
+    });
 
     function wrapText(text, x, y, maxWidth, lineHeight) {
       const words = (text || "").split(/\s+/);
@@ -416,7 +509,7 @@
       ctx.lineWidth = 7;
 
       let x = canvas.width * 0.5;
-      let y = 240; // Below YouTube Shorts top-left back arrow
+      let y = 240;
       ctx.textAlign = "center";
 
       if (zone === "top-right-safe") {
@@ -558,11 +651,48 @@
 
     document.getElementById("exportBtn").addEventListener("click", () => {
       const durationSec = Math.max(5, Math.min(60, Number(durationInput.value) || 18));
-      const stream = canvas.captureStream(30);
-      const recorder = new MediaRecorder(stream, { mimeType: "video/webm;codecs=vp9" });
+      const videoStream = canvas.captureStream(30);
+      const ac = getAudioContext();
+      const dest = ac.createMediaStreamDestination();
+
+      let stopAudio = () => {};
+      if (uploadedAudioBuffer) {
+        const src = ac.createBufferSource();
+        src.buffer = uploadedAudioBuffer;
+        src.connect(dest);
+        src.connect(ac.destination);
+        src.start(0);
+        stopAudio = () => { try { src.stop(); } catch (_) {} };
+      } else {
+        // Subtle dark ambient drone so exported WebM always carries a valid audio track
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = "sine";
+        osc.frequency.value = 65;
+        gain.gain.value = 0.08;
+        osc.connect(gain);
+        gain.connect(dest);
+        osc.start();
+        stopAudio = () => { try { osc.stop(); } catch (_) {} };
+      }
+
+      const combinedStream = new MediaStream([
+        ...videoStream.getVideoTracks(),
+        ...dest.stream.getAudioTracks()
+      ]);
+
+      const mimeOptions = [
+        "video/webm;codecs=vp9,opus",
+        "video/webm;codecs=vp8,opus",
+        "video/webm"
+      ];
+      const mimeType = mimeOptions.find(m => MediaRecorder.isTypeSupported(m)) || "";
+      const recorder = new MediaRecorder(combinedStream, mimeType ? { mimeType } : undefined);
       const chunks = [];
+
       recorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
       recorder.onstop = () => {
+        stopAudio();
         const blob = new Blob(chunks, { type: "video/webm" });
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
@@ -570,9 +700,10 @@
         a.download = `quiet-power-${styleModeEl.value}-${APP_VERSION}.webm`;
         a.click();
         URL.revokeObjectURL(url);
-        statusText.textContent = "Export complete (.webm downloaded).";
+        statusText.textContent = "Export complete (video + audio .webm downloaded).";
       };
-      statusText.textContent = `Recording ${durationSec}s WebM...`;
+
+      statusText.textContent = `Recording ${durationSec}s WebM with audio...`;
       startPreview();
       recorder.start();
       setTimeout(() => recorder.stop(), durationSec * 1000);
