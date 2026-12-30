@@ -3,220 +3,496 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Quiet Power Studio (v1.2)</title>
+  <title>Quiet Power Studio (v1.3)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #07080c;
-      --card: #11131a;
-      --border: #232734;
-      --text: #f3f4f6;
-      --muted: #9ca3af;
-      --accent: #e5e7eb;
+      --bg: #050608;
+      --bg-glow: #111524;
+      --surface: rgba(16, 18, 26, 0.78);
+      --surface-elevated: rgba(24, 28, 40, 0.85);
+      --border: rgba(255, 255, 255, 0.08);
+      --border-focus: rgba(255, 255, 255, 0.24);
+      --text: #f8fafc;
+      --muted: #8b94a7;
+      --accent: #f8fafc;
+      --accent-soft: rgba(255, 255, 255, 0.08);
+      --indigo: #818cf8;
+      --radius: 16px;
+      --radius-sm: 10px;
     }
+
     * { box-sizing: border-box; }
-    body {
+
+    html, body {
       margin: 0;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
+      padding: 0;
+      min-height: 100%;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(900px 500px at 15% -10%, rgba(99, 102, 241, 0.14), transparent 60%),
+        radial-gradient(700px 420px at 90% 10%, rgba(148, 163, 184, 0.08), transparent 60%),
+        var(--bg);
       color: var(--text);
-      padding-bottom: 40px;
+      -webkit-font-smoothing: antialiased;
     }
+
+    /* Sticky Topbar */
     .topbar {
       position: sticky;
       top: 0;
-      z-index: 20;
+      z-index: 30;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 12px 16px;
-      background: rgba(7, 8, 12, 0.92);
-      backdrop-filter: blur(8px);
+      padding: 14px 20px;
+      background: rgba(5, 6, 8, 0.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
     }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--text);
+      box-shadow: 0 0 14px rgba(255, 255, 255, 0.7);
+    }
+
     .brand {
-      font-weight: 800;
-      font-size: 16px;
-      letter-spacing: 0.02em;
-    }
-    .version-badge {
-      font-size: 12px;
+      font-family: 'Space Grotesk', sans-serif;
       font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: #1d2230;
-      border: 1px solid #30374d;
-      color: #f9fafb;
+      font-size: 16px;
+      letter-spacing: 0.03em;
     }
-    .container {
-      max-width: 960px;
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+      margin-left: 2px;
+    }
+
+    .version-badge {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(255,255,255,0.12), rgba(255,255,255,0.04));
+      border: 1px solid rgba(255,255,255,0.16);
+      color: var(--text);
+    }
+
+    /* Main Split Workspace */
+    .workspace {
+      max-width: 1120px;
       margin: 0 auto;
-      padding: 16px;
+      padding: 20px 16px 48px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+      .preview-col {
+        order: 2;
+      }
+    }
+
+    .controls-col {
       display: grid;
       gap: 16px;
     }
+
     .panel {
-      background: var(--card);
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px;
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
     }
-    .panel h2 {
-      margin: 0 0 12px;
-      font-size: 14px;
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .panel-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.09em;
       color: var(--muted);
+      margin: 0;
     }
+
+    .step-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
     .row {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
       gap: 12px;
     }
+
     label {
       display: block;
-      font-size: 12px;
+      font-size: 11.5px;
+      font-weight: 500;
       color: var(--muted);
       margin-bottom: 6px;
+      letter-spacing: 0.02em;
     }
-    input, select, textarea, button {
+
+    input, select, textarea {
       width: 100%;
-      border-radius: 10px;
+      border-radius: var(--radius-sm);
       border: 1px solid var(--border);
-      background: #0b0d13;
+      background: rgba(8, 10, 15, 0.9);
       color: var(--text);
-      padding: 10px 12px;
-      font-size: 14px;
+      padding: 11px 13px;
+      font-size: 13.5px;
       font-family: inherit;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
     }
+
+    input::placeholder,
+    textarea::placeholder {
+      color: #525b6e;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.06);
+    }
+
     textarea {
-      min-height: 92px;
+      min-height: 90px;
       resize: vertical;
-      line-height: 1.4;
+      line-height: 1.5;
     }
+
+    /* Visual Mode Cards */
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .mode-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 12px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(10, 12, 18, 0.72);
+      cursor: pointer;
+      transition: all 0.18s ease;
+      text-align: left;
+    }
+
+    .mode-card:hover {
+      border-color: rgba(255, 255, 255, 0.2);
+      background: rgba(22, 26, 36, 0.85);
+    }
+
+    .mode-card.active {
+      border-color: rgba(255, 255, 255, 0.65);
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.12), rgba(99, 102, 241, 0.08));
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.2) inset;
+    }
+
+    .mode-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .mode-desc {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* Buttons */
     .btn-row {
       display: flex;
       gap: 10px;
-      margin-top: 12px;
+      margin-top: 14px;
       flex-wrap: wrap;
     }
+
     button {
-      cursor: pointer;
-      font-weight: 700;
-      background: #1c212e;
+      flex: 1;
+      min-width: 140px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
       color: var(--text);
-      border: 1px solid #2e3548;
+      padding: 11px 14px;
+      font-size: 13.5px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.18s ease, border-color 0.18s ease;
     }
+
+    button:hover {
+      border-color: rgba(255, 255, 255, 0.22);
+      background: rgba(34, 39, 54, 0.95);
+    }
+
+    button:active {
+      transform: scale(0.985);
+    }
+
     button.primary {
-      background: var(--accent);
-      color: #090a0f;
+      background: var(--text);
+      color: #07080b;
       border: none;
+      font-weight: 700;
     }
+
+    button.primary:hover {
+      background: #e2e8f0;
+    }
+
+    .btn-ghost {
+      flex: 0 0 auto;
+      min-width: auto;
+      padding: 7px 11px;
+      font-size: 11.5px;
+      color: var(--muted);
+      background: transparent;
+      border: 1px solid var(--border);
+    }
+
+    .status {
+      font-size: 12px;
+      color: #a5b4fc;
+      min-height: 18px;
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Preview Column */
+    .preview-col {
+      position: sticky;
+      top: 76px;
+    }
+
     .stage-wrap {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
     }
-    canvas {
+
+    .phone-frame {
+      position: relative;
       width: 100%;
       max-width: 340px;
+      padding: 10px;
+      border-radius: 26px;
+      background: linear-gradient(160deg, rgba(255,255,255,0.12), rgba(255,255,255,0.02));
+      border: 1px solid rgba(255,255,255,0.12);
+      box-shadow: 0 28px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
       aspect-ratio: 9 / 16;
-      border-radius: 16px;
-      border: 1px solid var(--border);
+      border-radius: 18px;
       background: #050608;
     }
-    .hint {
+
+    .toggle-row {
+      width: 100%;
+      max-width: 340px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
       font-size: 12px;
       color: var(--muted);
-      text-align: center;
+      padding: 2px 4px;
     }
-    .status {
-      font-size: 12px;
-      color: #93c5fd;
-      min-height: 18px;
-      margin-top: 8px;
+
+    .switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .switch input {
+      width: auto;
+      margin: 0;
+      accent-color: #f8fafc;
+    }
+
+    .hint {
+      font-size: 11.5px;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.45;
+      max-width: 320px;
     }
   </style>
 </head>
 <body>
   <header class="topbar">
-    <div class="brand">Quiet Power Studio</div>
-    <div id="versionBadge" class="version-badge">v1.2</div>
+    <div class="brand-group">
+      <div class="brand-dot"></div>
+      <div class="brand">Quiet Power Studio</div>
+      <span class="brand-sub">9:16 Builder</span>
+    </div>
+    <div id="versionBadge" class="version-badge">v1.3</div>
   </header>
 
-  <main class="container">
-    <!-- Voice / Script Section (Classic) -->
-    <section class="panel">
-      <h2>1. Script &amp; Voice</h2>
-      <label for="scriptInput">Script Text (Hindi or English)</label>
-      <textarea id="scriptInput">Fake friends don't leave when you fail—they expose themselves the second you get confident.</textarea>
-      <div class="row" style="margin-top: 12px;">
-        <div>
-          <label for="voicePreset">Voice Preset</label>
-          <select id="voicePreset">
-            <option value="Charon">Dark Authority (Charon)</option>
-            <option value="Orus">Deep Calm (Orus)</option>
-            <option value="Fenrir">Sharp Contrast (Fenrir)</option>
-          </select>
+  <main class="workspace">
+    <!-- Left Controls Column -->
+    <div class="controls-col">
+      <!-- 1. Script & Voice -->
+      <section class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title"><span class="step-pill">1</span> Script &amp; Voice</h2>
+          <button id="clearAllBtn" class="btn-ghost" type="button">Clear Fields</button>
         </div>
-        <div>
-          <label for="durationInput">Video Length (Seconds)</label>
-          <input id="durationInput" type="number" min="5" max="60" value="18" />
-        </div>
-      </div>
-      <div class="btn-row">
-        <button id="useInVideoBtn" class="primary" type="button">Use Script in Video</button>
-      </div>
-    </section>
+        <label for="scriptInput">Script Text (English or Hindi)</label>
+        <textarea id="scriptInput" placeholder="Paste your Shorts script here..."></textarea>
 
-    <!-- Video Section (Older Layout + New 3D & Safe-Zone Options) -->
-    <section class="panel">
-      <h2>2. Video Builder</h2>
-      <div class="row">
-        <div>
-          <label for="styleMode">3D Visual Mode</label>
-          <select id="styleMode">
-            <option value="doodle">Dark Doodle (Classic)</option>
-            <option value="clay3d">3D Matte Clay Objects</option>
-            <option value="iso3d">Isometric 3D Room</option>
-            <option value="type3d">3D Kinetic Type</option>
-          </select>
+        <div class="row" style="margin-top: 12px;">
+          <div>
+            <label for="voicePreset">Voice Preset</label>
+            <select id="voicePreset">
+              <option value="Charon">Dark Authority (Charon)</option>
+              <option value="Orus">Deep Calm (Orus)</option>
+              <option value="Fenrir">Sharp Contrast (Fenrir)</option>
+            </select>
+          </div>
+          <div>
+            <label for="durationInput">Video Length (Seconds)</label>
+            <input id="durationInput" type="number" min="5" max="60" value="18" />
+          </div>
         </div>
-        <div>
-          <label for="watermarkPos">Watermark Safe Zone</label>
-          <select id="watermarkPos">
-            <option value="top-center-safe">Top Center Below Arrow (Recommended)</option>
-            <option value="top-right-safe">Top Right Below Icons</option>
-            <option value="bottom-left-safe">Lower-Mid Left (Above Title)</option>
-          </select>
+
+        <div class="btn-row">
+          <button id="useInVideoBtn" class="primary" type="button">Use Script in Video</button>
         </div>
-        <div>
-          <label for="handleInput">Channel Handle / Watermark</label>
-          <input id="handleInput" value="@quietpowerdaily022" />
+      </section>
+
+      <!-- 2. Video Builder -->
+      <section class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title"><span class="step-pill">2</span> Video Builder</h2>
         </div>
-      </div>
 
-      <div style="margin-top: 12px;">
-        <label for="hookInput">On-Screen Caption / Hook</label>
-        <textarea id="hookInput">The moment someone interrupts you, freeze.</textarea>
-      </div>
+        <label>3D Visual Mode</label>
+        <div class="mode-grid" id="modeGrid" style="margin-bottom: 14px;">
+          <button type="button" class="mode-card active" data-mode="doodle">
+            <span class="mode-name">Dark Doodle</span>
+            <span class="mode-desc">Classic minimalist silhouette</span>
+          </button>
+          <button type="button" class="mode-card" data-mode="clay3d">
+            <span class="mode-name">3D Matte Clay</span>
+            <span class="mode-desc">Soft-lit floating sphere</span>
+          </button>
+          <button type="button" class="mode-card" data-mode="iso3d">
+            <span class="mode-name">Isometric 3D Room</span>
+            <span class="mode-desc">Angled perspective stage</span>
+          </button>
+          <button type="button" class="mode-card" data-mode="type3d">
+            <span class="mode-name">3D Kinetic Type</span>
+            <span class="mode-desc">Extruded pulsing title</span>
+          </button>
+        </div>
 
-      <div class="btn-row">
-        <button id="previewBtn" type="button">Preview Animation</button>
-        <button id="exportBtn" class="primary" type="button">Export WebM (1080×1920)</button>
-      </div>
-      <div id="statusText" class="status"></div>
-    </section>
+        <div class="row">
+          <div>
+            <label for="watermarkPos">Watermark Safe Zone</label>
+            <select id="watermarkPos">
+              <option value="top-center-safe">Top Center Below Arrow (Recommended)</option>
+              <option value="top-right-safe">Top Right Below Icons</option>
+              <option value="bottom-left-safe">Lower-Mid Left (Above Title)</option>
+            </select>
+          </div>
+          <div>
+            <label for="handleInput">Channel Handle / Watermark</label>
+            <input id="handleInput" placeholder="@yourhandle" />
+          </div>
+        </div>
 
-    <!-- Preview Canvas -->
-    <section class="panel stage-wrap">
-      <canvas id="studioCanvas" width="1080" height="1920"></canvas>
-      <div class="hint">Safe-zone watermark stays clear of the YouTube Shorts top-left back arrow, right-side icons, and bottom title bar.</div>
-    </section>
+        <div style="margin-top: 12px;">
+          <label for="hookInput">On-Screen Caption / Hook</label>
+          <textarea id="hookInput" placeholder="Enter your on-screen hook or caption..."></textarea>
+        </div>
+
+        <div class="btn-row">
+          <button id="previewBtn" type="button">Preview Animation</button>
+          <button id="exportBtn" class="primary" type="button">Export WebM (1080×1920)</button>
+        </div>
+        <div id="statusText" class="status"></div>
+      </section>
+    </div>
+
+    <!-- Right Live Preview Column -->
+    <div class="preview-col">
+      <section class="panel stage-wrap">
+        <div class="phone-frame">
+          <canvas id="studioCanvas" width="1080" height="1920"></canvas>
+        </div>
+        <div class="toggle-row">
+          <label class="switch" for="safeGuideToggle">
+            <input type="checkbox" id="safeGuideToggle" />
+            <span>Show Shorts Safe-Zone Guide</span>
+          </label>
+          <span>1080 × 1920</span>
+        </div>
+        <div class="hint">Guides are hidden automatically when exporting WebM so your final Short stays clean.</div>
+      </section>
+    </div>
   </main>
 
   <script>
-    const APP_VERSION = "v1.2";
+    const APP_VERSION = "v1.3";
     document.getElementById("versionBadge").textContent = APP_VERSION;
     document.title = `Quiet Power Studio (${APP_VERSION})`;
 
@@ -225,13 +501,25 @@
 
     const scriptInput = document.getElementById("scriptInput");
     const hookInput = document.getElementById("hookInput");
-    const styleModeEl = document.getElementById("styleMode");
     const watermarkPosEl = document.getElementById("watermarkPos");
     const handleInputEl = document.getElementById("handleInput");
     const durationInput = document.getElementById("durationInput");
+    const safeGuideToggle = document.getElementById("safeGuideToggle");
     const statusText = document.getElementById("statusText");
+    const modeCards = document.querySelectorAll(".mode-card");
 
+    let currentMode = "doodle";
     let animId = null;
+    let isExporting = false;
+
+    modeCards.forEach((card) => {
+      card.addEventListener("click", () => {
+        modeCards.forEach((c) => c.classList.remove("active"));
+        card.classList.add("active");
+        currentMode = card.dataset.mode;
+        drawFrame(performance.now());
+      });
+    });
 
     function wrapText(text, x, y, maxWidth, lineHeight) {
       const words = (text || "").split(/\s+/);
@@ -248,28 +536,59 @@
       }
       if (line.trim()) lines.push(line.trim());
       const startY = y - ((lines.length - 1) * lineHeight) / 2;
-      lines.forEach((l, idx) => ctx.fillText(l, x, startY + idx * lineHeight));
+      lines.forEach((l, idx) => {
+        ctx.strokeText(l, x, startY + idx * lineHeight);
+        ctx.fillText(l, x, startY + idx * lineHeight);
+      });
+    }
+
+    function drawSafeGuide() {
+      ctx.save();
+      ctx.strokeStyle = "rgba(129, 140, 248, 0.45)";
+      ctx.fillStyle = "rgba(129, 140, 248, 0.08)";
+      ctx.setLineDash([12, 10]);
+      ctx.lineWidth = 3;
+
+      // Top Shorts header / back arrow danger zone
+      ctx.fillRect(0, 0, canvas.width, 190);
+      ctx.strokeRect(2, 2, canvas.width - 4, 188);
+
+      // Right-side icons danger zone
+      ctx.fillRect(canvas.width - 170, 900, 170, 700);
+      ctx.strokeRect(canvas.width - 170, 900, 168, 700);
+
+      // Bottom title / description danger zone
+      ctx.fillRect(0, 1590, canvas.width, 330);
+      ctx.strokeRect(2, 1590, canvas.width - 4, 328);
+
+      ctx.setLineDash([]);
+      ctx.font = "600 24px system-ui, sans-serif";
+      ctx.fillStyle = "rgba(199, 210, 254, 0.85)";
+      ctx.textAlign = "center";
+      ctx.fillText("YOUTUBE TOP UI", canvas.width * 0.5, 110);
+      ctx.fillText("YOUTUBE BOTTOM UI", canvas.width * 0.5, 1760);
+      ctx.restore();
     }
 
     function drawSafeWatermark(text, zone) {
+      if (!text) return;
       ctx.save();
-      ctx.font = "600 32px system-ui, sans-serif";
-      ctx.fillStyle = "rgba(255, 255, 255, 0.78)";
-      ctx.strokeStyle = "rgba(0, 0, 0, 0.7)";
+      ctx.font = "600 32px 'Inter', system-ui, sans-serif";
+      ctx.fillStyle = "rgba(248, 250, 252, 0.78)";
+      ctx.strokeStyle = "rgba(0, 0, 0, 0.72)";
       ctx.lineWidth = 7;
 
-      // Safe zone coordinates for 1080x1920 Shorts
       let x = canvas.width * 0.5;
-      let y = 240; // Below top-left YouTube back arrow
+      let y = 248; // Safely below top-left YouTube back arrow
       ctx.textAlign = "center";
 
       if (zone === "top-right-safe") {
         x = canvas.width - 210;
-        y = 265;
+        y = 268;
         ctx.textAlign = "right";
       } else if (zone === "bottom-left-safe") {
         x = 76;
-        y = 1465;
+        y = 1490;
         ctx.textAlign = "left";
       }
 
@@ -282,18 +601,17 @@
       const w = canvas.width;
       const h = canvas.height;
       const t = timeMs * 0.001;
-      const mode = styleModeEl.value;
 
-      // Classic dark radial studio background
-      const bg = ctx.createRadialGradient(w * 0.5, h * 0.42, 80, w * 0.5, h * 0.5, h * 0.75);
-      bg.addColorStop(0, "#1a1e29");
+      // Dark studio radial gradient
+      const bg = ctx.createRadialGradient(w * 0.5, h * 0.42, 60, w * 0.5, h * 0.5, h * 0.76);
+      bg.addColorStop(0, "#1b2030");
       bg.addColorStop(1, "#050609");
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, w, h);
 
-      // Subtle floor grid common to the classic aesthetic
+      // Subtle floor grid
       ctx.save();
-      ctx.strokeStyle = "rgba(255,255,255,0.06)";
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.055)";
       ctx.lineWidth = 2;
       for (let i = -8; i <= 8; i++) {
         ctx.beginPath();
@@ -303,20 +621,20 @@
       }
       ctx.restore();
 
-      if (mode === "clay3d") {
+      if (currentMode === "clay3d") {
         const bob = Math.sin(t * 2.2) * 26;
-        const g = ctx.createRadialGradient(w * 0.42, h * 0.44 + bob, 30, w * 0.5, h * 0.48 + bob, 290);
-        g.addColorStop(0, "#f3f4f6");
-        g.addColorStop(0.5, "#6b7280");
-        g.addColorStop(1, "#111827");
+        const g = ctx.createRadialGradient(w * 0.42, h * 0.43 + bob, 28, w * 0.5, h * 0.47 + bob, 300);
+        g.addColorStop(0, "#f8fafc");
+        g.addColorStop(0.5, "#64748b");
+        g.addColorStop(1, "#0f172a");
         ctx.fillStyle = g;
         ctx.beginPath();
-        ctx.arc(w * 0.5, h * 0.48 + bob, 240, 0, Math.PI * 2);
+        ctx.arc(w * 0.5, h * 0.47 + bob, 240, 0, Math.PI * 2);
         ctx.fill();
-      } else if (mode === "iso3d") {
+      } else if (currentMode === "iso3d") {
         const shift = Math.sin(t * 1.4) * 18;
         ctx.save();
-        ctx.strokeStyle = "rgba(255,255,255,0.22)";
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.24)";
         ctx.lineWidth = 5;
         for (let i = -5; i <= 5; i++) {
           ctx.beginPath();
@@ -324,41 +642,38 @@
           ctx.lineTo(w * 0.5 + i * 100 - 260 + shift, h * 0.64);
           ctx.stroke();
         }
-        ctx.fillStyle = "#e5e7eb";
+        ctx.fillStyle = "#f8fafc";
         ctx.beginPath();
         ctx.arc(w * 0.5 + shift, h * 0.48, 36, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
-      } else if (mode === "type3d") {
+      } else if (currentMode === "type3d") {
         ctx.save();
-        ctx.font = "900 102px system-ui, sans-serif";
+        ctx.font = "800 96px 'Space Grotesk', system-ui, sans-serif";
         ctx.textAlign = "center";
         const pulse = Math.sin(t * 2.4) * 6;
+        const label = (hookInput.value.trim().split(/\s+/).slice(0, 2).join(" ") || "TITLE").toUpperCase();
         for (let d = 18; d >= 1; d--) {
-          ctx.fillStyle = d === 1 ? "#ffffff" : "rgba(255,255,255,0.08)";
-          ctx.fillText("QUIET POWER", w * 0.5 - d, h * 0.46 + d + pulse);
+          ctx.fillStyle = d === 1 ? "#f8fafc" : "rgba(255, 255, 255, 0.08)";
+          ctx.fillText(label, w * 0.5 - d, h * 0.46 + d + pulse);
         }
         ctx.restore();
       } else {
-        // Classic Dark Doodle Stick Figure
+        // Dark Doodle Silhouette
         const sway = Math.sin(t * 2) * 8;
         ctx.save();
-        ctx.strokeStyle = "#f9fafb";
+        ctx.strokeStyle = "#f8fafc";
         ctx.lineWidth = 14;
         ctx.lineCap = "round";
-        // Head
         ctx.beginPath();
         ctx.arc(w * 0.5 + sway, h * 0.40, 74, 0, Math.PI * 2);
         ctx.stroke();
-        // Body
         ctx.beginPath();
         ctx.moveTo(w * 0.5 + sway, h * 0.40 + 74);
         ctx.lineTo(w * 0.5, h * 0.60);
-        // Arms
         ctx.moveTo(w * 0.5 - 120, h * 0.50);
         ctx.lineTo(w * 0.5 + sway * 0.5, h * 0.47);
         ctx.lineTo(w * 0.5 + 120, h * 0.50);
-        // Legs
         ctx.moveTo(w * 0.5, h * 0.60);
         ctx.lineTo(w * 0.5 - 80, h * 0.72);
         ctx.moveTo(w * 0.5, h * 0.60);
@@ -367,18 +682,24 @@
         ctx.restore();
       }
 
-      // Hook / caption text safely above Shorts bottom UI
-      ctx.save();
-      ctx.font = "800 56px system-ui, sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillStyle = "#ffffff";
-      ctx.strokeStyle = "rgba(0,0,0,0.65)";
-      ctx.lineWidth = 10;
-      const caption = hookInput.value.trim() || "Quiet Power";
-      wrapText(caption, w * 0.5, h * 0.78, w - 160, 70);
-      ctx.restore();
+      // Hook / caption text (empty when blank)
+      const caption = hookInput.value.trim();
+      if (caption) {
+        ctx.save();
+        ctx.font = "800 54px 'Inter', system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#ffffff";
+        ctx.strokeStyle = "rgba(0, 0, 0, 0.7)";
+        ctx.lineWidth = 10;
+        wrapText(caption, w * 0.5, h * 0.78, w - 160, 68);
+        ctx.restore();
+      }
 
-      drawSafeWatermark(handleInputEl.value || "@quietpowerdaily022", watermarkPosEl.value);
+      drawSafeWatermark(handleInputEl.value.trim(), watermarkPosEl.value);
+
+      if (safeGuideToggle.checked && !isExporting) {
+        drawSafeGuide();
+      }
     }
 
     function startPreview() {
@@ -392,7 +713,18 @@
 
     document.getElementById("useInVideoBtn").addEventListener("click", () => {
       hookInput.value = scriptInput.value.trim();
-      statusText.textContent = "Script sent to Video Builder.";
+      statusText.textContent = hookInput.value
+        ? "Script copied to Video Builder."
+        : "Script box is empty.";
+      drawFrame(performance.now());
+    });
+
+    document.getElementById("clearAllBtn").addEventListener("click", () => {
+      scriptInput.value = "";
+      hookInput.value = "";
+      handleInputEl.value = "";
+      statusText.textContent = "All text fields cleared.";
+      drawFrame(performance.now());
     });
 
     document.getElementById("previewBtn").addEventListener("click", () => {
@@ -402,16 +734,18 @@
 
     document.getElementById("exportBtn").addEventListener("click", () => {
       const durationSec = Math.max(5, Math.min(60, Number(durationInput.value) || 18));
+      isExporting = true;
       const stream = canvas.captureStream(30);
       const recorder = new MediaRecorder(stream, { mimeType: "video/webm;codecs=vp9" });
       const chunks = [];
       recorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
       recorder.onstop = () => {
+        isExporting = false;
         const blob = new Blob(chunks, { type: "video/webm" });
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = `quiet-power-${styleModeEl.value}-${APP_VERSION}.webm`;
+        a.download = `quiet-power-${currentMode}-${APP_VERSION}.webm`;
         a.click();
         URL.revokeObjectURL(url);
         statusText.textContent = "Export complete (.webm downloaded).";
@@ -422,7 +756,7 @@
       setTimeout(() => recorder.stop(), durationSec * 1000);
     });
 
-    [styleModeEl, watermarkPosEl, handleInputEl, hookInput].forEach((el) =>
+    [watermarkPosEl, handleInputEl, hookInput, safeGuideToggle].forEach((el) =>
       el.addEventListener("input", () => drawFrame(performance.now()))
     );
 
