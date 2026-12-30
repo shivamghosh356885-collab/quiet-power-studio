@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Quiet Power Studio (v3.0)</title>
+  <title>Quiet Power Studio (v3.1)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&family=Noto+Sans+Devanagari:wght@700;800;900&display=swap" rel="stylesheet" />
@@ -591,7 +591,7 @@
       <div class="brand-dot"></div>
       <div class="brand">Quiet Power Studio</div>
     </div>
-    <div id="versionBadge" class="version-badge">v3.0</div>
+    <div id="versionBadge" class="version-badge">v3.1</div>
   </header>
 
   <nav class="hub-nav-wrap" aria-label="Studio Switcher">
@@ -996,10 +996,6 @@
           </div>
 
           <div class="s3d-toggle-row">
-            <label class="s3d-check-label">
-              <input id="s3d_showProgressBar" type="checkbox" checked />
-              <span>Retention Progress Bar</span>
-            </label>
             <label class="s3d-check-label">
               <input id="s3d_showImpactShake" type="checkbox" checked />
               <span>Scene Cut Zoom Punch &amp; Flash</span>
@@ -2577,7 +2573,7 @@
     (function () {
       "use strict";
 
-      const STUDIO_HUB_VERSION = "v3.0";
+      const STUDIO_HUB_VERSION = "v3.1";
       const LOGICAL_W = 1080;
       const LOGICAL_H = 1920;
       const EXPORT_FPS = 24;
@@ -2653,7 +2649,6 @@
       const engineSelectEl = document.getElementById("s3d_engineSelect");
       const loopModeEl = document.getElementById("s3d_loopModeSelect");
       const handleInputEl = document.getElementById("s3d_handleInput");
-      const showProgressBarEl = document.getElementById("s3d_showProgressBar");
       const showImpactShakeEl = document.getElementById("s3d_showImpactShake");
       const showParticlesEl = document.getElementById("s3d_showParticles");
       const resBadge = document.getElementById("s3d_resBadge");
@@ -3962,7 +3957,6 @@
       }
 
       function drawCinematicVignetteAndBar(overallProgress, sceneElapsed, tone) {
-        const pal = PALETTES[tone] || PALETTES.gold;
         const vig = compCtx.createRadialGradient(
           LOGICAL_W * 0.5, LOGICAL_H * 0.5, 420,
           LOGICAL_W * 0.5, LOGICAL_H * 0.5, 1180
@@ -3977,21 +3971,6 @@
           const alpha = (1 - sceneElapsed / 0.14) * 0.14;
           compCtx.fillStyle = `rgba(255, 255, 255, ${alpha.toFixed(3)})`;
           compCtx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
-        }
-
-        if (showProgressBarEl.checked) {
-          const barX = 90;
-          const barY = 192;
-          const barW = LOGICAL_W - 180;
-          const barH = 8;
-          roundRectPath(compCtx, barX, barY, barW, barH, 4);
-          compCtx.fillStyle = "rgba(255, 255, 255, 0.16)";
-          compCtx.fill();
-
-          const fillW = Math.max(8, barW * Math.min(1, Math.max(0, overallProgress)));
-          roundRectPath(compCtx, barX, barY, fillW, barH, 4);
-          compCtx.fillStyle = pal.hex;
-          compCtx.fill();
         }
       }
 
