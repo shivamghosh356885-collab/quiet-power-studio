@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Quiet Power Studio (v2.0)</title>
+  <title>Quiet Power Studio (v2.1)</title>
   <style>
     :root {
       --bg: #050609;
@@ -186,6 +186,23 @@
       border: 1px dashed rgba(255, 255, 255, 0.15);
     }
 
+    .export-result-box {
+      display: none;
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    .export-result-box video {
+      width: 100%;
+      max-height: 440px;
+      border-radius: 12px;
+      background: #000;
+      margin-top: 8px;
+    }
+
     .btn-row {
       display: flex;
       gap: 10px;
@@ -203,8 +220,9 @@
       transition: background 0.15s ease, transform 0.08s ease;
     }
 
-    button:hover { background: #1f2533; }
-    button:active { transform: scale(0.985); }
+    button:hover:not(:disabled) { background: #1f2533; }
+    button:active:not(:disabled) { transform: scale(0.985); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
 
     button.primary {
       background: #f8fafc;
@@ -270,7 +288,7 @@
       height: 100%;
       width: 0%;
       background: var(--red);
-      transition: width 0.12s linear;
+      transition: width 0.1s linear;
     }
   </style>
 </head>
@@ -280,7 +298,7 @@
       <div class="brand-dot"></div>
       <div class="brand">Quiet Power Studio</div>
     </div>
-    <div id="versionBadge" class="version-badge">v2.0</div>
+    <div id="versionBadge" class="version-badge">v2.1</div>
   </header>
 
   <main class="layout">
@@ -361,7 +379,7 @@
       <section class="panel">
         <div class="panel-header">
           <h2 class="panel-title">2. Dark Doodle Video</h2>
-          <span class="step-pill">9:16 • 1080×1920</span>
+          <span class="step-pill" id="resBadge">720×1280 • 24fps</span>
         </div>
 
         <div class="row">
@@ -385,6 +403,13 @@
             </select>
           </div>
           <div>
+            <label for="resSelect">Export Quality</label>
+            <select id="resSelect">
+              <option value="720x1280">720×1280 HD (Best for Phone)</option>
+              <option value="1080x1920">1080×1920 Full HD (Laptop)</option>
+            </select>
+          </div>
+          <div>
             <label for="handleInput">Watermark Handle</label>
             <input id="handleInput" value="@quietpowerdaily022" />
           </div>
@@ -405,6 +430,15 @@
           <div id="progressBar" class="progress-bar"></div>
         </div>
         <div id="statusText" class="status"></div>
+
+        <!-- INLINE EXPORT CHECKER -->
+        <div id="exportResultBox" class="export-result-box">
+          <label style="margin-bottom: 2px;">Exported Video Check (verify scenes &amp; sound here)</label>
+          <video id="exportedVideo" controls playsinline></video>
+          <div class="btn-row">
+            <button id="downloadVideoBtn" class="primary" type="button">Download Video (.webm)</button>
+          </div>
+        </div>
       </section>
     </div>
 
@@ -415,21 +449,28 @@
         <span class="step-pill" id="sceneBadge">Scene 1/1</span>
       </div>
       <div class="phone-frame">
-        <canvas id="studioCanvas" width="1080" height="1920"></canvas>
+        <canvas id="studioCanvas" width="720" height="1280"></canvas>
       </div>
       <div class="hint" style="text-align: center;">
-        Exact Dark Doodle aesthetic • Watermark placed safely clear of the YouTube Shorts arrow.
+        Full-opacity captions (no fade-from-black) • Cached background for smooth phone export.
       </div>
     </aside>
   </main>
 
   <script>
-    const APP_VERSION = "v2.0";
+    const APP_VERSION = "v2.1";
+    const LOGICAL_W = 1080;
+    const LOGICAL_H = 1920;
+    const EXPORT_FPS = 24;
+
     document.getElementById("versionBadge").textContent = APP_VERSION;
     document.title = `Quiet Power Studio (${APP_VERSION})`;
 
     const canvas = document.getElementById("studioCanvas");
-    const ctx = canvas.getContext("2d");
+    const ctx = canvas.getContext("2d", { alpha: false });
+
+    const bgCanvas = document.createElement("canvas");
+    const bgCtx = bgCanvas.getContext("2d", { alpha: false });
 
     const voiceProviderEl = document.getElementById("voiceProvider");
     const apiKeyInput = document.getElementById("apiKeyInput");
@@ -442,6 +483,8 @@
     const durationInput = document.getElementById("durationInput");
     const bubbleIconEl = document.getElementById("bubbleIcon");
     const watermarkPosEl = document.getElementById("watermarkPos");
+    const resSelectEl = document.getElementById("resSelect");
+    const resBadge = document.getElementById("resBadge");
     const handleInputEl = document.getElementById("handleInput");
     const audioUpload = document.getElementById("audioUpload");
     const audioPlayer = document.getElementById("audioPlayer");
@@ -450,14 +493,24 @@
     const statusText = document.getElementById("statusText");
     const progressWrap = document.getElementById("progressWrap");
     const progressBar = document.getElementById("progressBar");
+    const exportBtn = document.getElementById("exportBtn");
+    const playPreviewBtn = document.getElementById("playPreviewBtn");
+    const stopPreviewBtn = document.getElementById("stopPreviewBtn");
+    const useScriptBtn = document.getElementById("useScriptBtn");
+    const exportResultBox = document.getElementById("exportResultBox");
+    const exportedVideo = document.getElementById("exportedVideo");
+    const downloadVideoBtn = document.getElementById("downloadVideoBtn");
 
+    let renderScale = 720 / LOGICAL_W;
     let audioCtx = null;
     let decodedAudioBuffer = null;
     let audioBlobUrl = null;
     let audioExt = "wav";
+    let exportedVideoUrl = null;
 
     let animId = null;
     let isPlaying = false;
+    let isExporting = false;
     let playStartMs = 0;
     let activeAudioSource = null;
 
@@ -538,6 +591,14 @@
       a.click();
     });
 
+    downloadVideoBtn.addEventListener("click", () => {
+      if (!exportedVideoUrl) return;
+      const a = document.createElement("a");
+      a.href = exportedVideoUrl;
+      a.download = `quiet-power-doodle-${APP_VERSION}.webm`;
+      a.click();
+    });
+
     document.getElementById("generateVoiceBtn").addEventListener("click", async () => {
       const provider = voiceProviderEl.value;
       const key = apiKeyInput.value.trim();
@@ -615,7 +676,6 @@
       if (!trimmed) return [];
       const byLines = trimmed.split(/\n+/).map(s => s.trim()).filter(Boolean);
       if (byLines.length > 1) return byLines;
-      // Otherwise split cleanly by sentence punctuation (English & Hindi purna viram)
       const bySentence = trimmed
         .split(/(?<=[.!?।])\s+/)
         .map(s => s.trim())
@@ -623,7 +683,7 @@
       return bySentence.length ? bySentence : [trimmed];
     }
 
-    document.getElementById("useScriptBtn").addEventListener("click", () => {
+    useScriptBtn.addEventListener("click", () => {
       const scenes = splitIntoScenes(scriptInput.value);
       if (!scenes.length) {
         statusText.textContent = "Write or paste a script first.";
@@ -639,18 +699,18 @@
       return raw.split(/\n+/).map(s => s.trim()).filter(Boolean);
     }
 
-    function roundRectPath(x, y, w, h, r) {
-      ctx.beginPath();
-      ctx.moveTo(x + r, y);
-      ctx.lineTo(x + w - r, y);
-      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
-      ctx.lineTo(x + w, y + h - r);
-      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-      ctx.lineTo(x + r, y + h);
-      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
-      ctx.lineTo(x, y + r);
-      ctx.quadraticCurveTo(x, y, x + r, y);
-      ctx.closePath();
+    function roundRectPath(targetCtx, x, y, w, h, r) {
+      targetCtx.beginPath();
+      targetCtx.moveTo(x + r, y);
+      targetCtx.lineTo(x + w - r, y);
+      targetCtx.quadraticCurveTo(x + w, y, x + w, y + r);
+      targetCtx.lineTo(x + w, y + h - r);
+      targetCtx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      targetCtx.lineTo(x + r, y + h);
+      targetCtx.quadraticCurveTo(x, y + h, x, y + h - r);
+      targetCtx.lineTo(x, y + r);
+      targetCtx.quadraticCurveTo(x, y, x + r, y);
+      targetCtx.closePath();
     }
 
     function getWrappedLines(text, maxWidth) {
@@ -670,114 +730,120 @@
       return lines;
     }
 
-    function drawBackground() {
-      const w = canvas.width;
-      const h = canvas.height;
+    function buildBackgroundCache() {
+      const w = LOGICAL_W;
+      const h = LOGICAL_H;
       const horizonY = 1135;
 
+      bgCtx.setTransform(renderScale, 0, 0, renderScale, 0, 0);
+
       // Obsidian base
-      ctx.fillStyle = "#06070a";
-      ctx.fillRect(0, 0, w, h);
+      bgCtx.fillStyle = "#06070a";
+      bgCtx.fillRect(0, 0, w, h);
 
-      // Subtle dark-crimson vignette behind character (matching screenshot)
-      const glow = ctx.createRadialGradient(w * 0.42, h * 0.53, 40, w * 0.45, h * 0.54, 620);
-      glow.addColorStop(0, "rgba(150, 22, 34, 0.24)");
-      glow.addColorStop(0.55, "rgba(90, 12, 20, 0.10)");
+      // Subtle dark-crimson vignette behind character
+      const glow = bgCtx.createRadialGradient(w * 0.42, h * 0.53, 40, w * 0.45, h * 0.54, 620);
+      glow.addColorStop(0, "rgba(150, 22, 34, 0.28)");
+      glow.addColorStop(0.55, "rgba(90, 12, 20, 0.12)");
       glow.addColorStop(1, "rgba(6, 7, 10, 0)");
-      ctx.fillStyle = glow;
-      ctx.fillRect(0, 0, w, h);
+      bgCtx.fillStyle = glow;
+      bgCtx.fillRect(0, 0, w, h);
 
-      // Subtle wall grid above horizon
-      ctx.save();
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.032)";
-      ctx.lineWidth = 2;
+      // Wall grid above horizon
+      bgCtx.strokeStyle = "rgba(255, 255, 255, 0.038)";
+      bgCtx.lineWidth = 2;
       for (let x = 90; x < w; x += 150) {
-        ctx.beginPath();
-        ctx.moveTo(x, 0);
-        ctx.lineTo(x, horizonY);
-        ctx.stroke();
+        bgCtx.beginPath();
+        bgCtx.moveTo(x, 0);
+        bgCtx.lineTo(x, horizonY);
+        bgCtx.stroke();
       }
       for (let y = 135; y < horizonY; y += 165) {
-        ctx.beginPath();
-        ctx.moveTo(0, y);
-        ctx.lineTo(w, y);
-        ctx.stroke();
+        bgCtx.beginPath();
+        bgCtx.moveTo(0, y);
+        bgCtx.lineTo(w, y);
+        bgCtx.stroke();
       }
 
       // Horizon line
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.075)";
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.moveTo(0, horizonY);
-      ctx.lineTo(w, horizonY);
-      ctx.stroke();
+      bgCtx.strokeStyle = "rgba(255, 255, 255, 0.085)";
+      bgCtx.lineWidth = 2.5;
+      bgCtx.beginPath();
+      bgCtx.moveTo(0, horizonY);
+      bgCtx.lineTo(w, horizonY);
+      bgCtx.stroke();
 
-      // Perspective tiled floor below horizon
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(0, horizonY, w, h - horizonY);
-      ctx.clip();
+      // Perspective tiled floor
+      bgCtx.save();
+      bgCtx.beginPath();
+      bgCtx.rect(0, horizonY, w, h - horizonY);
+      bgCtx.clip();
 
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.055)";
-      ctx.lineWidth = 2;
-
-      // Radiating perspective lines
+      bgCtx.strokeStyle = "rgba(255, 255, 255, 0.065)";
+      bgCtx.lineWidth = 2;
       const vpX = w * 0.5;
-      const vpY = horizonY - 340;
       for (let i = -8; i <= 8; i++) {
-        ctx.beginPath();
-        ctx.moveTo(vpX + i * 115, horizonY);
-        ctx.lineTo(vpX + i * 330, h);
-        ctx.stroke();
+        bgCtx.beginPath();
+        bgCtx.moveTo(vpX + i * 115, horizonY);
+        bgCtx.lineTo(vpX + i * 330, h);
+        bgCtx.stroke();
       }
-
-      // Horizontal receding floor lines
       const floorRows = [1168, 1215, 1278, 1362, 1470, 1610, 1785];
       for (const fy of floorRows) {
-        ctx.beginPath();
-        ctx.moveTo(0, fy);
-        ctx.lineTo(w, fy);
-        ctx.stroke();
+        bgCtx.beginPath();
+        bgCtx.moveTo(0, fy);
+        bgCtx.lineTo(w, fy);
+        bgCtx.stroke();
       }
-      ctx.restore();
-      ctx.restore();
+      bgCtx.restore();
     }
 
-    function drawCaptionCard(text, sceneProgress) {
+    function applyResolution() {
+      const [w, h] = resSelectEl.value.split("x").map(Number);
+      canvas.width = w;
+      canvas.height = h;
+      bgCanvas.width = w;
+      bgCanvas.height = h;
+      renderScale = w / LOGICAL_W;
+      resBadge.textContent = `${w}×${h} • ${EXPORT_FPS}fps`;
+      buildBackgroundCache();
+    }
+
+    resSelectEl.addEventListener("change", () => {
+      if (isExporting) return;
+      applyResolution();
+      drawSceneFrame(0, 0, 1, 1);
+    });
+
+    function drawCaptionCard(text) {
       if (!text) return 285;
-      const w = canvas.width;
+      const w = LOGICAL_W;
       const cardX = 56;
       const cardW = w - 112;
       const cardY = 290;
 
       ctx.save();
+      ctx.globalAlpha = 1; // Full opacity from frame 0
       const fontSize = text.length > 90 ? 48 : 56;
       const lineHeight = fontSize * 1.28;
       ctx.font = `800 ${fontSize}px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
       const lines = getWrappedLines(text, cardW - 88);
       const cardH = Math.max(240, lines.length * lineHeight + 96);
 
-      // Smooth fade/pop on scene transition
-      const fadeIn = Math.min(1, sceneProgress * 6.5);
-      const yOffset = (1 - fadeIn) * 14;
-
-      ctx.globalAlpha = fadeIn;
-      ctx.translate(0, yOffset);
-
-      // Dark rounded glass card (exact screenshot look)
-      ctx.shadowColor = "rgba(0, 0, 0, 0.5)";
-      ctx.shadowBlur = 28;
-      ctx.shadowOffsetY = 12;
-      roundRectPath(cardX, cardY, cardW, cardH, 30);
-      ctx.fillStyle = "rgba(13, 15, 21, 0.84)";
+      // Solid offset shadow (avoids heavy GPU blur stalls on mobile)
+      roundRectPath(ctx, cardX, cardY + 12, cardW, cardH, 30);
+      ctx.fillStyle = "rgba(0, 0, 0, 0.55)";
       ctx.fill();
 
-      ctx.shadowColor = "transparent";
-      ctx.lineWidth = 2.5;
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.14)";
+      // Dark card with crisp border
+      roundRectPath(ctx, cardX, cardY, cardW, cardH, 30);
+      ctx.fillStyle = "#0e1118";
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.24)";
       ctx.stroke();
 
-      // Bold crisp white text centered
+      // Bright white centered text
       ctx.fillStyle = "#ffffff";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
@@ -791,28 +857,27 @@
       return cardY + cardH;
     }
 
-    function drawReactionBubble(iconType, t, sceneProgress) {
+    function drawReactionBubble(iconType, t, sceneElapsed) {
       const bx = 735;
       const floatY = Math.sin(t * 2.5) * 10;
       const by = 835 + floatY;
-      const pop = Math.min(1, sceneProgress * 5.5);
-      const scale = 0.82 + 0.18 * pop + Math.sin(t * 2.5) * 0.015;
+      // Subtle bounce starting at full size (1.0+)
+      const bump = sceneElapsed < 0.22 ? 1 + (1 - sceneElapsed / 0.22) * 0.08 : 1;
+      const scale = bump + Math.sin(t * 2.5) * 0.015;
       const radius = 88;
 
       ctx.save();
       ctx.translate(bx, by);
       ctx.scale(scale, scale);
 
-      // Subtle red glow around bubble
       const g = ctx.createRadialGradient(0, 0, 20, 0, 0, radius + 36);
-      g.addColorStop(0, "rgba(239, 68, 68, 0.22)");
+      g.addColorStop(0, "rgba(239, 68, 68, 0.24)");
       g.addColorStop(1, "rgba(239, 68, 68, 0)");
       ctx.fillStyle = g;
       ctx.beginPath();
       ctx.arc(0, 0, radius + 36, 0, Math.PI * 2);
       ctx.fill();
 
-      // Dark circle + thick crisp white outline
       ctx.fillStyle = "#0a0c11";
       ctx.beginPath();
       ctx.arc(0, 0, radius, 0, Math.PI * 2);
@@ -821,7 +886,6 @@
       ctx.strokeStyle = "#f8fafc";
       ctx.stroke();
 
-      // Red icon inside
       ctx.strokeStyle = "#ef4444";
       ctx.fillStyle = "#ef4444";
       ctx.lineCap = "round";
@@ -858,7 +922,6 @@
           ctx.fill();
         });
       } else {
-        // Default: Exact Red X from screenshot
         ctx.lineWidth = 19;
         ctx.beginPath();
         ctx.moveTo(-34, -34);
@@ -879,31 +942,29 @@
 
       ctx.save();
 
-      // Ground shadow under feet
+      // Ground shadow
       ctx.fillStyle = "rgba(0, 0, 0, 0.65)";
       ctx.beginPath();
       ctx.ellipse(cx, baseFootY + 10, 96, 18, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // Solid thick white pillar legs (exact screenshot style)
+      // Pillar legs
       const torsoBottomY = 1178 + breath * 0.4;
       ctx.strokeStyle = "#f8fafc";
       ctx.lineWidth = 24;
       ctx.lineCap = "round";
 
-      // Left leg
       ctx.beginPath();
       ctx.moveTo(cx - 34, torsoBottomY);
       ctx.lineTo(cx - 38, baseFootY);
       ctx.stroke();
 
-      // Right leg
       ctx.beginPath();
       ctx.moveTo(cx + 34, torsoBottomY);
       ctx.lineTo(cx + 38, baseFootY);
       ctx.stroke();
 
-      // Dome / arch torso (dark charcoal fill + thick white outline)
+      // Dome torso
       const torsoTopY = 1012 + breath;
       const torsoHalfW = 70;
       ctx.beginPath();
@@ -927,7 +988,7 @@
       ctx.lineJoin = "round";
       ctx.stroke();
 
-      // Crisp vertical red tie / center accent
+      // Red tie accent
       ctx.strokeStyle = "#ef4444";
       ctx.lineWidth = 9;
       ctx.lineCap = "round";
@@ -936,7 +997,7 @@
       ctx.lineTo(cx + sway * 0.15, torsoBottomY - 34);
       ctx.stroke();
 
-      // Head (dark fill + thick crisp white outline)
+      // Head
       const headX = cx + 12 + sway;
       const headY = 950 + breath;
       const headR = 62;
@@ -949,7 +1010,7 @@
       ctx.strokeStyle = "#f8fafc";
       ctx.stroke();
 
-      // Two small white dot eyes looking toward the reaction bubble (with natural blink)
+      // Eyes with natural blink
       const blinkCycle = t % 3.6;
       const isBlinking = blinkCycle > 3.45;
       ctx.fillStyle = "#f8fafc";
@@ -979,16 +1040,16 @@
       if (!handle) return;
       ctx.save();
       ctx.font = "700 32px system-ui, sans-serif";
-      ctx.fillStyle = "rgba(255, 255, 255, 0.52)";
-      ctx.strokeStyle = "rgba(0, 0, 0, 0.6)";
-      ctx.lineWidth = 5;
+      ctx.fillStyle = "rgba(255, 255, 255, 0.72)";
+      ctx.strokeStyle = "rgba(0, 0, 0, 0.75)";
+      ctx.lineWidth = 6;
 
-      let x = canvas.width * 0.5;
-      let y = 242; // Safe below YouTube Shorts top bar & arrow
+      let x = LOGICAL_W * 0.5;
+      let y = 242;
       ctx.textAlign = "center";
 
       if (zone === "under-card") {
-        x = canvas.width * 0.5;
+        x = LOGICAL_W * 0.5;
         y = Math.max(580, cardBottomY + 46);
         ctx.textAlign = "center";
       } else if (zone === "top-left-safe") {
@@ -1008,20 +1069,38 @@
       return cycle[sceneIdx % cycle.length];
     }
 
+    function drawSceneFrame(t, sceneElapsed, sceneIdx, totalScenes) {
+      const scenes = getScenes();
+      const text = scenes[Math.min(sceneIdx, scenes.length - 1)] || "";
+
+      sceneBadge.textContent = `Scene ${sceneIdx + 1}/${totalScenes}`;
+
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.globalAlpha = 1;
+      ctx.drawImage(bgCanvas, 0, 0);
+
+      ctx.setTransform(renderScale, 0, 0, renderScale, 0, 0);
+      const cardBottomY = drawCaptionCard(text);
+      drawSafeWatermark(handleInputEl.value, watermarkPosEl.value, cardBottomY);
+      drawDarkDoodleCharacter(t);
+      drawReactionBubble(resolveIcon(bubbleIconEl.value, sceneIdx), t, sceneElapsed);
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+    }
+
     function renderAtElapsed(elapsedSec, totalSec) {
       const scenes = getScenes();
       const count = Math.max(1, scenes.length);
       const secPerScene = totalSec / count;
       const sceneIdx = Math.min(count - 1, Math.floor(elapsedSec / secPerScene));
-      const sceneProgress = Math.min(1, (elapsedSec - sceneIdx * secPerScene) / Math.max(0.2, secPerScene));
+      const sceneElapsed = elapsedSec - sceneIdx * secPerScene;
+      drawSceneFrame(elapsedSec, sceneElapsed, sceneIdx, count);
+    }
 
-      sceneBadge.textContent = `Scene ${sceneIdx + 1}/${count}`;
-
-      drawBackground();
-      const cardBottomY = drawCaptionCard(scenes[sceneIdx], sceneProgress);
-      drawSafeWatermark(handleInputEl.value, watermarkPosEl.value, cardBottomY);
-      drawDarkDoodleCharacter(elapsedSec);
-      drawReactionBubble(resolveIcon(bubbleIconEl.value, sceneIdx), elapsedSec, sceneProgress);
+    function setControlsLocked(locked) {
+      exportBtn.disabled = locked;
+      playPreviewBtn.disabled = locked;
+      useScriptBtn.disabled = locked;
+      resSelectEl.disabled = locked;
     }
 
     function stopPlayback() {
@@ -1036,33 +1115,29 @@
     function startIdleLoop() {
       if (animId) cancelAnimationFrame(animId);
       const loop = (now) => {
-        const totalSec = Math.max(4, Math.min(60, Number(durationInput.value) || 16));
-        if (isPlaying) {
-          const elapsed = (now - playStartMs) * 0.001;
-          if (elapsed >= totalSec) {
-            stopPlayback();
-            statusText.textContent = "Preview finished.";
-            renderAtElapsed(0, totalSec);
+        if (!isExporting) {
+          const totalSec = Math.max(4, Math.min(60, Number(durationInput.value) || 16));
+          if (isPlaying) {
+            const elapsed = (now - playStartMs) * 0.001;
+            if (elapsed >= totalSec) {
+              stopPlayback();
+              statusText.textContent = "Preview finished.";
+              renderAtElapsed(0, totalSec);
+            } else {
+              renderAtElapsed(elapsed, totalSec);
+            }
           } else {
-            renderAtElapsed(elapsed, totalSec);
+            const scenes = getScenes();
+            drawSceneFrame(now * 0.001, 1, 0, Math.max(1, scenes.length));
           }
-        } else {
-          // Gentle live breathing animation on current scene
-          const idleSec = now * 0.001;
-          const scenes = getScenes();
-          sceneBadge.textContent = `Scene 1/${scenes.length}`;
-          drawBackground();
-          const cardBottomY = drawCaptionCard(scenes[0], 1);
-          drawSafeWatermark(handleInputEl.value, watermarkPosEl.value, cardBottomY);
-          drawDarkDoodleCharacter(idleSec);
-          drawReactionBubble(resolveIcon(bubbleIconEl.value, 0), idleSec, 1);
         }
         animId = requestAnimationFrame(loop);
       };
       animId = requestAnimationFrame(loop);
     }
 
-    document.getElementById("playPreviewBtn").addEventListener("click", () => {
+    playPreviewBtn.addEventListener("click", () => {
+      if (isExporting) return;
       stopPlayback();
       isPlaying = true;
       playStartMs = performance.now();
@@ -1079,15 +1154,32 @@
       }
     });
 
-    document.getElementById("stopPreviewBtn").addEventListener("click", () => {
+    stopPreviewBtn.addEventListener("click", () => {
+      if (isExporting) return;
       stopPlayback();
       statusText.textContent = "Stopped.";
     });
 
-    document.getElementById("exportBtn").addEventListener("click", () => {
+    function waitTwoFrames() {
+      return new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    }
+
+    exportBtn.addEventListener("click", async () => {
+      if (isExporting) return;
       stopPlayback();
+      isExporting = true;
+      setControlsLocked(true);
+
       const totalSec = Math.max(4, Math.min(60, Number(durationInput.value) || 16));
-      const videoStream = canvas.captureStream(30);
+      const isFullHD = canvas.width >= 1080;
+      const bitrate = isFullHD ? 4500000 : 2500000;
+
+      // Flush full-opacity Scene 1 onto canvas before MediaRecorder starts
+      renderAtElapsed(0, totalSec);
+      await waitTwoFrames();
+
+      const videoStream = canvas.captureStream(EXPORT_FPS);
+      const videoTrack = videoStream.getVideoTracks()[0];
       const ac = getAudioContext();
       const dest = ac.createMediaStreamDestination();
 
@@ -1100,7 +1192,6 @@
         src.start(0);
         stopExportAudio = () => { try { src.stop(); } catch (_) {} };
       } else {
-        // Silent-safe minimal ambient room tone so WebM always has an audio track
         const osc = ac.createOscillator();
         const gain = ac.createGain();
         osc.type = "sine";
@@ -1113,7 +1204,7 @@
       }
 
       const combinedStream = new MediaStream([
-        ...videoStream.getVideoTracks(),
+        videoTrack,
         ...dest.stream.getAudioTracks()
       ]);
 
@@ -1123,54 +1214,93 @@
         "video/webm"
       ];
       const mimeType = mimeCandidates.find(m => MediaRecorder.isTypeSupported(m)) || "";
+
       let recorder;
       try {
-        recorder = new MediaRecorder(combinedStream, mimeType ? { mimeType, videoBitsPerSecond: 5000000 } : undefined);
+        recorder = new MediaRecorder(
+          combinedStream,
+          mimeType
+            ? { mimeType, videoBitsPerSecond: bitrate, audioBitsPerSecond: 128000 }
+            : { videoBitsPerSecond: bitrate }
+        );
       } catch (e) {
         statusText.textContent = "MediaRecorder error: " + e.message;
         stopExportAudio();
+        isExporting = false;
+        setControlsLocked(false);
         return;
       }
 
       const chunks = [];
+      let exportLoopId = null;
+      let frameCount = 0;
+      let lastDrawTime = 0;
+      const frameIntervalMs = 1000 / EXPORT_FPS;
+
       recorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
       recorder.onstop = () => {
+        if (exportLoopId) cancelAnimationFrame(exportLoopId);
         stopExportAudio();
         progressWrap.style.display = "none";
         progressBar.style.width = "0%";
-        isPlaying = false;
+        isExporting = false;
+        setControlsLocked(false);
+        renderAtElapsed(0, totalSec);
 
         const blob = new Blob(chunks, { type: mimeType || "video/webm" });
         if (blob.size === 0) {
-          statusText.textContent = "Export produced an empty file. Try Chrome on desktop or laptop.";
+          statusText.textContent = "Export produced an empty file. Try Chrome on desktop or keep screen awake.";
           return;
         }
-        const url = URL.createObjectURL(blob);
+        if (exportedVideoUrl) URL.revokeObjectURL(exportedVideoUrl);
+        exportedVideoUrl = URL.createObjectURL(blob);
+        exportedVideo.src = exportedVideoUrl;
+        exportResultBox.style.display = "block";
+
         const a = document.createElement("a");
-        a.href = url;
+        a.href = exportedVideoUrl;
         a.download = `quiet-power-doodle-${APP_VERSION}.webm`;
         a.click();
-        setTimeout(() => URL.revokeObjectURL(url), 4000);
-        statusText.textContent = `Exported ${(blob.size / (1024 * 1024)).toFixed(2)} MB WebM (${decodedAudioBuffer ? "with voiceover" : "video only"}).`;
+
+        statusText.textContent = `Done! ${(blob.size / (1024 * 1024)).toFixed(2)} MB • ${frameCount} frames (${decodedAudioBuffer ? "with voiceover" : "video only"}). Play below to double-check.`;
       };
 
-      isPlaying = true;
-      playStartMs = performance.now();
+      const startMs = performance.now();
       progressWrap.style.display = "block";
-      statusText.textContent = `Exporting ${totalSec}s Dark Doodle video... Keep this tab open.`;
-      recorder.start(250);
+      statusText.textContent = `Exporting ${totalSec}s (${canvas.width}×${canvas.height})... Keep this screen open.`;
+      recorder.start(500);
 
-      const timer = setInterval(() => {
-        const elapsed = (performance.now() - playStartMs) * 0.001;
-        const pct = Math.min(100, (elapsed / totalSec) * 100);
-        progressBar.style.width = `${pct}%`;
-        if (elapsed >= totalSec) {
-          clearInterval(timer);
+      // Push crisp frames capped at 24fps (prevents overloading 120Hz mobile encoders)
+      const tick = (now) => {
+        if (!isExporting) return;
+        const elapsedMs = now - startMs;
+        const elapsedSec = elapsedMs * 0.001;
+
+        if (elapsedSec >= totalSec) {
+          renderAtElapsed(totalSec - 0.001, totalSec);
+          progressBar.style.width = "100%";
           if (recorder.state !== "inactive") recorder.stop();
+          return;
         }
-      }, 100);
+
+        if (now - lastDrawTime >= frameIntervalMs) {
+          lastDrawTime = now;
+          renderAtElapsed(elapsedSec, totalSec);
+          frameCount++;
+          if (videoTrack && typeof videoTrack.requestFrame === "function") {
+            try { videoTrack.requestFrame(); } catch (_) {}
+          }
+          const pct = Math.min(100, (elapsedSec / totalSec) * 100);
+          progressBar.style.width = `${pct}%`;
+          statusText.textContent = `Exporting ${elapsedSec.toFixed(1)}s / ${totalSec}s • ${frameCount} frames`;
+        }
+        exportLoopId = requestAnimationFrame(tick);
+      };
+
+      exportLoopId = requestAnimationFrame(tick);
     });
 
+    applyResolution();
     startIdleLoop();
   </script>
 </body>
