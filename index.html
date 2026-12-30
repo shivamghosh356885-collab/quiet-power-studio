@@ -3,18 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Quiet Power Studio (v2.1)</title>
+  <title>Quiet Power Studio (v2.3)</title>
+  <script defer src="https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.2/build/mp4-muxer.js"></script>
   <style>
     :root {
       --bg: #050609;
       --card: #0e1016;
-      --card-elev: #13161f;
       --border: rgba(255, 255, 255, 0.09);
       --border-strong: rgba(255, 255, 255, 0.16);
       --text: #f8fafc;
       --muted: #94a3b8;
       --red: #ef4444;
       --red-soft: rgba(239, 68, 68, 0.14);
+      --green: #22c55e;
+      --green-soft: rgba(34, 197, 94, 0.14);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.14);
       --input-bg: #08090d;
     }
 
@@ -39,7 +43,7 @@
       align-items: center;
       justify-content: space-between;
       padding: 13px 18px;
-      background: rgba(5, 6, 9, 0.9);
+      background: rgba(5, 6, 9, 0.92);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
@@ -109,7 +113,9 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
       margin-bottom: 12px;
+      flex-wrap: wrap;
     }
 
     .panel-title {
@@ -129,11 +135,24 @@
       border: 1px solid var(--border);
       padding: 2px 8px;
       border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .step-pill.ok {
+      color: #bbf7d0;
+      background: var(--green-soft);
+      border-color: rgba(34, 197, 94, 0.4);
+    }
+
+    .step-pill.warn {
+      color: #fde68a;
+      background: var(--amber-soft);
+      border-color: rgba(245, 158, 11, 0.4);
     }
 
     .row {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(168px, 1fr));
       gap: 10px;
     }
 
@@ -192,7 +211,7 @@
       padding: 12px;
       border-radius: 12px;
       background: rgba(255, 255, 255, 0.03);
-      border: 1px solid rgba(239, 68, 68, 0.35);
+      border: 1px solid rgba(34, 197, 94, 0.4);
     }
 
     .export-result-box video {
@@ -201,6 +220,17 @@
       border-radius: 12px;
       background: #000;
       margin-top: 8px;
+    }
+
+    .diag-line {
+      font-size: 12px;
+      color: #cbd5e1;
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      line-height: 1.45;
     }
 
     .btn-row {
@@ -288,7 +318,7 @@
       height: 100%;
       width: 0%;
       background: var(--red);
-      transition: width 0.1s linear;
+      transition: width 0.08s linear;
     }
   </style>
 </head>
@@ -298,7 +328,7 @@
       <div class="brand-dot"></div>
       <div class="brand">Quiet Power Studio</div>
     </div>
-    <div id="versionBadge" class="version-badge">v2.1</div>
+    <div id="versionBadge" class="version-badge">v2.3</div>
   </header>
 
   <main class="layout">
@@ -307,7 +337,7 @@
       <section class="panel">
         <div class="panel-header">
           <h2 class="panel-title">1. Voice API &amp; Script</h2>
-          <span class="step-pill">Gemini / ElevenLabs</span>
+          <span id="audioStatusPill" class="step-pill warn">No Voice Loaded</span>
         </div>
 
         <div class="api-box">
@@ -410,6 +440,14 @@
             </select>
           </div>
           <div>
+            <label for="engineSelect">Export Engine</label>
+            <select id="engineSelect">
+              <option value="auto">Auto (Fast Real MP4 → Fallback)</option>
+              <option value="fast-mp4">Fast Real MP4 (H.264 + AAC)</option>
+              <option value="classic-webm">Classic WebM (Fixed Duration)</option>
+            </select>
+          </div>
+          <div>
             <label for="handleInput">Watermark Handle</label>
             <input id="handleInput" value="@quietpowerdaily022" />
           </div>
@@ -423,7 +461,7 @@
         <div class="btn-row">
           <button id="playPreviewBtn" type="button">Play Preview</button>
           <button id="stopPreviewBtn" type="button">Stop</button>
-          <button id="exportBtn" class="accent" type="button">Export Video (WebM)</button>
+          <button id="exportBtn" class="accent" type="button">Export Video (MP4)</button>
         </div>
 
         <div id="progressWrap" class="progress-wrap">
@@ -433,10 +471,11 @@
 
         <!-- INLINE EXPORT CHECKER -->
         <div id="exportResultBox" class="export-result-box">
-          <label style="margin-bottom: 2px;">Exported Video Check (verify scenes &amp; sound here)</label>
+          <label style="margin-bottom: 2px;">Exported Video Check (exact total time &amp; sound)</label>
           <video id="exportedVideo" controls playsinline></video>
+          <div id="exportDiag" class="diag-line">Checking video metadata...</div>
           <div class="btn-row">
-            <button id="downloadVideoBtn" class="primary" type="button">Download Video (.webm)</button>
+            <button id="downloadVideoBtn" class="primary" type="button">Download Video (.mp4)</button>
           </div>
         </div>
       </section>
@@ -452,13 +491,13 @@
         <canvas id="studioCanvas" width="720" height="1280"></canvas>
       </div>
       <div class="hint" style="text-align: center;">
-        Full-opacity captions (no fade-from-black) • Cached background for smooth phone export.
+        Real non-fragmented MP4 (shows exact total time on Android &amp; YouTube) • Auto WebM fallback.
       </div>
     </aside>
   </main>
 
   <script>
-    const APP_VERSION = "v2.1";
+    const APP_VERSION = "v2.3";
     const LOGICAL_W = 1080;
     const LOGICAL_H = 1920;
     const EXPORT_FPS = 24;
@@ -484,10 +523,12 @@
     const bubbleIconEl = document.getElementById("bubbleIcon");
     const watermarkPosEl = document.getElementById("watermarkPos");
     const resSelectEl = document.getElementById("resSelect");
+    const engineSelectEl = document.getElementById("engineSelect");
     const resBadge = document.getElementById("resBadge");
     const handleInputEl = document.getElementById("handleInput");
     const audioUpload = document.getElementById("audioUpload");
     const audioPlayer = document.getElementById("audioPlayer");
+    const audioStatusPill = document.getElementById("audioStatusPill");
     const downloadAudioBtn = document.getElementById("downloadAudioBtn");
     const sceneBadge = document.getElementById("sceneBadge");
     const statusText = document.getElementById("statusText");
@@ -499,14 +540,18 @@
     const useScriptBtn = document.getElementById("useScriptBtn");
     const exportResultBox = document.getElementById("exportResultBox");
     const exportedVideo = document.getElementById("exportedVideo");
+    const exportDiag = document.getElementById("exportDiag");
     const downloadVideoBtn = document.getElementById("downloadVideoBtn");
 
     let renderScale = 720 / LOGICAL_W;
     let audioCtx = null;
     let decodedAudioBuffer = null;
+    let mediaElemSource = null;
+    let hasAttachedAudio = false;
     let audioBlobUrl = null;
     let audioExt = "wav";
     let exportedVideoUrl = null;
+    let exportedExt = "mp4";
 
     let animId = null;
     let isPlaying = false;
@@ -519,8 +564,13 @@
         const AC = window.AudioContext || window.webkitAudioContext;
         audioCtx = new AC();
       }
-      if (audioCtx.state === "suspended") audioCtx.resume();
       return audioCtx;
+    }
+
+    function updateAudioBadge(label, ok) {
+      audioStatusPill.textContent = label;
+      audioStatusPill.classList.remove("ok", "warn");
+      audioStatusPill.classList.add(ok ? "ok" : "warn");
     }
 
     function syncProviderUI() {
@@ -563,10 +613,230 @@
       return new Blob([buffer], { type: "audio/wav" });
     }
 
+    // ---- Dynamic fallback CDN loader for mp4-muxer ----
+    function ensureMp4MuxerLoaded() {
+      if (window.Mp4Muxer && window.Mp4Muxer.Muxer) return Promise.resolve(true);
+      return new Promise((resolve) => {
+        const script = document.createElement("script");
+        script.src = "https://unpkg.com/mp4-muxer@5.2.2/build/mp4-muxer.js";
+        const timer = setTimeout(() => resolve(Boolean(window.Mp4Muxer && window.Mp4Muxer.Muxer)), 4500);
+        script.onload = () => { clearTimeout(timer); resolve(Boolean(window.Mp4Muxer && window.Mp4Muxer.Muxer)); };
+        script.onerror = () => { clearTimeout(timer); resolve(false); };
+        document.head.appendChild(script);
+      });
+    }
+
+    // ---- Resample any AudioBuffer (e.g. 24kHz mono Gemini WAV) to 48kHz Stereo ----
+    async function renderAudio48kStereo(audioBuffer, totalSec) {
+      const sampleRate = 48000;
+      const totalSamples = Math.max(sampleRate, Math.ceil(totalSec * sampleRate));
+      const OfflineAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+      const offline = new OfflineAC(2, totalSamples, sampleRate);
+      if (audioBuffer) {
+        const src = offline.createBufferSource();
+        src.buffer = audioBuffer;
+        src.connect(offline.destination);
+        src.start(0);
+      }
+      return await offline.startRendering();
+    }
+
+    // ---- Upgraded WebM EBML Duration Header Fixer (handles BOTH finite AND unknown-size Info blocks) ----
+    const SEGMENT_LEVEL_IDS = new Set([
+      0x114D9B74, // SeekHead
+      0x1549A966, // Info
+      0x1654AE6B, // Tracks
+      0x1F43B675, // Cluster
+      0x1C53BB6B, // Cues
+      0x1941A469, // Attachments
+      0x1043A770, // Chapters
+      0x1254C367  // Tags
+    ]);
+
+    function readVint(bytes, offset, keepMarker = false) {
+      if (offset >= bytes.length) return null;
+      const first = bytes[offset];
+      if (first === 0) return null;
+      let length = 1;
+      let mask = 0x80;
+      while ((first & mask) === 0 && length <= 8) {
+        length++;
+        mask >>= 1;
+      }
+      if (length > 8 || offset + length > bytes.length) return null;
+      if (keepMarker) {
+        let val = 0;
+        for (let i = 0; i < length; i++) val = val * 256 + bytes[offset + i];
+        return { val, length, unknown: false };
+      }
+      let val = first & (mask - 1);
+      let unknown = val === (mask - 1);
+      for (let i = 1; i < length; i++) {
+        const b = bytes[offset + i];
+        val = val * 256 + b;
+        if (b !== 0xFF) unknown = false;
+      }
+      return { val, length, unknown };
+    }
+
+    function encodeVintSize(val, forcedLen = null) {
+      let length = forcedLen;
+      if (!length) {
+        length = 1;
+        while (length < 8 && val >= Math.pow(2, 7 * length) - 1) length++;
+      }
+      const out = new Uint8Array(length);
+      let v = Math.floor(val);
+      for (let i = length - 1; i >= 0; i--) {
+        out[i] = v & 0xFF;
+        v = Math.floor(v / 256);
+      }
+      out[0] |= (1 << (8 - length));
+      return out;
+    }
+
+    async function fixWebmDuration(blob, durationMs) {
+      try {
+        if (!blob || !Number.isFinite(durationMs) || durationMs <= 0) return { blob, fixed: false };
+        const ab = await blob.arrayBuffer();
+        const bytes = new Uint8Array(ab);
+        let pos = 0;
+
+        const ebmlId = readVint(bytes, pos, true);
+        if (!ebmlId || ebmlId.val !== 0x1A45DFA3) return { blob, fixed: false };
+        pos += ebmlId.length;
+        const ebmlSz = readVint(bytes, pos, false);
+        if (!ebmlSz || ebmlSz.unknown) return { blob, fixed: false };
+        pos += ebmlSz.length + ebmlSz.val;
+
+        const segId = readVint(bytes, pos, true);
+        if (!segId || segId.val !== 0x18538067) return { blob, fixed: false };
+        const segSzOff = pos + segId.length;
+        const segSz = readVint(bytes, segSzOff, false);
+        if (!segSz) return { blob, fixed: false };
+        const segDataStart = segSzOff + segSz.length;
+        const segEnd = segSz.unknown ? bytes.length : Math.min(bytes.length, segDataStart + segSz.val);
+
+        let cur = segDataStart;
+        let infoSzOff = -1, infoSzLen = 0, infoDataStart = -1, infoDataLen = 0;
+        let hasIndexedOffsets = false;
+
+        while (cur < segEnd) {
+          const cid = readVint(bytes, cur, true);
+          if (!cid) break;
+          if (cid.val === 0x1F43B675) break; // Cluster
+          const csz = readVint(bytes, cur + cid.length, false);
+          if (!csz) break;
+          const cdataStart = cur + cid.length + csz.length;
+
+          if (cid.val === 0x114D9B74 || cid.val === 0x1C53BB6B) {
+            hasIndexedOffsets = true;
+          }
+
+          if (cid.val === 0x1549A966) {
+            infoSzOff = cur + cid.length;
+            infoSzLen = csz.length;
+            infoDataStart = cdataStart;
+            if (csz.unknown) {
+              // Handle Chrome's unknown-size Info block by scanning its children until next Segment child
+              let scan = cdataStart;
+              while (scan < segEnd) {
+                const eid = readVint(bytes, scan, true);
+                if (!eid || SEGMENT_LEVEL_IDS.has(eid.val)) break;
+                const esz = readVint(bytes, scan + eid.length, false);
+                if (!esz || esz.unknown) break;
+                scan = scan + eid.length + esz.length + esz.val;
+              }
+              infoDataLen = scan - cdataStart;
+            } else {
+              infoDataLen = csz.val;
+            }
+            break;
+          }
+          if (csz.unknown) break;
+          cur = cdataStart + csz.val;
+        }
+        if (infoSzOff < 0 || infoDataLen <= 0) return { blob, fixed: false };
+
+        let timecodeScale = 1000000;
+        let durDataOff = -1, durDataLen = 0;
+        let icur = infoDataStart;
+        const iend = infoDataStart + infoDataLen;
+
+        while (icur < iend) {
+          const eid = readVint(bytes, icur, true);
+          if (!eid) break;
+          const esz = readVint(bytes, icur + eid.length, false);
+          if (!esz || esz.unknown) break;
+          const edata = icur + eid.length + esz.length;
+          if (eid.val === 0x2AD7B1) {
+            let val = 0;
+            for (let i = 0; i < esz.val; i++) val = val * 256 + bytes[edata + i];
+            if (val > 0) timecodeScale = val;
+          } else if (eid.val === 0x4489) {
+            durDataOff = edata;
+            durDataLen = esz.val;
+          }
+          icur = edata + esz.val;
+        }
+
+        const durationUnits = durationMs * (1000000 / timecodeScale);
+        const floatBuf = new ArrayBuffer(8);
+        new DataView(floatBuf).setFloat64(0, durationUnits, false);
+        const float8 = new Uint8Array(floatBuf);
+
+        if (durDataOff >= 0 && durDataLen === 8) {
+          const copy = new Uint8Array(bytes);
+          copy.set(float8, durDataOff);
+          return { blob: new Blob([copy], { type: blob.type || "video/webm" }), fixed: true };
+        }
+        if (durDataOff >= 0 && durDataLen === 4) {
+          const f4Buf = new ArrayBuffer(4);
+          new DataView(f4Buf).setFloat32(0, durationUnits, false);
+          const copy = new Uint8Array(bytes);
+          copy.set(new Uint8Array(f4Buf), durDataOff);
+          return { blob: new Blob([copy], { type: blob.type || "video/webm" }), fixed: true };
+        }
+
+        if (hasIndexedOffsets) return { blob, fixed: false };
+
+        const durElem = new Uint8Array(11);
+        durElem[0] = 0x44;
+        durElem[1] = 0x89;
+        durElem[2] = 0x88;
+        durElem.set(float8, 3);
+
+        const newInfoDataLen = infoDataLen + durElem.length;
+        const maxSameLen = Math.pow(2, 7 * infoSzLen) - 1;
+        const newSzLen = newInfoDataLen < maxSameLen ? infoSzLen : Math.max(infoSzLen, 4);
+        const newInfoSzBytes = encodeVintSize(newInfoDataLen, newSzLen);
+        const delta = (newSzLen - infoSzLen) + durElem.length;
+
+        const out = new Uint8Array(bytes.length + delta);
+        let w = 0;
+        out.set(bytes.subarray(0, infoSzOff), w); w += infoSzOff;
+        out.set(newInfoSzBytes, w); w += newInfoSzBytes.length;
+        out.set(bytes.subarray(infoDataStart, iend), w); w += (iend - infoDataStart);
+        out.set(durElem, w); w += durElem.length;
+        out.set(bytes.subarray(iend), w);
+
+        if (!segSz.unknown) {
+          const newSegSzBytes = encodeVintSize(segSz.val + delta, segSz.length);
+          if (newSegSzBytes.length === segSz.length) {
+            out.set(newSegSzBytes, segSzOff);
+          }
+        }
+        return { blob: new Blob([out], { type: blob.type || "video/webm" }), fixed: true };
+      } catch (_) {
+        return { blob, fixed: false };
+      }
+    }
+
     async function loadAudioBlob(blob, label, ext = "wav") {
       if (audioBlobUrl) URL.revokeObjectURL(audioBlobUrl);
       audioBlobUrl = URL.createObjectURL(blob);
       audioExt = ext;
+      hasAttachedAudio = true;
       audioPlayer.src = audioBlobUrl;
       audioPlayer.style.display = "block";
       downloadAudioBtn.style.display = "block";
@@ -576,10 +846,19 @@
         decodedAudioBuffer = await ac.decodeAudioData(arr);
         const sec = Math.min(60, Math.max(4, Math.ceil(decodedAudioBuffer.duration)));
         durationInput.value = sec;
+        updateAudioBadge(`Voice Ready • ${decodedAudioBuffer.duration.toFixed(1)}s`, true);
         statusText.textContent = `${label} (${decodedAudioBuffer.duration.toFixed(1)}s) — ready to export!`;
       } catch (err) {
         decodedAudioBuffer = null;
-        statusText.textContent = `${label} attached (audio decode error: ${err.message}).`;
+        audioPlayer.onloadedmetadata = () => {
+          if (Number.isFinite(audioPlayer.duration) && audioPlayer.duration > 0) {
+            durationInput.value = Math.min(60, Math.max(4, Math.ceil(audioPlayer.duration)));
+            updateAudioBadge(`Voice Attached • ${audioPlayer.duration.toFixed(1)}s`, true);
+          } else {
+            updateAudioBadge("Voice Attached (Fallback)", true);
+          }
+        };
+        statusText.textContent = `${label} attached (using fallback audio playback).`;
       }
     }
 
@@ -595,7 +874,7 @@
       if (!exportedVideoUrl) return;
       const a = document.createElement("a");
       a.href = exportedVideoUrl;
-      a.download = `quiet-power-doodle-${APP_VERSION}.webm`;
+      a.download = `quiet-power-doodle-${APP_VERSION}.${exportedExt}`;
       a.click();
     });
 
@@ -737,11 +1016,9 @@
 
       bgCtx.setTransform(renderScale, 0, 0, renderScale, 0, 0);
 
-      // Obsidian base
       bgCtx.fillStyle = "#06070a";
       bgCtx.fillRect(0, 0, w, h);
 
-      // Subtle dark-crimson vignette behind character
       const glow = bgCtx.createRadialGradient(w * 0.42, h * 0.53, 40, w * 0.45, h * 0.54, 620);
       glow.addColorStop(0, "rgba(150, 22, 34, 0.28)");
       glow.addColorStop(0.55, "rgba(90, 12, 20, 0.12)");
@@ -749,7 +1026,6 @@
       bgCtx.fillStyle = glow;
       bgCtx.fillRect(0, 0, w, h);
 
-      // Wall grid above horizon
       bgCtx.strokeStyle = "rgba(255, 255, 255, 0.038)";
       bgCtx.lineWidth = 2;
       for (let x = 90; x < w; x += 150) {
@@ -765,7 +1041,6 @@
         bgCtx.stroke();
       }
 
-      // Horizon line
       bgCtx.strokeStyle = "rgba(255, 255, 255, 0.085)";
       bgCtx.lineWidth = 2.5;
       bgCtx.beginPath();
@@ -773,7 +1048,6 @@
       bgCtx.lineTo(w, horizonY);
       bgCtx.stroke();
 
-      // Perspective tiled floor
       bgCtx.save();
       bgCtx.beginPath();
       bgCtx.rect(0, horizonY, w, h - horizonY);
@@ -823,27 +1097,24 @@
       const cardY = 290;
 
       ctx.save();
-      ctx.globalAlpha = 1; // Full opacity from frame 0
+      ctx.globalAlpha = 1;
       const fontSize = text.length > 90 ? 48 : 56;
       const lineHeight = fontSize * 1.28;
       ctx.font = `800 ${fontSize}px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
       const lines = getWrappedLines(text, cardW - 88);
       const cardH = Math.max(240, lines.length * lineHeight + 96);
 
-      // Solid offset shadow (avoids heavy GPU blur stalls on mobile)
       roundRectPath(ctx, cardX, cardY + 12, cardW, cardH, 30);
       ctx.fillStyle = "rgba(0, 0, 0, 0.55)";
       ctx.fill();
 
-      // Dark card with crisp border
       roundRectPath(ctx, cardX, cardY, cardW, cardH, 30);
       ctx.fillStyle = "#0e1118";
       ctx.fill();
       ctx.lineWidth = 3;
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.24)";
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.28)";
       ctx.stroke();
 
-      // Bright white centered text
       ctx.fillStyle = "#ffffff";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
@@ -861,7 +1132,6 @@
       const bx = 735;
       const floatY = Math.sin(t * 2.5) * 10;
       const by = 835 + floatY;
-      // Subtle bounce starting at full size (1.0+)
       const bump = sceneElapsed < 0.22 ? 1 + (1 - sceneElapsed / 0.22) * 0.08 : 1;
       const scale = bump + Math.sin(t * 2.5) * 0.015;
       const radius = 88;
@@ -942,13 +1212,11 @@
 
       ctx.save();
 
-      // Ground shadow
       ctx.fillStyle = "rgba(0, 0, 0, 0.65)";
       ctx.beginPath();
       ctx.ellipse(cx, baseFootY + 10, 96, 18, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // Pillar legs
       const torsoBottomY = 1178 + breath * 0.4;
       ctx.strokeStyle = "#f8fafc";
       ctx.lineWidth = 24;
@@ -964,7 +1232,6 @@
       ctx.lineTo(cx + 38, baseFootY);
       ctx.stroke();
 
-      // Dome torso
       const torsoTopY = 1012 + breath;
       const torsoHalfW = 70;
       ctx.beginPath();
@@ -988,7 +1255,6 @@
       ctx.lineJoin = "round";
       ctx.stroke();
 
-      // Red tie accent
       ctx.strokeStyle = "#ef4444";
       ctx.lineWidth = 9;
       ctx.lineCap = "round";
@@ -997,7 +1263,6 @@
       ctx.lineTo(cx + sway * 0.15, torsoBottomY - 34);
       ctx.stroke();
 
-      // Head
       const headX = cx + 12 + sway;
       const headY = 950 + breath;
       const headR = 62;
@@ -1010,7 +1275,6 @@
       ctx.strokeStyle = "#f8fafc";
       ctx.stroke();
 
-      // Eyes with natural blink
       const blinkCycle = t % 3.6;
       const isBlinking = blinkCycle > 3.45;
       ctx.fillStyle = "#f8fafc";
@@ -1040,8 +1304,8 @@
       if (!handle) return;
       ctx.save();
       ctx.font = "700 32px system-ui, sans-serif";
-      ctx.fillStyle = "rgba(255, 255, 255, 0.72)";
-      ctx.strokeStyle = "rgba(0, 0, 0, 0.75)";
+      ctx.fillStyle = "rgba(255, 255, 255, 0.78)";
+      ctx.strokeStyle = "rgba(0, 0, 0, 0.85)";
       ctx.lineWidth = 6;
 
       let x = LOGICAL_W * 0.5;
@@ -1101,6 +1365,7 @@
       playPreviewBtn.disabled = locked;
       useScriptBtn.disabled = locked;
       resSelectEl.disabled = locked;
+      engineSelectEl.disabled = locked;
     }
 
     function stopPlayback() {
@@ -1136,21 +1401,28 @@
       animId = requestAnimationFrame(loop);
     }
 
-    playPreviewBtn.addEventListener("click", () => {
+    playPreviewBtn.addEventListener("click", async () => {
       if (isExporting) return;
       stopPlayback();
+      const ac = getAudioContext();
+      if (ac.state === "suspended") {
+        try { await ac.resume(); } catch (_) {}
+      }
       isPlaying = true;
       playStartMs = performance.now();
       if (decodedAudioBuffer) {
-        const ac = getAudioContext();
         const src = ac.createBufferSource();
         src.buffer = decodedAudioBuffer;
         src.connect(ac.destination);
         src.start(0);
         activeAudioSource = src;
         statusText.textContent = "Playing full preview with voiceover...";
+      } else if (hasAttachedAudio && audioPlayer.src) {
+        audioPlayer.currentTime = 0;
+        audioPlayer.play().catch(() => {});
+        statusText.textContent = "Playing preview with uploaded audio...";
       } else {
-        statusText.textContent = "Playing visual preview (generate or upload voice in Step 1 for audio).";
+        statusText.textContent = "Playing visual preview (no voice loaded in Step 1).";
       }
     });
 
@@ -1160,8 +1432,337 @@
       statusText.textContent = "Stopped.";
     });
 
+    function showFinalVideo(blob, ext, engineLabel, frameCount, audioLabel) {
+      exportedExt = ext;
+      if (exportedVideoUrl) URL.revokeObjectURL(exportedVideoUrl);
+      exportedVideoUrl = URL.createObjectURL(blob);
+      exportedVideo.src = exportedVideoUrl;
+      exportResultBox.style.display = "block";
+      downloadVideoBtn.textContent = `Download Video (.${ext})`;
+
+      const sizeMb = (blob.size / (1024 * 1024)).toFixed(2);
+      exportDiag.textContent = `File: ${sizeMb} MB • ${engineLabel} • ${frameCount} frames • Audio: ${audioLabel}`;
+
+      exportedVideo.onloadedmetadata = () => {
+        const d = exportedVideo.duration;
+        const durText = (Number.isFinite(d) && d > 0) ? `${d.toFixed(1)}s` : "unknown";
+        exportDiag.textContent = `Verified length: ${durText} • ${sizeMb} MB • ${engineLabel} • Audio: ${audioLabel}`;
+      };
+
+      const a = document.createElement("a");
+      a.href = exportedVideoUrl;
+      a.download = `quiet-power-doodle-${APP_VERSION}.${ext}`;
+      a.click();
+
+      statusText.textContent = `Done! ${sizeMb} MB (.${ext}) • ${engineLabel} • ${audioLabel}.`;
+    }
+
+    // ---- ENGINE 1: Fast, Exact-Duration Real MP4 (WebCodecs + mp4-muxer) ----
+    async function exportFastMp4(totalSec) {
+      if (typeof VideoEncoder === "undefined" || typeof VideoFrame === "undefined") {
+        throw new Error("WebCodecs VideoEncoder unavailable");
+      }
+      const muxerReady = await ensureMp4MuxerLoaded();
+      if (!muxerReady) {
+        throw new Error("mp4-muxer library did not load");
+      }
+
+      const width = canvas.width;
+      const height = canvas.height;
+      const bitrate = width >= 1080 ? 4500000 : 2800000;
+
+      // Pick the first H.264 profile supported by this phone/browser
+      const avcProfiles = ["avc1.42001f", "avc1.4d0028", "avc1.640028", "avc1.42E01E"];
+      let videoConfig = null;
+      for (const codec of avcProfiles) {
+        const cfg = {
+          codec,
+          width,
+          height,
+          bitrate,
+          framerate: EXPORT_FPS,
+          avc: { format: "avc" }
+        };
+        try {
+          const sup = await VideoEncoder.isConfigSupported(cfg);
+          if (sup && sup.supported) {
+            videoConfig = cfg;
+            break;
+          }
+        } catch (_) {}
+      }
+      if (!videoConfig) {
+        throw new Error("No supported H.264 encoder found");
+      }
+
+      // Check WebCodecs AudioEncoder support (AAC preferred, Opus fallback)
+      let audioConfig = null;
+      let muxerAudioCodec = null;
+      const wantsAudio = Boolean(decodedAudioBuffer);
+      if (typeof AudioEncoder !== "undefined" && typeof AudioData !== "undefined") {
+        const audioCandidates = [
+          { codec: "mp4a.40.2", muxerCodec: "aac", sampleRate: 48000, numberOfChannels: 2, bitrate: 128000 },
+          { codec: "opus", muxerCodec: "opus", sampleRate: 48000, numberOfChannels: 2, bitrate: 128000 }
+        ];
+        for (const cand of audioCandidates) {
+          try {
+            const sup = await AudioEncoder.isConfigSupported({
+              codec: cand.codec,
+              sampleRate: cand.sampleRate,
+              numberOfChannels: cand.numberOfChannels,
+              bitrate: cand.bitrate
+            });
+            if (sup && sup.supported) {
+              audioConfig = {
+                codec: cand.codec,
+                sampleRate: cand.sampleRate,
+                numberOfChannels: cand.numberOfChannels,
+                bitrate: cand.bitrate
+              };
+              muxerAudioCodec = cand.muxerCodec;
+              break;
+            }
+          } catch (_) {}
+        }
+      }
+
+      // If voiceover is loaded but this browser cannot WebCodecs-encode audio, throw so Auto falls back to Classic Recorder with audio
+      if (wantsAudio && !audioConfig) {
+        throw new Error("Browser lacks WebCodecs audio encoder");
+      }
+
+      const muxerOptions = {
+        target: new window.Mp4Muxer.ArrayBufferTarget(),
+        video: { codec: "avc", width, height },
+        fastStart: "in-memory",
+        firstTimestampBehavior: "offset"
+      };
+      if (audioConfig) {
+        muxerOptions.audio = {
+          codec: muxerAudioCodec,
+          numberOfChannels: audioConfig.numberOfChannels,
+          sampleRate: audioConfig.sampleRate
+        };
+      }
+
+      const muxer = new window.Mp4Muxer.Muxer(muxerOptions);
+      let encoderError = null;
+
+      const videoEncoder = new VideoEncoder({
+        output: (chunk, meta) => muxer.addVideoChunk(chunk, meta),
+        error: (e) => { encoderError = e; }
+      });
+      videoEncoder.configure(videoConfig);
+
+      let audioEncoder = null;
+      if (audioConfig) {
+        audioEncoder = new AudioEncoder({
+          output: (chunk, meta) => muxer.addAudioChunk(chunk, meta),
+          error: (e) => { encoderError = e; }
+        });
+        audioEncoder.configure(audioConfig);
+      }
+
+      // 1. Render & encode all video frames deterministically (faster than real-time, exact timestamps)
+      const totalFrames = Math.max(EXPORT_FPS * 4, Math.round(totalSec * EXPORT_FPS));
+      const frameDurationUs = Math.round(1000000 / EXPORT_FPS);
+
+      for (let i = 0; i < totalFrames; i++) {
+        if (encoderError) throw encoderError;
+        const tSec = i / EXPORT_FPS;
+        renderAtElapsed(tSec, totalSec);
+
+        const frame = new VideoFrame(canvas, {
+          timestamp: Math.round(i * 1000000 / EXPORT_FPS),
+          duration: frameDurationUs
+        });
+        videoEncoder.encode(frame, { keyFrame: i % (EXPORT_FPS * 2) === 0 });
+        frame.close();
+
+        while (videoEncoder.encodeQueueSize > 8) {
+          if (encoderError) throw encoderError;
+          await new Promise(r => setTimeout(r, 8));
+        }
+        if (i % 4 === 0 || i === totalFrames - 1) {
+          const pct = Math.min(88, Math.round(((i + 1) / totalFrames) * 88));
+          progressBar.style.width = `${pct}%`;
+          statusText.textContent = `Rendering MP4 frame ${i + 1} / ${totalFrames}...`;
+          await new Promise(r => setTimeout(r, 0));
+        }
+      }
+
+      await videoEncoder.flush();
+      videoEncoder.close();
+      if (encoderError) throw encoderError;
+
+      // 2. Encode resampled 48kHz stereo audio (real voiceover or clean silent track)
+      if (audioEncoder) {
+        statusText.textContent = "Encoding audio track...";
+        progressBar.style.width = "92%";
+        const rendered = await renderAudio48kStereo(decodedAudioBuffer, totalSec);
+        const sampleRate = rendered.sampleRate;
+        const ch0 = rendered.getChannelData(0);
+        const ch1 = rendered.getChannelData(1);
+        const chunkFrames = 1024;
+
+        for (let offset = 0; offset < rendered.length; offset += chunkFrames) {
+          if (encoderError) throw encoderError;
+          const frames = Math.min(chunkFrames, rendered.length - offset);
+          const planar = new Float32Array(frames * 2);
+          planar.set(ch0.subarray(offset, offset + frames), 0);
+          planar.set(ch1.subarray(offset, offset + frames), frames);
+          const audioData = new AudioData({
+            format: "f32-planar",
+            sampleRate,
+            numberOfFrames: frames,
+            numberOfChannels: 2,
+            timestamp: Math.round((offset / sampleRate) * 1000000),
+            data: planar
+          });
+          audioEncoder.encode(audioData);
+          audioData.close();
+          if (audioEncoder.encodeQueueSize > 16) {
+            await new Promise(r => setTimeout(r, 6));
+          }
+        }
+        await audioEncoder.flush();
+        audioEncoder.close();
+        if (encoderError) throw encoderError;
+      }
+
+      progressBar.style.width = "98%";
+      statusText.textContent = "Finalizing MP4 headers...";
+      muxer.finalize();
+
+      const mp4Buffer = muxer.target.buffer;
+      if (!mp4Buffer || mp4Buffer.byteLength === 0) {
+        throw new Error("MP4 buffer was empty");
+      }
+      const blob = new Blob([mp4Buffer], { type: "video/mp4" });
+      const codecLabel = audioConfig ? `Fast MP4 (H.264 + ${muxerAudioCodec.toUpperCase()})` : "Fast MP4 (H.264)";
+      const audioLabel = wantsAudio ? "Voiceover included" : "NO VOICE (silent)";
+      return { blob, ext: "mp4", engineLabel: codecLabel, frameCount: totalFrames, audioLabel };
+    }
+
+    // ---- ENGINE 2: Classic MediaRecorder + Upgraded WebM Duration Patcher ----
     function waitTwoFrames() {
       return new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    }
+
+    async function exportClassicWebm(totalSec, ac) {
+      const bitrate = canvas.width >= 1080 ? 4500000 : 2500000;
+      renderAtElapsed(0, totalSec);
+      await waitTwoFrames();
+
+      const videoStream = canvas.captureStream(EXPORT_FPS);
+      const videoTrack = videoStream.getVideoTracks()[0];
+      const dest = ac.createMediaStreamDestination();
+
+      let usedAudioMode = "silent";
+      let stopExportAudio = () => {};
+
+      if (decodedAudioBuffer) {
+        const src = ac.createBufferSource();
+        const gain = ac.createGain();
+        src.buffer = decodedAudioBuffer;
+        gain.gain.value = 1.0;
+        src.connect(gain);
+        gain.connect(dest);
+        gain.connect(ac.destination);
+        src.start(0);
+        usedAudioMode = "voiceover";
+        stopExportAudio = () => { try { src.stop(); } catch (_) {} };
+      } else if (hasAttachedAudio && audioPlayer.src) {
+        try {
+          if (!mediaElemSource) mediaElemSource = ac.createMediaElementSource(audioPlayer);
+          mediaElemSource.disconnect();
+          mediaElemSource.connect(dest);
+          mediaElemSource.connect(ac.destination);
+          audioPlayer.currentTime = 0;
+          await audioPlayer.play().catch(() => {});
+          usedAudioMode = "voiceover-fallback";
+          stopExportAudio = () => { try { audioPlayer.pause(); } catch (_) {} };
+        } catch (_) {
+          usedAudioMode = "silent";
+        }
+      }
+
+      if (usedAudioMode === "silent") {
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.frequency.value = 60;
+        gain.gain.value = 0;
+        osc.connect(gain);
+        gain.connect(dest);
+        osc.start();
+        stopExportAudio = () => { try { osc.stop(); } catch (_) {} };
+      }
+
+      const combinedStream = new MediaStream([videoTrack, ...dest.stream.getAudioTracks()]);
+      const webmCandidates = ["video/webm;codecs=vp8,opus", "video/webm;codecs=vp9,opus", "video/webm"];
+      const mimeType = webmCandidates.find(m => MediaRecorder.isTypeSupported(m)) || "";
+
+      const recorder = new MediaRecorder(
+        combinedStream,
+        mimeType
+          ? { mimeType, videoBitsPerSecond: bitrate, audioBitsPerSecond: 128000 }
+          : { videoBitsPerSecond: bitrate }
+      );
+
+      return await new Promise((resolve, reject) => {
+        const chunks = [];
+        let exportLoopId = null;
+        let frameCount = 0;
+        let lastDrawTime = 0;
+        const frameIntervalMs = 1000 / EXPORT_FPS;
+        const startMs = performance.now();
+
+        recorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+        recorder.onerror = (e) => {
+          if (exportLoopId) cancelAnimationFrame(exportLoopId);
+          stopExportAudio();
+          reject(e.error || new Error("MediaRecorder failed"));
+        };
+        recorder.onstop = async () => {
+          if (exportLoopId) cancelAnimationFrame(exportLoopId);
+          stopExportAudio();
+          const actualDurationMs = Math.max(500, performance.now() - startMs);
+          let blob = new Blob(chunks, { type: mimeType || "video/webm" });
+          if (blob.size === 0) {
+            reject(new Error("Export produced an empty WebM file."));
+            return;
+          }
+          statusText.textContent = "Patching WebM duration header...";
+          const patched = await fixWebmDuration(blob, actualDurationMs);
+          blob = patched.blob;
+          const engineLabel = patched.fixed ? "Classic WebM (Duration Patched)" : "Classic WebM";
+          const audioLabel = usedAudioMode === "silent" ? "NO VOICE (silent)" : "Voiceover included";
+          resolve({ blob, ext: "webm", engineLabel, frameCount, audioLabel });
+        };
+
+        statusText.textContent = `Recording ${totalSec}s WebM (${canvas.width}×${canvas.height})... Keep screen open.`;
+        recorder.start(500);
+
+        const tick = (now) => {
+          if (!isExporting) return;
+          const elapsedSec = (now - startMs) * 0.001;
+          if (elapsedSec >= totalSec) {
+            renderAtElapsed(totalSec - 0.001, totalSec);
+            progressBar.style.width = "100%";
+            if (recorder.state !== "inactive") recorder.stop();
+            return;
+          }
+          if (now - lastDrawTime >= frameIntervalMs) {
+            lastDrawTime = now;
+            renderAtElapsed(elapsedSec, totalSec);
+            frameCount++;
+            progressBar.style.width = `${Math.min(99, (elapsedSec / totalSec) * 100)}%`;
+            statusText.textContent = `Recording WebM ${elapsedSec.toFixed(1)}s / ${totalSec}s • ${frameCount} frames`;
+          }
+          exportLoopId = requestAnimationFrame(tick);
+        };
+        exportLoopId = requestAnimationFrame(tick);
+      });
     }
 
     exportBtn.addEventListener("click", async () => {
@@ -1169,135 +1770,44 @@
       stopPlayback();
       isExporting = true;
       setControlsLocked(true);
+      progressWrap.style.display = "block";
+      progressBar.style.width = "2%";
+
+      // Unlock AudioContext synchronously inside user tap
+      const ac = getAudioContext();
+      if (ac.state === "suspended") {
+        try { await ac.resume(); } catch (_) {}
+      }
 
       const totalSec = Math.max(4, Math.min(60, Number(durationInput.value) || 16));
-      const isFullHD = canvas.width >= 1080;
-      const bitrate = isFullHD ? 4500000 : 2500000;
+      const mode = engineSelectEl.value;
 
-      // Flush full-opacity Scene 1 onto canvas before MediaRecorder starts
-      renderAtElapsed(0, totalSec);
-      await waitTwoFrames();
-
-      const videoStream = canvas.captureStream(EXPORT_FPS);
-      const videoTrack = videoStream.getVideoTracks()[0];
-      const ac = getAudioContext();
-      const dest = ac.createMediaStreamDestination();
-
-      let stopExportAudio = () => {};
-      if (decodedAudioBuffer) {
-        const src = ac.createBufferSource();
-        src.buffer = decodedAudioBuffer;
-        src.connect(dest);
-        src.connect(ac.destination);
-        src.start(0);
-        stopExportAudio = () => { try { src.stop(); } catch (_) {} };
-      } else {
-        const osc = ac.createOscillator();
-        const gain = ac.createGain();
-        osc.type = "sine";
-        osc.frequency.value = 60;
-        gain.gain.value = 0.02;
-        osc.connect(gain);
-        gain.connect(dest);
-        osc.start();
-        stopExportAudio = () => { try { osc.stop(); } catch (_) {} };
-      }
-
-      const combinedStream = new MediaStream([
-        videoTrack,
-        ...dest.stream.getAudioTracks()
-      ]);
-
-      const mimeCandidates = [
-        "video/webm;codecs=vp8,opus",
-        "video/webm;codecs=vp9,opus",
-        "video/webm"
-      ];
-      const mimeType = mimeCandidates.find(m => MediaRecorder.isTypeSupported(m)) || "";
-
-      let recorder;
       try {
-        recorder = new MediaRecorder(
-          combinedStream,
-          mimeType
-            ? { mimeType, videoBitsPerSecond: bitrate, audioBitsPerSecond: 128000 }
-            : { videoBitsPerSecond: bitrate }
-        );
-      } catch (e) {
-        statusText.textContent = "MediaRecorder error: " + e.message;
-        stopExportAudio();
-        isExporting = false;
-        setControlsLocked(false);
-        return;
-      }
-
-      const chunks = [];
-      let exportLoopId = null;
-      let frameCount = 0;
-      let lastDrawTime = 0;
-      const frameIntervalMs = 1000 / EXPORT_FPS;
-
-      recorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
-      recorder.onstop = () => {
-        if (exportLoopId) cancelAnimationFrame(exportLoopId);
-        stopExportAudio();
+        let result = null;
+        if (mode === "classic-webm") {
+          result = await exportClassicWebm(totalSec, ac);
+        } else {
+          try {
+            statusText.textContent = "Starting Fast MP4 encoder...";
+            result = await exportFastMp4(totalSec);
+          } catch (mp4Err) {
+            if (mode === "fast-mp4") throw mp4Err;
+            statusText.textContent = `Fast MP4 unavailable (${mp4Err.message}). Switching to Classic WebM...`;
+            progressBar.style.width = "5%";
+            result = await exportClassicWebm(totalSec, ac);
+          }
+        }
+        progressBar.style.width = "100%";
+        showFinalVideo(result.blob, result.ext, result.engineLabel, result.frameCount, result.audioLabel);
+      } catch (err) {
+        statusText.textContent = "Export failed: " + (err && err.message ? err.message : String(err));
+      } finally {
         progressWrap.style.display = "none";
         progressBar.style.width = "0%";
         isExporting = false;
         setControlsLocked(false);
         renderAtElapsed(0, totalSec);
-
-        const blob = new Blob(chunks, { type: mimeType || "video/webm" });
-        if (blob.size === 0) {
-          statusText.textContent = "Export produced an empty file. Try Chrome on desktop or keep screen awake.";
-          return;
-        }
-        if (exportedVideoUrl) URL.revokeObjectURL(exportedVideoUrl);
-        exportedVideoUrl = URL.createObjectURL(blob);
-        exportedVideo.src = exportedVideoUrl;
-        exportResultBox.style.display = "block";
-
-        const a = document.createElement("a");
-        a.href = exportedVideoUrl;
-        a.download = `quiet-power-doodle-${APP_VERSION}.webm`;
-        a.click();
-
-        statusText.textContent = `Done! ${(blob.size / (1024 * 1024)).toFixed(2)} MB • ${frameCount} frames (${decodedAudioBuffer ? "with voiceover" : "video only"}). Play below to double-check.`;
-      };
-
-      const startMs = performance.now();
-      progressWrap.style.display = "block";
-      statusText.textContent = `Exporting ${totalSec}s (${canvas.width}×${canvas.height})... Keep this screen open.`;
-      recorder.start(500);
-
-      // Push crisp frames capped at 24fps (prevents overloading 120Hz mobile encoders)
-      const tick = (now) => {
-        if (!isExporting) return;
-        const elapsedMs = now - startMs;
-        const elapsedSec = elapsedMs * 0.001;
-
-        if (elapsedSec >= totalSec) {
-          renderAtElapsed(totalSec - 0.001, totalSec);
-          progressBar.style.width = "100%";
-          if (recorder.state !== "inactive") recorder.stop();
-          return;
-        }
-
-        if (now - lastDrawTime >= frameIntervalMs) {
-          lastDrawTime = now;
-          renderAtElapsed(elapsedSec, totalSec);
-          frameCount++;
-          if (videoTrack && typeof videoTrack.requestFrame === "function") {
-            try { videoTrack.requestFrame(); } catch (_) {}
-          }
-          const pct = Math.min(100, (elapsedSec / totalSec) * 100);
-          progressBar.style.width = `${pct}%`;
-          statusText.textContent = `Exporting ${elapsedSec.toFixed(1)}s / ${totalSec}s • ${frameCount} frames`;
-        }
-        exportLoopId = requestAnimationFrame(tick);
-      };
-
-      exportLoopId = requestAnimationFrame(tick);
+      }
     });
 
     applyResolution();
