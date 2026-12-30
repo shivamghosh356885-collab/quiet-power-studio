@@ -3,8 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Quiet Power Studio (v2.5)</title>
+  <title>Quiet Power Studio (v3.0)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&family=Noto+Sans+Devanagari:wght@700;800;900&display=swap" rel="stylesheet" />
   <script defer src="https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.2/build/mp4-muxer.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
   <style>
     :root {
       --bg: #050609;
@@ -321,6 +325,265 @@
       transition: width 0.08s linear;
     }
   </style>
+  <style id="hubAnd3dStyles">
+    /* ---- STUDIO NAVIGATION BAR ---- */
+    .hub-nav-wrap {
+      background: rgba(8, 10, 15, 0.96);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 9px 14px;
+    }
+    .hub-nav {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .hub-tab {
+      width: auto;
+      flex: 1 1 115px;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      background: #11141d;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #cbd5e1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: all 0.16s ease;
+    }
+    .hub-tab:hover {
+      background: #181d2a;
+      color: #ffffff;
+    }
+    .hub-tab.active-home {
+      background: #f8fafc;
+      color: #090a0f;
+      border-color: transparent;
+    }
+    .hub-tab.active-doodle {
+      background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
+      color: #ffffff;
+      border-color: transparent;
+      box-shadow: 0 6px 20px rgba(239, 68, 68, 0.25);
+    }
+    .hub-tab.active-3d {
+      background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%);
+      color: #090a0f;
+      border-color: transparent;
+      box-shadow: 0 6px 22px rgba(245, 158, 11, 0.28);
+    }
+
+    /* ---- HOMEPAGE HUB ---- */
+    .hub-home {
+      max-width: 1080px;
+      margin: 24px auto 0;
+      padding: 0 14px 32px;
+    }
+    .hub-hero {
+      text-align: center;
+      margin-bottom: 22px;
+      padding: 22px 16px;
+      border-radius: 18px;
+      background:
+        radial-gradient(600px 260px at 20% 0%, rgba(239, 68, 68, 0.13), transparent 65%),
+        radial-gradient(600px 260px at 80% 0%, rgba(245, 158, 11, 0.16), transparent 65%),
+        #0c0e14;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+    }
+    .hub-eyebrow {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #fde68a;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .hub-hero h1 {
+      margin: 0 0 8px;
+      font-size: clamp(22px, 4.5vw, 34px);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      color: #f8fafc;
+    }
+    .hub-hero p {
+      margin: 0 auto;
+      max-width: 640px;
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: #94a3b8;
+    }
+    .hub-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+    @media (min-width: 780px) {
+      .hub-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+    .hub-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-radius: 18px;
+      padding: 20px;
+      background: #0e1016;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+      transition: transform 0.16s ease, border-color 0.16s ease;
+    }
+    .hub-card:hover { transform: translateY(-2px); }
+    .hub-card.doodle-card {
+      background:
+        radial-gradient(460px 260px at 85% 15%, rgba(239, 68, 68, 0.16), transparent 65%),
+        #0e1016;
+      border-color: rgba(239, 68, 68, 0.3);
+    }
+    .hub-card.s3d-card {
+      background:
+        radial-gradient(460px 260px at 85% 15%, rgba(245, 158, 11, 0.19), transparent 65%),
+        radial-gradient(420px 260px at 15% 85%, rgba(34, 197, 94, 0.12), transparent 65%),
+        #0e1016;
+      border-color: rgba(245, 158, 11, 0.42);
+    }
+    .hub-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .hub-badge {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .hub-badge.red {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fecaca;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+    }
+    .hub-badge.gold {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fde68a;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+    }
+    .hub-card h2 {
+      margin: 0 0 8px;
+      font-size: 20px;
+      font-weight: 900;
+      color: #ffffff;
+    }
+    .hub-card p {
+      margin: 0 0 14px;
+      font-size: 13px;
+      color: #94a3b8;
+      line-height: 1.5;
+    }
+    .hub-features {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 18px;
+      display: grid;
+      gap: 7px;
+    }
+    .hub-features li {
+      font-size: 12.5px;
+      color: #e2e8f0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .hub-dot-red {
+      width: 7px; height: 7px; border-radius: 50%; background: #ef4444; flex-shrink: 0;
+    }
+    .hub-dot-gold {
+      width: 7px; height: 7px; border-radius: 50%; background: #f59e0b; flex-shrink: 0;
+    }
+    .hub-launch-btn {
+      padding: 12px 16px;
+      border-radius: 11px;
+      font-size: 13.5px;
+      font-weight: 800;
+      border: none;
+      cursor: pointer;
+    }
+    .hub-launch-btn.doodle-btn {
+      background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
+      color: #ffffff;
+    }
+    .hub-launch-btn.s3d-btn {
+      background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%);
+      color: #090a0f;
+    }
+
+    /* ---- 3D ANIMATION STUDIO SPECIFIC ACCENTS ---- */
+    .s3d-api-box {
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(245, 158, 11, 0.06);
+      border: 1px solid rgba(245, 158, 11, 0.34);
+      margin-bottom: 14px;
+    }
+    .s3d-gold-btn {
+      background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%) !important;
+      color: #090a0f !important;
+      border: none !important;
+    }
+    .s3d-progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #f59e0b, #22c55e);
+      transition: width 0.08s linear;
+    }
+    .s3d-status {
+      font-size: 12.5px;
+      color: #fde68a;
+      min-height: 18px;
+      margin-top: 10px;
+      word-break: break-word;
+    }
+    .s3d-toggle-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .s3d-check-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      margin: 0;
+      font-size: 12px;
+      color: #e2e8f0;
+      cursor: pointer;
+    }
+    .s3d-check-label input[type="checkbox"] {
+      width: 16px; height: 16px; padding: 0; margin: 0; accent-color: #f59e0b;
+    }
+  </style>
 </head>
 <body>
   <header class="topbar">
@@ -328,9 +591,66 @@
       <div class="brand-dot"></div>
       <div class="brand">Quiet Power Studio</div>
     </div>
-    <div id="versionBadge" class="version-badge">v2.5</div>
+    <div id="versionBadge" class="version-badge">v3.0</div>
   </header>
 
+  <nav class="hub-nav-wrap" aria-label="Studio Switcher">
+    <div class="hub-nav">
+      <button id="hubTabHome" class="hub-tab active-home" type="button">Home Hub</button>
+      <button id="hubTabDoodle" class="hub-tab" type="button">Dark Doodle Studio</button>
+      <button id="hubTab3D" class="hub-tab" type="button">3D Animation Studio</button>
+    </div>
+  </nav>
+
+  <!-- HOMEPAGE HUB: TWO STUDIO SECTIONS -->
+  <section id="hubHomeSection" class="hub-home">
+    <div class="hub-hero">
+      <span class="hub-eyebrow">@quietpowerdaily022 • Creator Suite</span>
+      <h1>Choose Your Shorts Production Studio</h1>
+      <p>Two dedicated 9:16 video engines in one workspace. Your Gemini &amp; ElevenLabs API keys stay automatically synced across both studios.</p>
+    </div>
+
+    <div class="hub-grid">
+      <article class="hub-card doodle-card">
+        <div>
+          <div class="hub-card-top">
+            <span class="hub-badge red">Section 1 • Proven Classic</span>
+            <span class="step-pill">Untouched v2.5</span>
+          </div>
+          <h2>Dark Doodle Studio</h2>
+          <p>Your exact signature obsidian Dark Doodle psychology engine — preserved 100% unchanged for fast daily uploads.</p>
+          <ul class="hub-features">
+            <li><span class="hub-dot-red"></span>Auto Red (✕ Wrong) &amp; Green (✓ Right) theme switching</li>
+            <li><span class="hub-dot-red"></span>Seamless Shorts Loop (1×, 2×, 3×) with exact MP4 duration</li>
+            <li><span class="hub-dot-red"></span>Direct Gemini TTS &amp; ElevenLabs voiceover burn-in</li>
+            <li><span class="hub-dot-red"></span>Safe-zone @quietpowerdaily022 watermark</li>
+          </ul>
+        </div>
+        <button id="hubOpenDoodleBtn" class="hub-launch-btn doodle-btn" type="button">Open Dark Doodle Studio →</button>
+      </article>
+
+      <article class="hub-card s3d-card">
+        <div>
+          <div class="hub-card-top">
+            <span class="hub-badge gold">Section 2 • Real WebGL CGI</span>
+            <span class="step-pill ok">NEW • Pro 3D</span>
+          </div>
+          <h2>3D Animation Studio</h2>
+          <p>Hardware-accelerated Three.js 3D worlds built for high-retention viral Shorts — dynamic camera cuts, sculpted 3D characters, volumetric spotlights &amp; karaoke word-pop captions.</p>
+          <ul class="hub-features">
+            <li><span class="hub-dot-gold"></span>5 Cinematic 3D Worlds (Auto-Director, 3D Commander, 2-Person Duel, Chess King Throne &amp; Mind Vault)</li>
+            <li><span class="hub-dot-gold"></span>Viral Auto-Cut Camera Choreography (Low-Angle, Orbit, Push-In &amp; Cut Punch)</li>
+            <li><span class="hub-dot-gold"></span>Word-by-Word Karaoke Pop Captions (Bold Montserrat &amp; Devanagari)</li>
+            <li><span class="hub-dot-gold"></span>Fast Real MP4 (H.264 + AAC) + Auto WebM Duration Patch + Seamless Loop</li>
+          </ul>
+        </div>
+        <button id="hubOpen3DBtn" class="hub-launch-btn s3d-btn" type="button">Launch 3D Animation Studio →</button>
+      </article>
+    </div>
+  </section>
+
+  <!-- SECTION 1: DARK DOODLE STUDIO (100% UNTOUCHED v2.5) -->
+  <div id="hubDoodleSection" style="display: none;">
   <main class="layout">
     <div class="stack">
       <!-- STEP 1: VOICE API & SCRIPT -->
@@ -506,7 +826,235 @@
       </div>
     </aside>
   </main>
+  </div>
 
+  <!-- SECTION 2: 3D ANIMATION STUDIO (COMPLETELY ISOLATED MODULE) -->
+  <div id="hub3dSection" style="display: none;">
+    <main class="layout">
+      <div class="stack">
+        <!-- STEP 1: VOICE API & SCRIPT -->
+        <section class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">1. Voice API &amp; Script (3D Studio)</h2>
+            <span id="s3d_audioStatusPill" class="step-pill warn">No Voice Loaded</span>
+          </div>
+
+          <div class="s3d-api-box">
+            <div class="row">
+              <div>
+                <label for="s3d_voiceProvider">Voice Provider</label>
+                <select id="s3d_voiceProvider">
+                  <option value="elevenlabs">ElevenLabs API</option>
+                  <option value="gemini">Gemini TTS API</option>
+                </select>
+              </div>
+              <div>
+                <label for="s3d_apiKeyInput">API Key (Auto-synced with Dark Doodle)</label>
+                <input id="s3d_apiKeyInput" type="password" placeholder="Paste ElevenLabs or Gemini API key..." />
+              </div>
+            </div>
+
+            <div id="s3d_elevenVoiceRow" class="row" style="margin-top: 10px;">
+              <div>
+                <label for="s3d_elevenVoiceId">ElevenLabs Voice ID</label>
+                <input id="s3d_elevenVoiceId" value="onwK4e9ZLuTAKqWW03F9" placeholder="Daniel: onwK4e9ZLuTAKqWW03F9" />
+              </div>
+              <div>
+                <label for="s3d_elevenPreset">Quick Voice Presets</label>
+                <select id="s3d_elevenPreset">
+                  <option value="onwK4e9ZLuTAKqWW03F9">Daniel (Deep Authority)</option>
+                  <option value="JBFqnCBsd6RMkjVDRZzb">George (Warm Distinguished)</option>
+                  <option value="pqHfZKP75CvOlQylNhV4">Bill (Calm Trustworthy)</option>
+                  <option value="pNInz6obpgDQGcFmaJgB">Adam (Classic Deep)</option>
+                </select>
+              </div>
+            </div>
+            <div class="hint" style="margin-top: 6px;">
+              Shares your saved browser key with Dark Doodle automatically. Works for Hindi &amp; English.
+            </div>
+          </div>
+
+          <label for="s3d_scriptInput">Voiceover Script (One punchy sentence per scene)</label>
+          <textarea id="s3d_scriptInput" placeholder="Paste your Hindi or English script here..."></textarea>
+
+          <div class="row" style="margin-top: 10px;">
+            <div id="s3d_geminiVoiceWrap" style="display: none;">
+              <label for="s3d_voicePreset">Gemini Voice</label>
+              <select id="s3d_voicePreset">
+                <option value="Charon">Charon (Dark Authority)</option>
+                <option value="Orus">Orus (Deep Calm)</option>
+                <option value="Fenrir">Fenrir (Sharp Contrast)</option>
+                <option value="Algenib">Algenib (Gravelly Stoic)</option>
+                <option value="Sadaltager">Sadaltager (Strategic)</option>
+                <option value="Zubenelgenubi">Zubenelgenubi (Low Tension)</option>
+                <option value="Rasalgethi">Rasalgethi (Measured)</option>
+                <option value="Kore">Kore (Cold Composure)</option>
+                <option value="Aoede">Aoede (Smooth)</option>
+              </select>
+            </div>
+            <div>
+              <label for="s3d_durationInput">Duration (Seconds)</label>
+              <input id="s3d_durationInput" type="number" min="4" max="60" value="16" />
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button id="s3d_generateVoiceBtn" class="s3d-gold-btn" type="button">Generate Voice (API)</button>
+            <button id="s3d_useScriptBtn" class="primary" type="button">Use Script as Captions</button>
+          </div>
+
+          <div class="audio-box">
+            <label for="s3d_audioUpload">Or Upload Audio File (.mp3 / .wav / .m4a)</label>
+            <input id="s3d_audioUpload" type="file" accept="audio/*" />
+            <audio id="s3d_audioPlayer" controls style="width: 100%; margin-top: 8px; display: none;"></audio>
+            <div class="btn-row" style="margin-top: 8px;">
+              <button id="s3d_downloadAudioBtn" type="button" style="display: none;">Download Voice Audio</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- STEP 2: 3D CGI ANIMATION DIRECTOR -->
+        <section class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">2. 3D CGI Director &amp; Export</h2>
+            <span class="step-pill" id="s3d_resBadge">720×1280 • 24fps • WebGL</span>
+          </div>
+
+          <div class="row">
+            <div>
+              <label for="s3d_worldSelect">3D World / Stage</label>
+              <select id="s3d_worldSelect">
+                <option value="auto-director">Auto Viral Director (Switches Worlds &amp; Shots)</option>
+                <option value="commander-3d">3D Articulated Character (Dark Suit Stage)</option>
+                <option value="duel-3d">3D Confrontation (2 Characters • Power Clash)</option>
+                <option value="chess-king">3D Chess Power Throne (Gold King &amp; Pawns)</option>
+                <option value="mind-vault">3D Mind Vault (Gyro Core &amp; Monoliths)</option>
+              </select>
+            </div>
+            <div>
+              <label for="s3d_cameraSelect">Camera Choreography</label>
+              <select id="s3d_cameraSelect">
+                <option value="viral-cuts">Viral Auto-Cuts (New Angle Every Scene)</option>
+                <option value="orbit">Smooth 360° Cinema Orbit</option>
+                <option value="push-in">Hypnotic Slow Push-In</option>
+                <option value="handheld">Documentary Handheld Drift</option>
+              </select>
+            </div>
+            <div>
+              <label for="s3d_moodSelect">Color Mood &amp; Lighting</label>
+              <select id="s3d_moodSelect">
+                <option value="auto">Auto: Red (Wrong) / Green (Right) / Gold</option>
+                <option value="gold">Royal Gold &amp; Obsidian (Authority)</option>
+                <option value="red">Crimson Tension (Dark Psychology)</option>
+                <option value="green">Emerald Power (Calm Mastery)</option>
+              </select>
+            </div>
+            <div>
+              <label for="s3d_captionStyleSelect">Caption Style</label>
+              <select id="s3d_captionStyleSelect">
+                <option value="karaoke">Karaoke Word-Pop (Viral 1M Style)</option>
+                <option value="cinema-card">Glass Hook Card (Top Neon Accent)</option>
+                <option value="story-bottom">Storytelling Bold Subtitles (Lower-Mid)</option>
+              </select>
+            </div>
+            <div>
+              <label for="s3d_watermarkPos">Watermark Safe Zone</label>
+              <select id="s3d_watermarkPos">
+                <option value="top-center-safe">Top Center Safe (Below Arrow)</option>
+                <option value="top-right-safe">Top Right Safe</option>
+                <option value="bottom-left-safe">Lower-Mid Safe</option>
+              </select>
+            </div>
+            <div>
+              <label for="s3d_resSelect">Export Quality</label>
+              <select id="s3d_resSelect">
+                <option value="720x1280">720×1280 HD (Best for Phone)</option>
+                <option value="1080x1920">1080×1920 Full HD (Laptop)</option>
+              </select>
+            </div>
+            <div>
+              <label for="s3d_engineSelect">Export Engine</label>
+              <select id="s3d_engineSelect">
+                <option value="auto">Auto (Fast Real MP4 → Fallback)</option>
+                <option value="fast-mp4">Fast Real MP4 (H.264 + AAC)</option>
+                <option value="classic-webm">Classic WebM (Duration Patched)</option>
+              </select>
+            </div>
+            <div>
+              <label for="s3d_loopModeSelect">Loop Mode</label>
+              <select id="s3d_loopModeSelect">
+                <option value="seamless">Seamless Shorts Loop (1× — Best for YT)</option>
+                <option value="repeat2">Loop Video 2× (Repeat Inside File)</option>
+                <option value="repeat3">Loop Video 3× (Repeat Inside File)</option>
+                <option value="off">Off (Play Once)</option>
+              </select>
+            </div>
+            <div>
+              <label for="s3d_handleInput">Watermark Handle</label>
+              <input id="s3d_handleInput" value="@quietpowerdaily022" />
+            </div>
+          </div>
+
+          <div class="s3d-toggle-row">
+            <label class="s3d-check-label">
+              <input id="s3d_showProgressBar" type="checkbox" checked />
+              <span>Retention Progress Bar</span>
+            </label>
+            <label class="s3d-check-label">
+              <input id="s3d_showImpactShake" type="checkbox" checked />
+              <span>Scene Cut Zoom Punch &amp; Flash</span>
+            </label>
+            <label class="s3d-check-label">
+              <input id="s3d_showParticles" type="checkbox" checked />
+              <span>3D Embers &amp; Volumetric Beams</span>
+            </label>
+          </div>
+
+          <div style="margin-top: 12px;">
+            <label for="s3d_captionsInput">Caption Scenes (Each new line = new 3D camera cut + lighting shift)</label>
+            <textarea id="s3d_captionsInput" placeholder="Enter captions (one line per scene — optional [red], [green], or [gold] prefix)..."></textarea>
+          </div>
+
+          <div class="btn-row">
+            <button id="s3d_playPreviewBtn" type="button">Play 3D Preview</button>
+            <button id="s3d_stopPreviewBtn" type="button">Stop</button>
+            <button id="s3d_exportBtn" class="s3d-gold-btn" type="button">Export 3D Video (MP4)</button>
+          </div>
+
+          <div id="s3d_progressWrap" class="progress-wrap">
+            <div id="s3d_progressBar" class="s3d-progress-bar"></div>
+          </div>
+          <div id="s3d_statusText" class="s3d-status"></div>
+
+          <!-- INLINE EXPORT CHECKER -->
+          <div id="s3d_exportResultBox" class="export-result-box">
+            <label style="margin-bottom: 2px;">Exported 3D Video Check (exact total time &amp; sound)</label>
+            <video id="s3d_exportedVideo" controls playsinline loop></video>
+            <div id="s3d_exportDiag" class="diag-line">Checking video metadata...</div>
+            <div class="btn-row">
+              <button id="s3d_downloadVideoBtn" class="primary" type="button">Download 3D Video (.mp4)</button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- LIVE 9:16 3D PREVIEW -->
+      <aside class="panel stage-wrap preview-sticky">
+        <div class="panel-header" style="width: 100%; margin-bottom: 2px;">
+          <h2 class="panel-title">Live 3D CGI Preview</h2>
+          <span class="step-pill" id="s3d_sceneBadge">Scene 1/1 • 3D</span>
+        </div>
+        <div class="phone-frame">
+          <canvas id="s3d_studioCanvas" width="720" height="1280"></canvas>
+        </div>
+        <div class="hint" style="text-align: center;">
+          Real Three.js WebGL 3D • Bold Montserrat / Devanagari viral captions • Exact MP4 duration.
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- UNTOUCHED DARK DOODLE SCRIPT (BYTE-FOR-BYTE v2.5) -->
   <script>
     const APP_VERSION = "v2.5";
     const LOGICAL_W = 1080;
@@ -2022,6 +2570,2058 @@
 
     applyResolution();
     startIdleLoop();
+  </script>
+
+  <!-- ADDITIVE HOMEPAGE HUB + 3D ANIMATION STUDIO ENGINE -->
+  <script id="studio3dEngine">
+    (function () {
+      "use strict";
+
+      const STUDIO_HUB_VERSION = "v3.0";
+      const LOGICAL_W = 1080;
+      const LOGICAL_H = 1920;
+      const EXPORT_FPS = 24;
+
+      // Update top badge cleanly without touching Dark Doodle's script
+      const topVersionBadge = document.getElementById("versionBadge");
+      if (topVersionBadge) topVersionBadge.textContent = STUDIO_HUB_VERSION;
+      document.title = `Quiet Power Studio (${STUDIO_HUB_VERSION})`;
+
+      // ---- HOMEPAGE HUB NAVIGATION ----
+      const hubHomeSection = document.getElementById("hubHomeSection");
+      const hubDoodleSection = document.getElementById("hubDoodleSection");
+      const hub3dSection = document.getElementById("hub3dSection");
+      const hubTabHome = document.getElementById("hubTabHome");
+      const hubTabDoodle = document.getElementById("hubTabDoodle");
+      const hubTab3D = document.getElementById("hubTab3D");
+      const hubOpenDoodleBtn = document.getElementById("hubOpenDoodleBtn");
+      const hubOpen3DBtn = document.getElementById("hubOpen3DBtn");
+
+      let activeSection = "home";
+      let s3dInitialized = false;
+
+      function switchStudioView(target) {
+        activeSection = target;
+        hubHomeSection.style.display = target === "home" ? "block" : "none";
+        hubDoodleSection.style.display = target === "doodle" ? "block" : "none";
+        hub3dSection.style.display = target === "3d" ? "block" : "none";
+
+        hubTabHome.classList.toggle("active-home", target === "home");
+        hubTabDoodle.classList.toggle("active-doodle", target === "doodle");
+        hubTab3D.classList.toggle("active-3d", target === "3d");
+
+        if (target === "3d") {
+          sync3dProviderUI();
+          if (!s3dInitialized) {
+            init3DEngine();
+          } else {
+            start3DLoop();
+          }
+        } else {
+          stop3DPlayback();
+          stop3DLoop();
+        }
+        window.scrollTo({ top: 0, behavior: "instant" });
+      }
+
+      hubTabHome.addEventListener("click", () => switchStudioView("home"));
+      hubTabDoodle.addEventListener("click", () => switchStudioView("doodle"));
+      hubTab3D.addEventListener("click", () => switchStudioView("3d"));
+      hubOpenDoodleBtn.addEventListener("click", () => switchStudioView("doodle"));
+      hubOpen3DBtn.addEventListener("click", () => switchStudioView("3d"));
+
+      // ---- 3D STUDIO DOM REFS ----
+      const compCanvas = document.getElementById("s3d_studioCanvas");
+      const compCtx = compCanvas.getContext("2d", { alpha: false });
+
+      const voiceProviderEl = document.getElementById("s3d_voiceProvider");
+      const apiKeyInput = document.getElementById("s3d_apiKeyInput");
+      const elevenVoiceRow = document.getElementById("s3d_elevenVoiceRow");
+      const elevenVoiceIdEl = document.getElementById("s3d_elevenVoiceId");
+      const elevenPresetEl = document.getElementById("s3d_elevenPreset");
+      const geminiVoiceWrap = document.getElementById("s3d_geminiVoiceWrap");
+      const voicePresetEl = document.getElementById("s3d_voicePreset");
+      const scriptInput = document.getElementById("s3d_scriptInput");
+      const captionsInput = document.getElementById("s3d_captionsInput");
+      const durationInput = document.getElementById("s3d_durationInput");
+      const worldSelectEl = document.getElementById("s3d_worldSelect");
+      const cameraSelectEl = document.getElementById("s3d_cameraSelect");
+      const moodSelectEl = document.getElementById("s3d_moodSelect");
+      const captionStyleEl = document.getElementById("s3d_captionStyleSelect");
+      const watermarkPosEl = document.getElementById("s3d_watermarkPos");
+      const resSelectEl = document.getElementById("s3d_resSelect");
+      const engineSelectEl = document.getElementById("s3d_engineSelect");
+      const loopModeEl = document.getElementById("s3d_loopModeSelect");
+      const handleInputEl = document.getElementById("s3d_handleInput");
+      const showProgressBarEl = document.getElementById("s3d_showProgressBar");
+      const showImpactShakeEl = document.getElementById("s3d_showImpactShake");
+      const showParticlesEl = document.getElementById("s3d_showParticles");
+      const resBadge = document.getElementById("s3d_resBadge");
+      const audioUpload = document.getElementById("s3d_audioUpload");
+      const audioPlayer = document.getElementById("s3d_audioPlayer");
+      const audioStatusPill = document.getElementById("s3d_audioStatusPill");
+      const downloadAudioBtn = document.getElementById("s3d_downloadAudioBtn");
+      const sceneBadge = document.getElementById("s3d_sceneBadge");
+      const statusText = document.getElementById("s3d_statusText");
+      const progressWrap = document.getElementById("s3d_progressWrap");
+      const progressBar = document.getElementById("s3d_progressBar");
+      const generateVoiceBtn = document.getElementById("s3d_generateVoiceBtn");
+      const useScriptBtn = document.getElementById("s3d_useScriptBtn");
+      const playPreviewBtn = document.getElementById("s3d_playPreviewBtn");
+      const stopPreviewBtn = document.getElementById("s3d_stopPreviewBtn");
+      const exportBtn = document.getElementById("s3d_exportBtn");
+      const exportResultBox = document.getElementById("s3d_exportResultBox");
+      const exportedVideo = document.getElementById("s3d_exportedVideo");
+      const exportDiag = document.getElementById("s3d_exportDiag");
+      const downloadVideoBtn = document.getElementById("s3d_downloadVideoBtn");
+
+      let renderScale = 720 / LOGICAL_W;
+      let audioCtx = null;
+      let decodedAudioBuffer = null;
+      let mediaElemSource = null;
+      let hasAttachedAudio = false;
+      let audioBlobUrl = null;
+      let audioExt = "mp3";
+      let exportedVideoUrl = null;
+      let exportedExt = "mp4";
+
+      let animId = null;
+      let isPlaying = false;
+      let isExporting = false;
+      let playStartMs = 0;
+      let activeAudioSource = null;
+
+      // Three.js state
+      let threeReady = false;
+      let webglCanvas = null;
+      let renderer = null;
+      let scene = null;
+      let camera = null;
+      let worldGroups = {};
+      let dynamicRefs = {};
+      let accentLight = null;
+      let rimLight = null;
+      let keySpot = null;
+      let fillLight = null;
+      let fogObj = null;
+      let beamsGroup = null;
+      let beamMat = null;
+      let ringMeshes = [];
+      let particlesMesh = null;
+      let particleBasePos = null;
+      let particleMat = null;
+
+      function getAudioContext() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AC();
+        }
+        return audioCtx;
+      }
+
+      function updateAudioBadge(label, ok) {
+        audioStatusPill.textContent = label;
+        audioStatusPill.classList.remove("ok", "warn");
+        audioStatusPill.classList.add(ok ? "ok" : "warn");
+      }
+
+      function sync3dProviderUI() {
+        const p = voiceProviderEl.value;
+        elevenVoiceRow.style.display = p === "elevenlabs" ? "grid" : "none";
+        geminiVoiceWrap.style.display = p === "gemini" ? "block" : "none";
+        apiKeyInput.value = localStorage.getItem(`qps_key_${p}`) || "";
+      }
+
+      voiceProviderEl.addEventListener("change", sync3dProviderUI);
+      apiKeyInput.addEventListener("input", () => {
+        localStorage.setItem(`qps_key_${voiceProviderEl.value}`, apiKeyInput.value.trim());
+      });
+      elevenPresetEl.addEventListener("change", () => {
+        elevenVoiceIdEl.value = elevenPresetEl.value;
+      });
+      sync3dProviderUI();
+
+      // ---- DYNAMIC CDN LOADERS ----
+      function loadScriptWithFallback(urls, checkFn) {
+        if (checkFn()) return Promise.resolve(true);
+        return new Promise((resolve) => {
+          let idx = 0;
+          function tryNext() {
+            if (checkFn()) { resolve(true); return; }
+            if (idx >= urls.length) { resolve(false); return; }
+            const s = document.createElement("script");
+            s.src = urls[idx++];
+            const timer = setTimeout(() => { if (!checkFn()) tryNext(); }, 5000);
+            s.onload = () => { clearTimeout(timer); if (checkFn()) resolve(true); else tryNext(); };
+            s.onerror = () => { clearTimeout(timer); tryNext(); };
+            document.head.appendChild(s);
+          }
+          tryNext();
+        });
+      }
+
+      function ensureThreeLoaded() {
+        return loadScriptWithFallback(
+          [
+            "https://unpkg.com/three@0.128.0/build/three.min.js",
+            "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"
+          ],
+          () => Boolean(window.THREE && window.THREE.WebGLRenderer)
+        );
+      }
+
+      function ensureMp4MuxerLoaded() {
+        return loadScriptWithFallback(
+          [
+            "https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.2/build/mp4-muxer.js",
+            "https://unpkg.com/mp4-muxer@5.2.2/build/mp4-muxer.js"
+          ],
+          () => Boolean(window.Mp4Muxer && window.Mp4Muxer.Muxer)
+        );
+      }
+
+      // ---- AUDIO HELPERS ----
+      function base64ToArrayBuffer(b64) {
+        const binary = atob(b64);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+        return bytes.buffer;
+      }
+
+      function pcm16ToWavBlob(pcmBuffer, sampleRate = 24000) {
+        const buffer = new ArrayBuffer(44 + pcmBuffer.byteLength);
+        const view = new DataView(buffer);
+        const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+        writeStr(0, "RIFF");
+        view.setUint32(4, 36 + pcmBuffer.byteLength, true);
+        writeStr(8, "WAVE");
+        writeStr(12, "fmt ");
+        view.setUint32(16, 16, true);
+        view.setUint16(20, 1, true);
+        view.setUint16(22, 1, true);
+        view.setUint32(24, sampleRate, true);
+        view.setUint32(28, sampleRate * 2, true);
+        view.setUint16(32, 2, true);
+        view.setUint16(34, 16, true);
+        writeStr(36, "data");
+        view.setUint32(40, pcmBuffer.byteLength, true);
+        new Uint8Array(buffer, 44).set(new Uint8Array(pcmBuffer));
+        return new Blob([buffer], { type: "audio/wav" });
+      }
+
+      async function renderAudio48kStereo(audioBuffer, cycleSec, repeatCount = 1) {
+        const sampleRate = 48000;
+        const totalSec = cycleSec * Math.max(1, repeatCount);
+        const totalSamples = Math.max(sampleRate, Math.ceil(totalSec * sampleRate));
+        const OfflineAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+        const offline = new OfflineAC(2, totalSamples, sampleRate);
+        if (audioBuffer) {
+          for (let k = 0; k < Math.max(1, repeatCount); k++) {
+            const src = offline.createBufferSource();
+            src.buffer = audioBuffer;
+            src.connect(offline.destination);
+            src.start(k * cycleSec, 0, Math.min(audioBuffer.duration, cycleSec));
+          }
+        }
+        return await offline.startRendering();
+      }
+
+      async function loadAudioBlob(blob, label, ext = "mp3") {
+        if (audioBlobUrl) URL.revokeObjectURL(audioBlobUrl);
+        audioBlobUrl = URL.createObjectURL(blob);
+        audioExt = ext;
+        hasAttachedAudio = true;
+        audioPlayer.src = audioBlobUrl;
+        audioPlayer.style.display = "block";
+        downloadAudioBtn.style.display = "block";
+        try {
+          const ac = getAudioContext();
+          const arr = await blob.arrayBuffer();
+          decodedAudioBuffer = await ac.decodeAudioData(arr);
+          const sec = Math.min(60, Math.max(4, Math.ceil(decodedAudioBuffer.duration)));
+          durationInput.value = sec;
+          updateAudioBadge(`Voice Ready • ${decodedAudioBuffer.duration.toFixed(1)}s`, true);
+          statusText.textContent = `${label} (${decodedAudioBuffer.duration.toFixed(1)}s) — ready to export 3D!`;
+        } catch (err) {
+          decodedAudioBuffer = null;
+          audioPlayer.onloadedmetadata = () => {
+            if (Number.isFinite(audioPlayer.duration) && audioPlayer.duration > 0) {
+              durationInput.value = Math.min(60, Math.max(4, Math.ceil(audioPlayer.duration)));
+              updateAudioBadge(`Voice Attached • ${audioPlayer.duration.toFixed(1)}s`, true);
+            } else {
+              updateAudioBadge("Voice Attached (Fallback)", true);
+            }
+          };
+          statusText.textContent = `${label} attached (fallback playback).`;
+        }
+      }
+
+      downloadAudioBtn.addEventListener("click", () => {
+        if (!audioBlobUrl) return;
+        const a = document.createElement("a");
+        a.href = audioBlobUrl;
+        a.download = `quiet-power-3d-voice.${audioExt}`;
+        a.click();
+      });
+
+      downloadVideoBtn.addEventListener("click", () => {
+        if (!exportedVideoUrl) return;
+        const a = document.createElement("a");
+        a.href = exportedVideoUrl;
+        a.download = `quiet-power-3d-${STUDIO_HUB_VERSION}.${exportedExt}`;
+        a.click();
+      });
+
+      generateVoiceBtn.addEventListener("click", async () => {
+        const provider = voiceProviderEl.value;
+        const key = apiKeyInput.value.trim();
+        const text = scriptInput.value.trim();
+        if (!key) {
+          statusText.textContent = `Paste your ${provider === "gemini" ? "Gemini" : "ElevenLabs"} API key first.`;
+          return;
+        }
+        if (!text) {
+          statusText.textContent = "Paste your script first.";
+          return;
+        }
+        statusText.textContent = `Generating voice via ${provider === "gemini" ? "Gemini TTS" : "ElevenLabs"}...`;
+        try {
+          if (provider === "elevenlabs") {
+            const voiceId = (elevenVoiceIdEl.value || "onwK4e9ZLuTAKqWW03F9").trim();
+            const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voiceId)}`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json", "xi-api-key": key },
+              body: JSON.stringify({
+                text,
+                model_id: "eleven_multilingual_v2",
+                voice_settings: { stability: 0.46, similarity_boost: 0.80 }
+              })
+            });
+            if (!res.ok) {
+              const errTxt = await res.text();
+              throw new Error(`ElevenLabs ${res.status}: ${errTxt.slice(0, 140)}`);
+            }
+            const blob = await res.blob();
+            await loadAudioBlob(blob, "ElevenLabs voice generated", "mp3");
+            audioPlayer.play().catch(() => {});
+          } else {
+            const voiceName = voicePresetEl.value || "Charon";
+            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${encodeURIComponent(key)}`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                contents: [{ parts: [{ text }] }],
+                generationConfig: {
+                  responseModalities: ["AUDIO"],
+                  speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName } } }
+                }
+              })
+            });
+            const data = await res.json();
+            if (!res.ok) {
+              const msg = data?.error?.message || `HTTP ${res.status}`;
+              throw new Error(`Gemini TTS: ${msg}`);
+            }
+            const parts = data?.candidates?.[0]?.content?.parts || [];
+            const audioPart = parts.find(p => p.inlineData && p.inlineData.data);
+            if (!audioPart) throw new Error("Gemini returned no audio data.");
+            const mime = audioPart.inlineData.mimeType || "";
+            const rateMatch = mime.match(/rate=(\d+)/i);
+            const sampleRate = rateMatch ? Number(rateMatch[1]) : 24000;
+            const pcm = base64ToArrayBuffer(audioPart.inlineData.data);
+            const wavBlob = pcm16ToWavBlob(pcm, sampleRate);
+            await loadAudioBlob(wavBlob, `Gemini (${voiceName}) voice generated`, "wav");
+            audioPlayer.play().catch(() => {});
+          }
+        } catch (err) {
+          statusText.textContent = err.message;
+        }
+      });
+
+      audioUpload.addEventListener("change", async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        await loadAudioBlob(file, `Loaded ${file.name}`, file.name.split(".").pop() || "mp3");
+      });
+
+      function splitIntoScenes(raw) {
+        const trimmed = (raw || "").trim();
+        if (!trimmed) return [];
+        const byLines = trimmed.split(/\n+/).map(s => s.trim()).filter(Boolean);
+        if (byLines.length > 1) return byLines;
+        const bySentence = trimmed
+          .split(/(?<=[.!?।])\s+/)
+          .map(s => s.trim())
+          .filter(Boolean);
+        return bySentence.length ? bySentence : [trimmed];
+      }
+
+      useScriptBtn.addEventListener("click", () => {
+        const scenes = splitIntoScenes(scriptInput.value);
+        if (!scenes.length) {
+          statusText.textContent = "Write or paste a script first.";
+          return;
+        }
+        captionsInput.value = scenes.join("\n");
+        statusText.textContent = `Split into ${scenes.length} 3D camera scene${scenes.length > 1 ? "s" : ""}.`;
+      });
+
+      function getScenes() {
+        const raw = captionsInput.value.trim();
+        if (!raw) return ["QUIET POWER 3D"];
+        return raw.split(/\n+/).map(s => s.trim()).filter(Boolean);
+      }
+
+      // ---- TONE DETECTION (RED / GREEN / GOLD) ----
+      function stripToneTag(text) {
+        return (text || "").replace(/^\s*\[(green|red|gold|\+|-|right|wrong|do|dont|don't)\]\s*/i, "");
+      }
+
+      function detect3DTone(text, sceneIdx, totalScenes) {
+        const forced = moodSelectEl.value;
+        if (forced === "red" || forced === "green" || forced === "gold") return forced;
+
+        const raw = (text || "").trim();
+        if (!raw) return "gold";
+        const lower = raw.toLowerCase();
+
+        if (/^\[(gold)\]/i.test(lower)) return "gold";
+        if (/^\[(green|\+|right|do)\]/i.test(lower)) return "green";
+        if (/^\[(red|-|wrong|dont|don't)\]/i.test(lower)) return "red";
+
+        let redScore = 0;
+        let greenScore = 0;
+        let cleaned = lower;
+
+        const posNeg = [
+          /isn['’]?t\s+weak/, /is\s+not\s+weak/, /not\s+weak/, /without\s+fight/,
+          /without\s+yell/, /बिना\s+लड़/, /बिना\s+आवाज़\s+उठाए/, /बिना\s+गुस्से/
+        ];
+        for (const p of posNeg) {
+          if (p.test(cleaned)) { greenScore += 4; cleaned = cleaned.replace(p, " "); }
+        }
+
+        if (/^(don['’]?t|do\s+not|never|stop|avoid|quit)\b/.test(cleaned)) redScore += 4;
+        if (/^(always|do\s+this|instead|stay\s+calm|stay\s+quiet|just\s+pause|hold\s+eye|बस\s+इतना|हमेशा)/.test(cleaned)) greenScore += 4;
+
+        const strongRed = [
+          /\bdon['’]?t\b/, /\bdo\s+not\b/, /\bnever\b/, /\bstop\b/, /\bavoid\b/, /\bwrong\b/,
+          /\bmistake\b/, /\bfake\b/, /\btoxic\b/, /\bweak\b/, /\btrap\b/, /\blie\b/, /\bbeg\b/,
+          /\bchase\b/, /\bover-?explain\b/, /\bpanic\b/, /\byell\b/, /\bshout\b/, /\binterrupt/,
+          /\binsult/, /\binsecure/, /\bmanipulat/, /\bfear\b/,
+          /मत\s*कर/, /मत\s*बोल/, /(?:^|\s)मत(?:\s|[।,.!?]|$)/, /गलत/, /झूठ/, /नकली/, /धोखा/, /कमज़ोर/, /अपमान/, /चिल्ला/, /बहस/
+        ];
+        for (const p of strongRed) if (p.test(cleaned)) redScore += 4;
+
+        const strongGreen = [
+          /\bdo\s+this\b/, /\binstead\b/, /\balways\b/, /\bstay\s+calm\b/, /\bstay\s+quiet\b/,
+          /\bself-?control\b/, /\bcalm\b/, /\bsilence\b/, /\bquiet\b/, /\beye\s+contact\b/,
+          /\bpause\b/, /\bsmile\b/, /\bhold\b/, /\brespect\b/, /\bpower\b/, /\bstrong\b/, /\bwin\b/,
+          /\bcontrol\b/, /\bking\b/, /\bowner\b/, /\blegally\b/,
+          /शांत/, /आँखों\s*में/, /आंखों\s*में/, /देखो/, /कहो/, /रखो/, /सही/, /ताकत/, /शक्ति/, /सम्मान/, /जीत/, /चुप/, /मौन/, /असली/
+        ];
+        for (const p of strongGreen) if (p.test(cleaned)) greenScore += 3;
+
+        if (redScore > greenScore) return "red";
+        if (greenScore > redScore) {
+          if (totalScenes >= 3 && sceneIdx === totalScenes - 1 && /(power|king|win|respect|quiet|ताकत|जीत|असली|मालिक)/i.test(cleaned)) {
+            return "gold";
+          }
+          return "green";
+        }
+        return sceneIdx === 0 ? "red" : (sceneIdx === totalScenes - 1 ? "gold" : "green");
+      }
+
+      const PALETTES = {
+        red:   { main: 0xff2e44, hex: "#ff3b4e", soft: "#fca5a5", fog: 0x100508, glow: "rgba(239, 68, 68, 0.34)" },
+        green: { main: 0x10e87a, hex: "#22c55e", soft: "#86efac", fog: 0x041009, glow: "rgba(34, 197, 94, 0.34)" },
+        gold:  { main: 0xf5b731, hex: "#facc15", soft: "#fde68a", fog: 0x110c04, glow: "rgba(245, 158, 11, 0.34)" }
+      };
+
+      // ---- LOOP CONFIG ----
+      function getLoopConfig() {
+        const mode = loopModeEl.value;
+        if (mode === "repeat2") return { seamless: true, repeatCount: 2, previewLoop: true, label: "2× Loop" };
+        if (mode === "repeat3") return { seamless: true, repeatCount: 3, previewLoop: true, label: "3× Loop" };
+        if (mode === "off") return { seamless: false, repeatCount: 1, previewLoop: false, label: "No Loop" };
+        return { seamless: true, repeatCount: 1, previewLoop: true, label: "Seamless Loop" };
+      }
+
+      function loopAngle(t, baseFreq, loopCycleSec) {
+        if (loopCycleSec && loopCycleSec > 0) {
+          const cycles = Math.max(1, Math.round((loopCycleSec * baseFreq) / (Math.PI * 2)));
+          return (t / loopCycleSec) * cycles * Math.PI * 2;
+        }
+        return t * baseFreq;
+      }
+
+      // ---- PROCEDURAL FLOOR TEXTURES FOR THREE.JS ----
+      function makeGridTexture(isChess) {
+        const c = document.createElement("canvas");
+        c.width = 512;
+        c.height = 512;
+        const g = c.getContext("2d");
+        if (isChess) {
+          const cells = 4;
+          const sz = 512 / cells;
+          for (let y = 0; y < cells; y++) {
+            for (let x = 0; x < cells; x++) {
+              const dark = (x + y) % 2 === 0;
+              g.fillStyle = dark ? "#07090e" : "#181d29";
+              g.fillRect(x * sz, y * sz, sz, sz);
+              g.strokeStyle = "rgba(255,255,255,0.08)";
+              g.lineWidth = 2;
+              g.strokeRect(x * sz, y * sz, sz, sz);
+            }
+          }
+        } else {
+          g.fillStyle = "#080a10";
+          g.fillRect(0, 0, 512, 512);
+          g.strokeStyle = "rgba(255, 255, 255, 0.08)";
+          g.lineWidth = 2;
+          for (let i = 0; i <= 512; i += 64) {
+            g.beginPath(); g.moveTo(i, 0); g.lineTo(i, 512); g.stroke();
+            g.beginPath(); g.moveTo(0, i); g.lineTo(512, i); g.stroke();
+          }
+          g.strokeStyle = "rgba(255, 255, 255, 0.16)";
+          g.lineWidth = 3;
+          g.strokeRect(1, 1, 510, 510);
+        }
+        const tex = new THREE.CanvasTexture(c);
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(isChess ? 4 : 8, isChess ? 4 : 8);
+        return tex;
+      }
+
+      // ---- BUILD SCULPTED ARTICULATED 3D CHARACTER ----
+      function createArticulatedCharacter(options) {
+        const THREE = window.THREE;
+        const root = new THREE.Group();
+        const accentColor = options.accentColor || 0xff2e44;
+        const suitColor = options.suitColor || 0x161b26;
+        const headColor = options.headColor || 0x0e121a;
+
+        const suitMat = new THREE.MeshStandardMaterial({ color: suitColor, roughness: 0.34, metalness: 0.38 });
+        const trimMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.25, metalness: 0.45 });
+        const accentMat = new THREE.MeshStandardMaterial({
+          color: accentColor, emissive: accentColor, emissiveIntensity: 0.8, roughness: 0.2, metalness: 0.3
+        });
+        const headMat = new THREE.MeshStandardMaterial({ color: headColor, roughness: 0.22, metalness: 0.55 });
+        const eyeMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+
+        const legGeo = new THREE.CylinderGeometry(0.14, 0.11, 1.35, 16);
+        const leftLeg = new THREE.Mesh(legGeo, suitMat);
+        leftLeg.position.set(-0.22, 0.68, 0);
+        const rightLeg = new THREE.Mesh(legGeo, suitMat);
+        rightLeg.position.set(0.22, 0.68, 0);
+        root.add(leftLeg, rightLeg);
+
+        const shoeGeo = new THREE.BoxGeometry(0.26, 0.12, 0.42);
+        const lShoe = new THREE.Mesh(shoeGeo, headMat);
+        lShoe.position.set(-0.22, 0.06, 0.08);
+        const rShoe = new THREE.Mesh(shoeGeo, headMat);
+        rShoe.position.set(0.22, 0.06, 0.08);
+        root.add(lShoe, rShoe);
+
+        const upperBody = new THREE.Group();
+        upperBody.position.set(0, 1.35, 0);
+        root.add(upperBody);
+
+        const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.33, 1.28, 24), suitMat);
+        torso.position.set(0, 0.64, 0);
+        torso.scale.set(1.05, 1, 0.66);
+        upperBody.add(torso);
+
+        const shoulderGeo = new THREE.SphereGeometry(0.24, 16, 16);
+        const lShMesh = new THREE.Mesh(shoulderGeo, suitMat);
+        lShMesh.position.set(-0.52, 1.16, 0);
+        const rShMesh = new THREE.Mesh(shoulderGeo, suitMat);
+        rShMesh.position.set(0.52, 1.16, 0);
+        upperBody.add(lShMesh, rShMesh);
+
+        const collar = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.22, 0.16), trimMat);
+        collar.position.set(0, 1.18, 0.23);
+        upperBody.add(collar);
+
+        const tie = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.78, 0.08), accentMat);
+        tie.position.set(0, 0.78, 0.30);
+        upperBody.add(tie);
+
+        const armGeo = new THREE.CylinderGeometry(0.11, 0.09, 0.95, 14);
+        const handGeo = new THREE.SphereGeometry(0.11, 14, 14);
+
+        const leftArmPivot = new THREE.Group();
+        leftArmPivot.position.set(-0.54, 1.14, 0);
+        const lArmMesh = new THREE.Mesh(armGeo, suitMat);
+        lArmMesh.position.set(0, -0.45, 0);
+        const lHand = new THREE.Mesh(handGeo, trimMat);
+        lHand.position.set(0, -0.94, 0);
+        leftArmPivot.add(lArmMesh, lHand);
+        upperBody.add(leftArmPivot);
+
+        const rightArmPivot = new THREE.Group();
+        rightArmPivot.position.set(0.54, 1.14, 0);
+        const rArmMesh = new THREE.Mesh(armGeo, suitMat);
+        rArmMesh.position.set(0, -0.45, 0);
+        const rHand = new THREE.Mesh(handGeo, trimMat);
+        rHand.position.set(0, -0.94, 0);
+        rightArmPivot.add(rArmMesh, rHand);
+        upperBody.add(rightArmPivot);
+
+        const headGroup = new THREE.Group();
+        headGroup.position.set(0, 1.42, 0);
+        upperBody.add(headGroup);
+
+        const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.16, 0.24, 14), headMat);
+        neck.position.set(0, 0.02, 0);
+        headGroup.add(neck);
+
+        const headSphere = new THREE.Mesh(new THREE.SphereGeometry(0.42, 28, 28), headMat);
+        headSphere.position.set(0, 0.36, 0);
+        headGroup.add(headSphere);
+
+        const headRim = new THREE.Mesh(
+          new THREE.TorusGeometry(0.44, 0.022, 12, 36),
+          new THREE.MeshBasicMaterial({ color: 0xf8fafc })
+        );
+        headRim.position.set(0, 0.36, -0.02);
+        headGroup.add(headRim);
+
+        const eyeGeo = new THREE.SphereGeometry(0.052, 12, 12);
+        const leftEye = new THREE.Mesh(eyeGeo, eyeMat);
+        leftEye.position.set(-0.14, 0.39, 0.38);
+        const rightEye = new THREE.Mesh(eyeGeo, eyeMat);
+        rightEye.position.set(0.14, 0.39, 0.38);
+        headGroup.add(leftEye, rightEye);
+
+        return { root, upperBody, headGroup, leftArmPivot, rightArmPivot, leftEye, rightEye, accentMat };
+      }
+
+      // ---- BUILD 3D CHESS KING (LATHE SCULPTED) ----
+      function createChessKing(isKing) {
+        const THREE = window.THREE;
+        const group = new THREE.Group();
+        const pts = isKing
+          ? [
+              new THREE.Vector2(0.01, 0), new THREE.Vector2(0.76, 0), new THREE.Vector2(0.74, 0.18),
+              new THREE.Vector2(0.56, 0.32), new THREE.Vector2(0.38, 0.55), new THREE.Vector2(0.28, 1.55),
+              new THREE.Vector2(0.46, 1.72), new THREE.Vector2(0.34, 1.88), new THREE.Vector2(0.54, 2.38),
+              new THREE.Vector2(0.40, 2.52), new THREE.Vector2(0.01, 2.58)
+            ]
+          : [
+              new THREE.Vector2(0.01, 0), new THREE.Vector2(0.42, 0), new THREE.Vector2(0.40, 0.12),
+              new THREE.Vector2(0.26, 0.25), new THREE.Vector2(0.17, 0.90), new THREE.Vector2(0.24, 1.00),
+              new THREE.Vector2(0.16, 1.08), new THREE.Vector2(0.01, 1.12)
+            ];
+        const mat = isKing
+          ? new THREE.MeshStandardMaterial({ color: 0xf5b731, metalness: 0.85, roughness: 0.18, emissive: 0x3a2500, emissiveIntensity: 0.35 })
+          : new THREE.MeshStandardMaterial({ color: 0x1c2333, metalness: 0.6, roughness: 0.28 });
+        const body = new THREE.Mesh(new THREE.LatheGeometry(pts, 28), mat);
+        group.add(body);
+
+        if (isKing) {
+          const crossV = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.48, 0.12), mat);
+          crossV.position.set(0, 2.80, 0);
+          const crossH = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.11, 0.12), mat);
+          crossH.position.set(0, 2.86, 0);
+          group.add(crossV, crossH);
+        } else {
+          const topBall = new THREE.Mesh(new THREE.SphereGeometry(0.22, 18, 18), mat);
+          topBall.position.set(0, 1.24, 0);
+          group.add(topBall);
+        }
+        return group;
+      }
+
+      // ---- BUILD 3D FLOATING HOLOGRAM SYMBOL (X / CHECK) ----
+      function createHoloBadge() {
+        const THREE = window.THREE;
+        const group = new THREE.Group();
+
+        const ring = new THREE.Mesh(
+          new THREE.TorusGeometry(0.46, 0.048, 16, 40),
+          new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 0.55 })
+        );
+        group.add(ring);
+
+        const backing = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.42, 0.42, 0.06, 32),
+          new THREE.MeshStandardMaterial({ color: 0x090b10, roughness: 0.3, metalness: 0.4 })
+        );
+        backing.rotation.x = Math.PI / 2;
+        group.add(backing);
+
+        const xGroup = new THREE.Group();
+        const xMat = new THREE.MeshBasicMaterial({ color: 0xff3b4e });
+        const bar1 = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.095, 0.09), xMat);
+        bar1.rotation.z = Math.PI / 4;
+        const bar2 = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.095, 0.09), xMat);
+        bar2.rotation.z = -Math.PI / 4;
+        xGroup.add(bar1, bar2);
+        group.add(xGroup);
+
+        const checkGroup = new THREE.Group();
+        const cMat = new THREE.MeshBasicMaterial({ color: 0x22c55e });
+        const c1 = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.095, 0.09), cMat);
+        c1.position.set(-0.12, -0.05, 0);
+        c1.rotation.z = -Math.PI / 4;
+        const c2 = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.095, 0.09), cMat);
+        c2.position.set(0.08, 0.04, 0);
+        c2.rotation.z = Math.PI / 4;
+        checkGroup.add(c1, c2);
+        checkGroup.visible = false;
+        group.add(checkGroup);
+
+        return { group, xGroup, checkGroup, cMat };
+      }
+
+      // ---- INITIALIZE THREE.JS 3D SCENE (CALIBRATED FOR 9:16 VERTICAL FRAMING) ----
+      async function init3DEngine() {
+        s3dInitialized = true;
+        statusText.textContent = "Loading Three.js 3D CGI Engine...";
+        const ok = await ensureThreeLoaded();
+        if (!ok) {
+          statusText.textContent = "Three.js CDN failed to load (check internet connection).";
+          return;
+        }
+        const THREE = window.THREE;
+
+        webglCanvas = document.createElement("canvas");
+        try {
+          renderer = new THREE.WebGLRenderer({
+            canvas: webglCanvas,
+            antialias: true,
+            alpha: false,
+            preserveDrawingBuffer: true,
+            powerPreference: "high-performance"
+          });
+        } catch (err) {
+          statusText.textContent = "WebGL failed to start on this device: " + err.message;
+          return;
+        }
+        renderer.setPixelRatio(1);
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.28;
+
+        scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x05060a);
+        fogObj = new THREE.FogExp2(0x08070c, 0.044);
+        scene.fog = fogObj;
+
+        camera = new THREE.PerspectiveCamera(46, LOGICAL_W / LOGICAL_H, 0.1, 100);
+        camera.position.set(0, 2.55, 8.8);
+        camera.lookAt(0, 2.15, 0);
+
+        // 3-Point + Rim Lighting
+        scene.add(new THREE.AmbientLight(0x94a3b8, 0.58));
+        keySpot = new THREE.SpotLight(0xffffff, 2.5, 34, Math.PI / 4.0, 0.55, 1.15);
+        keySpot.position.set(2.8, 10.0, 5.8);
+        scene.add(keySpot);
+
+        accentLight = new THREE.PointLight(0xff2e44, 3.3, 20);
+        accentLight.position.set(0, 2.9, 2.9);
+        scene.add(accentLight);
+
+        rimLight = new THREE.PointLight(0xff2e44, 4.2, 22);
+        rimLight.position.set(-2.6, 3.6, -3.5);
+        scene.add(rimLight);
+
+        fillLight = new THREE.PointLight(0x38bdf8, 1.15, 20);
+        fillLight.position.set(4.2, 2.2, -2.0);
+        scene.add(fillLight);
+
+        // Shared Volumetric Light Beams
+        beamsGroup = new THREE.Group();
+        beamMat = new THREE.MeshBasicMaterial({
+          color: 0xff2e44,
+          transparent: true,
+          opacity: 0.085,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false,
+          side: THREE.DoubleSide
+        });
+        const beamGeo = new THREE.ConeGeometry(2.5, 12.0, 24, 1, true);
+        const beam1 = new THREE.Mesh(beamGeo, beamMat);
+        beam1.position.set(0, 5.5, -1.2);
+        const beam2 = new THREE.Mesh(beamGeo, beamMat);
+        beam2.position.set(-2.4, 5.6, -2.6);
+        beam2.rotation.z = -0.22;
+        const beam3 = new THREE.Mesh(beamGeo, beamMat);
+        beam3.position.set(2.4, 5.6, -2.6);
+        beam3.rotation.z = 0.22;
+        beamsGroup.add(beam1, beam2, beam3);
+        scene.add(beamsGroup);
+
+        // Shared Glowing Stage Floor Rings
+        ringMeshes = [];
+        for (let i = 0; i < 3; i++) {
+          const rMat = new THREE.MeshBasicMaterial({
+            color: 0xff2e44,
+            transparent: true,
+            opacity: 0.56 - i * 0.14
+          });
+          const ring = new THREE.Mesh(new THREE.TorusGeometry(1.42 + i * 0.78, 0.025, 10, 64), rMat);
+          ring.rotation.x = Math.PI / 2;
+          ring.position.y = 0.03;
+          scene.add(ring);
+          ringMeshes.push(ring);
+        }
+
+        // Shared 3D Floating Embers / Particles (180 particles)
+        const pCount = 180;
+        const pPositions = new Float32Array(pCount * 3);
+        particleBasePos = new Float32Array(pCount * 3);
+        for (let i = 0; i < pCount; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const rad = 1.1 + Math.random() * 5.6;
+          const x = Math.cos(angle) * rad;
+          const y = Math.random() * 7.8;
+          const z = Math.sin(angle) * rad;
+          pPositions[i * 3] = x; pPositions[i * 3 + 1] = y; pPositions[i * 3 + 2] = z;
+          particleBasePos[i * 3] = x; particleBasePos[i * 3 + 1] = y; particleBasePos[i * 3 + 2] = z;
+        }
+        const pGeo = new THREE.BufferGeometry();
+        pGeo.setAttribute("position", new THREE.BufferAttribute(pPositions, 3));
+        particleMat = new THREE.PointsMaterial({
+          color: 0xfde68a,
+          size: 0.095,
+          transparent: true,
+          opacity: 0.84,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false
+        });
+        particlesMesh = new THREE.Points(pGeo, particleMat);
+        scene.add(particlesMesh);
+
+        // Shared Floor Planes
+        const gridFloor = new THREE.Mesh(
+          new THREE.PlaneGeometry(36, 36),
+          new THREE.MeshStandardMaterial({ map: makeGridTexture(false), roughness: 0.25, metalness: 0.55 })
+        );
+        gridFloor.rotation.x = -Math.PI / 2;
+        scene.add(gridFloor);
+        dynamicRefs.gridFloor = gridFloor;
+
+        const chessFloor = new THREE.Mesh(
+          new THREE.PlaneGeometry(24, 24),
+          new THREE.MeshStandardMaterial({ map: makeGridTexture(true), roughness: 0.16, metalness: 0.72 })
+        );
+        chessFloor.rotation.x = -Math.PI / 2;
+        chessFloor.position.y = 0.01;
+        chessFloor.visible = false;
+        scene.add(chessFloor);
+        dynamicRefs.chessFloor = chessFloor;
+
+        // ---- WORLD 1: COMMANDER 3D STAGE ----
+        const gCommander = new THREE.Group();
+        const podium = new THREE.Mesh(
+          new THREE.CylinderGeometry(1.08, 1.32, 0.28, 6),
+          new THREE.MeshStandardMaterial({ color: 0x10141f, metalness: 0.75, roughness: 0.22 })
+        );
+        podium.position.set(-0.15, 0.14, 0);
+        gCommander.add(podium);
+
+        const commander = createArticulatedCharacter({ accentColor: 0xff2e44 });
+        commander.root.position.set(-0.15, 0.28, 0);
+        gCommander.add(commander.root);
+
+        const holo = createHoloBadge();
+        holo.group.position.set(0.92, 3.05, 0.18);
+        gCommander.add(holo.group);
+
+        const pillarMat = new THREE.MeshStandardMaterial({ color: 0x0b0e16, metalness: 0.7, roughness: 0.28 });
+        for (let i = -2; i <= 2; i++) {
+          if (i === 0) continue;
+          const pil = new THREE.Mesh(new THREE.BoxGeometry(0.42, 6.8, 0.42), pillarMat);
+          pil.position.set(i * 1.85, 3.4, -4.4 - Math.abs(i) * 0.5);
+          gCommander.add(pil);
+        }
+        scene.add(gCommander);
+        worldGroups["commander-3d"] = gCommander;
+        dynamicRefs.commander = commander;
+        dynamicRefs.holo = holo;
+
+        // ---- WORLD 2: 3D CONFRONTATION (2 CHARACTERS — FRAMED FOR 9:16) ----
+        const gDuel = new THREE.Group();
+        const loudChar = createArticulatedCharacter({ accentColor: 0xff2e44, suitColor: 0x221319 });
+        loudChar.root.position.set(-0.96, 0.0, 0.18);
+        loudChar.root.scale.set(0.86, 0.86, 0.86);
+        loudChar.root.rotation.y = Math.PI * 0.36;
+        gDuel.add(loudChar.root);
+
+        const quietChar = createArticulatedCharacter({ accentColor: 0x10e87a, suitColor: 0x111a26 });
+        quietChar.root.position.set(0.96, 0.14, -0.08);
+        quietChar.root.scale.set(0.92, 0.92, 0.92);
+        quietChar.root.rotation.y = -Math.PI * 0.36;
+        gDuel.add(quietChar.root);
+
+        const heroStep = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.68, 0.82, 0.14, 24),
+          new THREE.MeshStandardMaterial({ color: 0x101822, metalness: 0.8, roughness: 0.2 })
+        );
+        heroStep.position.set(0.96, 0.07, -0.08);
+        gDuel.add(heroStep);
+
+        const shardGroup = new THREE.Group();
+        shardGroup.position.set(-0.96, 2.0, 0.18);
+        const shardMat = new THREE.MeshStandardMaterial({ color: 0xff2e44, emissive: 0xff2e44, emissiveIntensity: 0.72, roughness: 0.2 });
+        for (let i = 0; i < 6; i++) {
+          const shard = new THREE.Mesh(new THREE.OctahedronGeometry(0.11, 0), shardMat);
+          const ang = (i / 6) * Math.PI * 2;
+          shard.position.set(Math.cos(ang) * 0.65, (i % 3) * 0.28 - 0.25, Math.sin(ang) * 0.55);
+          shardGroup.add(shard);
+        }
+        gDuel.add(shardGroup);
+
+        const calmHalo = new THREE.Mesh(
+          new THREE.TorusGeometry(0.76, 0.03, 14, 48),
+          new THREE.MeshBasicMaterial({ color: 0x22c55e })
+        );
+        calmHalo.position.set(0.96, 2.2, -0.45);
+        calmHalo.rotation.y = -Math.PI * 0.32;
+        gDuel.add(calmHalo);
+
+        gDuel.visible = false;
+        scene.add(gDuel);
+        worldGroups["duel-3d"] = gDuel;
+        dynamicRefs.loudChar = loudChar;
+        dynamicRefs.quietChar = quietChar;
+        dynamicRefs.shardGroup = shardGroup;
+        dynamicRefs.calmHalo = calmHalo;
+
+        // ---- WORLD 3: 3D CHESS POWER THRONE ----
+        const gChess = new THREE.Group();
+        const king = createChessKing(true);
+        king.position.set(0, 0.02, 0);
+        gChess.add(king);
+
+        const pawnsGroup = new THREE.Group();
+        const pawns = [];
+        for (let i = 0; i < 6; i++) {
+          const pawn = createChessKing(false);
+          const ang = (i / 6) * Math.PI * 2;
+          pawn.position.set(Math.cos(ang) * 1.72, 0.02, Math.sin(ang) * 1.72);
+          pawnsGroup.add(pawn);
+          pawns.push(pawn);
+        }
+        gChess.add(pawnsGroup);
+
+        const crownHalo = new THREE.Mesh(
+          new THREE.TorusGeometry(1.02, 0.035, 14, 48),
+          new THREE.MeshBasicMaterial({ color: 0xfacc15 })
+        );
+        crownHalo.position.set(0, 2.85, 0);
+        crownHalo.rotation.x = Math.PI / 2;
+        gChess.add(crownHalo);
+
+        gChess.visible = false;
+        scene.add(gChess);
+        worldGroups["chess-king"] = gChess;
+        dynamicRefs.king = king;
+        dynamicRefs.pawnsGroup = pawnsGroup;
+        dynamicRefs.pawns = pawns;
+        dynamicRefs.crownHalo = crownHalo;
+
+        // ---- WORLD 4: 3D MIND VAULT ----
+        const gVault = new THREE.Group();
+        const coreMat = new THREE.MeshStandardMaterial({
+          color: 0xf5b731, emissive: 0xf5b731, emissiveIntensity: 0.65,
+          metalness: 0.85, roughness: 0.12, flatShading: true
+        });
+        const mindCore = new THREE.Mesh(new THREE.IcosahedronGeometry(0.76, 1), coreMat);
+        mindCore.position.set(0, 2.05, 0);
+        gVault.add(mindCore);
+
+        const gyro1 = new THREE.Mesh(
+          new THREE.TorusGeometry(1.18, 0.042, 14, 56),
+          new THREE.MeshStandardMaterial({ color: 0xf8fafc, metalness: 0.9, roughness: 0.15 })
+        );
+        gyro1.position.set(0, 2.05, 0);
+        const gyro2 = new THREE.Mesh(
+          new THREE.TorusGeometry(1.48, 0.034, 14, 56),
+          new THREE.MeshStandardMaterial({ color: 0xff2e44, emissive: 0xff2e44, emissiveIntensity: 0.65 })
+        );
+        gyro2.position.set(0, 2.05, 0);
+        gVault.add(gyro1, gyro2);
+
+        const monoliths = [];
+        for (let i = 0; i < 8; i++) {
+          const ang = (i / 8) * Math.PI * 2;
+          const m = new THREE.Mesh(
+            new THREE.BoxGeometry(0.52, 3.8 + (i % 3) * 1.1, 0.52),
+            new THREE.MeshStandardMaterial({ color: 0x0f131f, metalness: 0.78, roughness: 0.22 })
+          );
+          m.position.set(Math.cos(ang) * 3.6, 2.1, Math.sin(ang) * 3.6);
+          m.lookAt(0, 2.1, 0);
+          gVault.add(m);
+          monoliths.push(m);
+        }
+        gVault.visible = false;
+        scene.add(gVault);
+        worldGroups["mind-vault"] = gVault;
+        dynamicRefs.mindCore = mindCore;
+        dynamicRefs.coreMat = coreMat;
+        dynamicRefs.gyro1 = gyro1;
+        dynamicRefs.gyro2 = gyro2;
+        dynamicRefs.monoliths = monoliths;
+
+        threeReady = true;
+        apply3DResolution();
+        statusText.textContent = "3D CGI Engine ready! Paste a script or generate voice to preview.";
+        start3DLoop();
+      }
+
+      function apply3DResolution() {
+        const [w, h] = resSelectEl.value.split("x").map(Number);
+        compCanvas.width = w;
+        compCanvas.height = h;
+        renderScale = w / LOGICAL_W;
+        resBadge.textContent = `${w}×${h} • ${EXPORT_FPS}fps • WebGL`;
+        if (renderer && camera) {
+          renderer.setSize(w, h, false);
+          camera.aspect = w / h;
+          camera.updateProjectionMatrix();
+        }
+      }
+
+      resSelectEl.addEventListener("change", () => {
+        if (isExporting) return;
+        apply3DResolution();
+        if (threeReady) render3DAtElapsed(0, Number(durationInput.value) || 16, true);
+      });
+
+      function resolveActiveWorld(sceneIdx, tone, totalScenes) {
+        const selected = worldSelectEl.value;
+        if (selected !== "auto-director") return selected;
+        if (totalScenes <= 1) return "commander-3d";
+        if (sceneIdx === 0) return tone === "red" ? "duel-3d" : "commander-3d";
+        if (sceneIdx === totalScenes - 1) return tone === "gold" ? "chess-king" : "commander-3d";
+        const cycle = ["commander-3d", "mind-vault", "duel-3d", "chess-king"];
+        return cycle[sceneIdx % cycle.length];
+      }
+
+      function updateThreeScene(t, sceneElapsed, sceneDur, sceneIdx, totalScenes, tone, loopCycleSec) {
+        if (!threeReady) return;
+        const pal = PALETTES[tone] || PALETTES.gold;
+        const activeWorld = resolveActiveWorld(sceneIdx, tone, totalScenes);
+
+        Object.keys(worldGroups).forEach(k => { worldGroups[k].visible = (k === activeWorld); });
+        dynamicRefs.chessFloor.visible = (activeWorld === "chess-king");
+        dynamicRefs.gridFloor.visible = (activeWorld !== "chess-king");
+
+        accentLight.color.setHex(pal.main);
+        rimLight.color.setHex(pal.main);
+        fogObj.color.setHex(pal.fog);
+        beamMat.color.setHex(pal.main);
+        beamsGroup.visible = showParticlesEl.checked;
+        particlesMesh.visible = showParticlesEl.checked;
+
+        const ringAng = loopAngle(t, 2.2, loopCycleSec);
+        ringMeshes.forEach((ring, idx) => {
+          ring.material.color.setHex(pal.main);
+          const s = 1 + Math.sin(ringAng - idx * 0.9) * 0.06;
+          ring.scale.set(s, s, 1);
+        });
+
+        if (showParticlesEl.checked && particlesMesh && particleBasePos) {
+          particleMat.color.setHex(tone === "red" ? 0xff7b89 : (tone === "green" ? 0x6ee7b7 : 0xfde68a));
+          const posAttr = particlesMesh.geometry.attributes.position;
+          const arr = posAttr.array;
+          const speed = loopCycleSec > 0 ? (7.8 / loopCycleSec) : 0.65;
+          const swirlAng = loopAngle(t, 0.45, loopCycleSec);
+          const c = Math.cos(swirlAng);
+          const s = Math.sin(swirlAng);
+          for (let i = 0; i < arr.length; i += 3) {
+            const bx = particleBasePos[i];
+            const by = particleBasePos[i + 1];
+            const bz = particleBasePos[i + 2];
+            arr[i] = bx * c - bz * s;
+            arr[i + 1] = (by + t * speed) % 7.8;
+            arr[i + 2] = bx * s + bz * c;
+          }
+          posAttr.needsUpdate = true;
+        }
+
+        const breath = Math.sin(loopAngle(t, 2.4, loopCycleSec));
+        const slowWave = Math.sin(loopAngle(t, 1.4, loopCycleSec));
+
+        let isBlinking = false;
+        if (loopCycleSec > 0) {
+          const blinks = Math.max(1, Math.round(loopCycleSec / 3.5));
+          const period = loopCycleSec / blinks;
+          const p = (t % period) / period;
+          isBlinking = p > 0.48 && p < 0.52;
+        } else {
+          isBlinking = (t % 3.5) > 3.36;
+        }
+
+        if (activeWorld === "commander-3d") {
+          const c = dynamicRefs.commander;
+          c.accentMat.color.setHex(pal.main);
+          c.accentMat.emissive.setHex(pal.main);
+          c.upperBody.position.y = 1.35 + breath * 0.035;
+          c.leftEye.scale.y = isBlinking ? 0.15 : 1;
+          c.rightEye.scale.y = isBlinking ? 0.15 : 1;
+
+          if (tone === "red") {
+            c.upperBody.rotation.x = 0.06;
+            c.headGroup.rotation.y = Math.sin(loopAngle(t, 3.2, loopCycleSec)) * 0.18;
+            c.rightArmPivot.rotation.x = -1.15 + breath * 0.14;
+            c.rightArmPivot.rotation.z = 0.22;
+            c.leftArmPivot.rotation.x = 0.12;
+            c.leftArmPivot.rotation.z = -0.14;
+          } else {
+            c.upperBody.rotation.x = -0.02;
+            c.headGroup.rotation.x = breath * 0.07;
+            c.headGroup.rotation.y = slowWave * 0.12;
+            c.rightArmPivot.rotation.x = -0.45 + breath * 0.10;
+            c.rightArmPivot.rotation.z = 0.32;
+            c.leftArmPivot.rotation.x = -0.25 - breath * 0.06;
+            c.leftArmPivot.rotation.z = -0.24;
+          }
+
+          const holo = dynamicRefs.holo;
+          holo.group.position.y = 3.05 + Math.sin(loopAngle(t, 2.5, loopCycleSec)) * 0.13;
+          holo.group.rotation.y = Math.sin(loopAngle(t, 1.5, loopCycleSec)) * 0.32;
+          holo.xGroup.visible = (tone === "red");
+          holo.checkGroup.visible = (tone !== "red");
+          holo.cMat.color.setHex(tone === "gold" ? 0xfacc15 : 0x22c55e);
+        } else if (activeWorld === "duel-3d") {
+          const loud = dynamicRefs.loudChar;
+          const quiet = dynamicRefs.quietChar;
+          loud.upperBody.rotation.x = 0.16 + Math.sin(loopAngle(t, 5.0, loopCycleSec)) * 0.05;
+          loud.rightArmPivot.rotation.x = -1.25 + Math.sin(loopAngle(t, 5.5, loopCycleSec)) * 0.35;
+          loud.leftArmPivot.rotation.x = -0.75 + Math.cos(loopAngle(t, 5.0, loopCycleSec)) * 0.28;
+          loud.headGroup.rotation.y = Math.sin(loopAngle(t, 4.0, loopCycleSec)) * 0.14;
+
+          quiet.upperBody.position.y = 1.35 + breath * 0.02;
+          quiet.upperBody.rotation.x = -0.02;
+          quiet.rightArmPivot.rotation.x = -0.15;
+          quiet.leftArmPivot.rotation.x = -0.15;
+          quiet.headGroup.rotation.y = 0.05;
+          quiet.leftEye.scale.y = isBlinking ? 0.15 : 1;
+          quiet.rightEye.scale.y = isBlinking ? 0.15 : 1;
+          quiet.accentMat.color.setHex(tone === "gold" ? 0xf5b731 : 0x10e87a);
+          quiet.accentMat.emissive.setHex(tone === "gold" ? 0xf5b731 : 0x10e87a);
+
+          dynamicRefs.shardGroup.rotation.y = loopAngle(t, 1.8, loopCycleSec);
+          dynamicRefs.calmHalo.material.color.setHex(tone === "gold" ? 0xfacc15 : 0x22c55e);
+          const hs = 1 + breath * 0.07;
+          dynamicRefs.calmHalo.scale.set(hs, hs, 1);
+        } else if (activeWorld === "chess-king") {
+          const king = dynamicRefs.king;
+          king.rotation.y = loopAngle(t, 0.7, loopCycleSec);
+          king.position.y = 0.04 + Math.max(0, breath * 0.08);
+          dynamicRefs.pawnsGroup.rotation.y = -loopAngle(t, 0.45, loopCycleSec);
+          dynamicRefs.pawns.forEach((p, idx) => {
+            p.rotation.z = tone === "red" ? Math.sin(loopAngle(t, 3.0, loopCycleSec) + idx) * 0.06 : 0.16;
+          });
+          dynamicRefs.crownHalo.position.y = 2.95 + breath * 0.10;
+          dynamicRefs.crownHalo.material.color.setHex(pal.main);
+        } else if (activeWorld === "mind-vault") {
+          dynamicRefs.coreMat.color.setHex(pal.main);
+          dynamicRefs.coreMat.emissive.setHex(pal.main);
+          dynamicRefs.mindCore.rotation.y = loopAngle(t, 1.0, loopCycleSec);
+          dynamicRefs.mindCore.rotation.x = loopAngle(t, 0.6, loopCycleSec);
+          const cs = 1 + breath * 0.09;
+          dynamicRefs.mindCore.scale.set(cs, cs, cs);
+          dynamicRefs.gyro1.rotation.x = loopAngle(t, 0.8, loopCycleSec);
+          dynamicRefs.gyro1.rotation.y = loopAngle(t, 0.5, loopCycleSec);
+          dynamicRefs.gyro2.rotation.y = -loopAngle(t, 1.0, loopCycleSec);
+          dynamicRefs.gyro2.rotation.z = loopAngle(t, 0.6, loopCycleSec);
+          dynamicRefs.gyro2.material.color.setHex(pal.main);
+          dynamicRefs.gyro2.material.emissive.setHex(pal.main);
+          dynamicRefs.monoliths.forEach((m, idx) => {
+            m.position.y = 1.9 + Math.sin(loopAngle(t, 1.2, loopCycleSec) + idx) * 0.25;
+          });
+        }
+
+        // ---- VIRAL CAMERA CHOREOGRAPHY (9:16 SAFE FRAMING) ----
+        const camMode = cameraSelectEl.value;
+        const sceneProg = Math.min(1, sceneElapsed / Math.max(0.25, sceneDur));
+        let camX = 0, camY = 2.55, camZ = 8.8;
+        let lookX = 0, lookY = 2.15, lookZ = 0;
+
+        if (camMode === "orbit") {
+          const a = loopAngle(t, 0.55, loopCycleSec);
+          camX = Math.sin(a) * 8.4;
+          camZ = Math.cos(a) * 8.4;
+          camY = 2.65 + Math.sin(loopAngle(t, 1.1, loopCycleSec)) * 0.35;
+        } else if (camMode === "push-in") {
+          const zSpan = loopCycleSec > 0
+            ? 9.4 - Math.sin((t / loopCycleSec) * Math.PI) * 2.1
+            : 9.5 - Math.min(1, t / 14) * 2.2;
+          camX = slowWave * 0.65;
+          camY = 2.50 + breath * 0.08;
+          camZ = zSpan;
+        } else if (camMode === "handheld") {
+          camX = Math.sin(loopAngle(t, 1.5, loopCycleSec)) * 0.42;
+          camY = 2.50 + Math.cos(loopAngle(t, 2.1, loopCycleSec)) * 0.16;
+          camZ = 8.5 + Math.sin(loopAngle(t, 1.2, loopCycleSec)) * 0.32;
+        } else {
+          const shotIdx = sceneIdx % 4;
+          if (shotIdx === 0) {
+            camX = -1.1 + sceneProg * 2.1;
+            camY = 1.95 + sceneProg * 0.35;
+            camZ = 9.2 - sceneProg * 1.0;
+            lookY = 2.15;
+          } else if (shotIdx === 1) {
+            camX = 2.8 - sceneProg * 1.3;
+            camY = 2.85 - sceneProg * 0.2;
+            camZ = 7.9 - sceneProg * 0.7;
+            lookY = 2.15;
+          } else if (shotIdx === 2) {
+            camX = -1.5 + sceneProg * 1.3;
+            camY = 2.55;
+            camZ = 7.6 - sceneProg * 0.8;
+            lookY = 2.25;
+          } else {
+            camX = 2.1 - sceneProg * 3.8;
+            camY = 3.2 - sceneProg * 0.55;
+            camZ = 8.6 - sceneProg * 0.8;
+            lookY = 2.10;
+          }
+          if (activeWorld === "duel-3d" && tone !== "red") lookX = 0.38;
+          else if (activeWorld === "duel-3d" && tone === "red") lookX = -0.35;
+        }
+
+        if (showImpactShakeEl.checked && sceneElapsed < 0.22) {
+          const punch = 1 - (sceneElapsed / 0.22);
+          camZ -= punch * 0.42;
+          if (tone === "red") {
+            camX += Math.sin(sceneElapsed * 85) * punch * 0.12;
+            camY += Math.cos(sceneElapsed * 70) * punch * 0.09;
+          }
+        }
+
+        camera.position.set(camX, camY, camZ);
+        camera.lookAt(lookX, lookY, lookZ);
+        renderer.render(scene, camera);
+      }
+
+      // ---- 2D VIRAL OVERLAY COMPOSITOR ----
+      function roundRectPath(c, x, y, w, h, r) {
+        c.beginPath();
+        c.moveTo(x + r, y);
+        c.lineTo(x + w - r, y);
+        c.quadraticCurveTo(x + w, y, x + w, y + r);
+        c.lineTo(x + w, y + h - r);
+        c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        c.lineTo(x + r, y + h);
+        c.quadraticCurveTo(x, y + h, x, y + h - r);
+        c.lineTo(x, y + r);
+        c.quadraticCurveTo(x, y, x + r, y);
+        c.closePath();
+      }
+
+      function wrapWords(ctx, words, maxWidth) {
+        const lines = [];
+        let cur = [];
+        let curStr = "";
+        for (let i = 0; i < words.length; i++) {
+          const w = words[i];
+          const test = curStr ? `${curStr} ${w}` : w;
+          if (ctx.measureText(test).width > maxWidth && cur.length > 0) {
+            lines.push(cur);
+            cur = [{ text: w, idx: i }];
+            curStr = w;
+          } else {
+            cur.push({ text: w, idx: i });
+            curStr = test;
+          }
+        }
+        if (cur.length) lines.push(cur);
+        return lines;
+      }
+
+      function drawViralCaptions(rawText, sceneProg, tone) {
+        const display = stripToneTag(rawText);
+        if (!display) return;
+        const style = captionStyleEl.value;
+        const pal = PALETTES[tone] || PALETTES.gold;
+        const fontFamily = '"Montserrat", "Noto Sans Devanagari", "Arial Black", system-ui, sans-serif';
+        const words = display.split(/\s+/).filter(Boolean);
+        const activeWordIdx = Math.min(words.length - 1, Math.floor(sceneProg * words.length));
+
+        compCtx.save();
+        compCtx.textBaseline = "middle";
+
+        if (style === "cinema-card") {
+          const cardX = 56;
+          const cardW = LOGICAL_W - 112;
+          const cardY = 290;
+          const fontSize = display.length > 85 ? 48 : 56;
+          const lineH = fontSize * 1.3;
+          compCtx.font = `900 ${fontSize}px ${fontFamily}`;
+          const lines = wrapWords(compCtx, words, cardW - 88);
+          const cardH = Math.max(220, lines.length * lineH + 92);
+
+          roundRectPath(compCtx, cardX, cardY + 12, cardW, cardH, 28);
+          compCtx.fillStyle = "rgba(0, 0, 0, 0.55)";
+          compCtx.fill();
+
+          roundRectPath(compCtx, cardX, cardY, cardW, cardH, 28);
+          compCtx.fillStyle = "rgba(10, 12, 18, 0.84)";
+          compCtx.fill();
+          compCtx.lineWidth = 3;
+          compCtx.strokeStyle = pal.glow;
+          compCtx.stroke();
+
+          roundRectPath(compCtx, cardX + 36, cardY, cardW - 72, 7, 4);
+          compCtx.fillStyle = pal.hex;
+          compCtx.fill();
+
+          compCtx.textAlign = "center";
+          compCtx.fillStyle = "#ffffff";
+          const totalH = (lines.length - 1) * lineH;
+          const cy = cardY + cardH * 0.52;
+          lines.forEach((lineWords, li) => {
+            const str = lineWords.map(w => w.text).join(" ");
+            compCtx.fillText(str, LOGICAL_W * 0.5, cy - totalH * 0.5 + li * lineH);
+          });
+        } else {
+          const isBottom = style === "story-bottom";
+          const fontSize = display.length > 75 ? 56 : 66;
+          const lineH = fontSize * 1.28;
+          compCtx.font = `900 ${fontSize}px ${fontFamily}`;
+          const maxW = LOGICAL_W - 140;
+          const lines = wrapWords(compCtx, words, maxW);
+          const totalH = (lines.length - 1) * lineH;
+          const centerY = isBottom ? 1375 : 430;
+
+          if (isBottom) {
+            const padH = lines.length * lineH + 46;
+            roundRectPath(compCtx, 52, centerY - padH * 0.5, LOGICAL_W - 104, padH, 24);
+            compCtx.fillStyle = "rgba(5, 6, 10, 0.62)";
+            compCtx.fill();
+          }
+
+          compCtx.textAlign = "left";
+          compCtx.lineJoin = "round";
+          const spaceW = compCtx.measureText(" ").width;
+
+          lines.forEach((lineWords, li) => {
+            const y = centerY - totalH * 0.5 + li * lineH;
+            const widths = lineWords.map(w => compCtx.measureText(w.text).width);
+            const totalLineW = widths.reduce((a, b) => a + b, 0) + spaceW * Math.max(0, lineWords.length - 1);
+            let x = (LOGICAL_W - totalLineW) * 0.5;
+
+            lineWords.forEach((wObj, wi) => {
+              const isActive = (wObj.idx === activeWordIdx);
+              const wW = widths[wi];
+
+              compCtx.save();
+              if (isActive) {
+                compCtx.translate(x + wW * 0.5, y);
+                compCtx.scale(1.08, 1.08);
+                compCtx.translate(-(x + wW * 0.5), -y);
+              }
+              compCtx.lineWidth = 15;
+              compCtx.strokeStyle = "rgba(0, 0, 0, 0.94)";
+              compCtx.strokeText(wObj.text, x, y + 4);
+              compCtx.strokeText(wObj.text, x, y);
+
+              compCtx.fillStyle = isActive
+                ? (tone === "red" ? "#ff5252" : (tone === "green" ? "#4ade80" : "#facc15"))
+                : "#ffffff";
+              compCtx.fillText(wObj.text, x, y);
+              compCtx.restore();
+
+              x += wW + spaceW;
+            });
+          });
+        }
+        compCtx.restore();
+      }
+
+      function draw3DWatermark(zone) {
+        const handle = (handleInputEl.value || "@quietpowerdaily022").trim();
+        if (!handle) return;
+        compCtx.save();
+        compCtx.font = '800 32px "Montserrat", system-ui, sans-serif';
+        compCtx.fillStyle = "rgba(255, 255, 255, 0.78)";
+        compCtx.strokeStyle = "rgba(0, 0, 0, 0.85)";
+        compCtx.lineWidth = 7;
+
+        let x = LOGICAL_W * 0.5;
+        let y = 242;
+        compCtx.textAlign = "center";
+        if (zone === "top-right-safe") {
+          x = LOGICAL_W - 190;
+          y = 260;
+          compCtx.textAlign = "right";
+        } else if (zone === "bottom-left-safe") {
+          x = 70;
+          y = 1485;
+          compCtx.textAlign = "left";
+        }
+        compCtx.strokeText(handle, x, y);
+        compCtx.fillText(handle, x, y);
+        compCtx.restore();
+      }
+
+      function drawCinematicVignetteAndBar(overallProgress, sceneElapsed, tone) {
+        const pal = PALETTES[tone] || PALETTES.gold;
+        const vig = compCtx.createRadialGradient(
+          LOGICAL_W * 0.5, LOGICAL_H * 0.5, 420,
+          LOGICAL_W * 0.5, LOGICAL_H * 0.5, 1180
+        );
+        vig.addColorStop(0, "rgba(0,0,0,0)");
+        vig.addColorStop(1, "rgba(0,0,0,0.48)");
+        compCtx.fillStyle = vig;
+        compCtx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+
+        // Subtle scene-cut flash glow for viral pacing
+        if (showImpactShakeEl.checked && sceneElapsed < 0.14) {
+          const alpha = (1 - sceneElapsed / 0.14) * 0.14;
+          compCtx.fillStyle = `rgba(255, 255, 255, ${alpha.toFixed(3)})`;
+          compCtx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+        }
+
+        if (showProgressBarEl.checked) {
+          const barX = 90;
+          const barY = 192;
+          const barW = LOGICAL_W - 180;
+          const barH = 8;
+          roundRectPath(compCtx, barX, barY, barW, barH, 4);
+          compCtx.fillStyle = "rgba(255, 255, 255, 0.16)";
+          compCtx.fill();
+
+          const fillW = Math.max(8, barW * Math.min(1, Math.max(0, overallProgress)));
+          roundRectPath(compCtx, barX, barY, fillW, barH, 4);
+          compCtx.fillStyle = pal.hex;
+          compCtx.fill();
+        }
+      }
+
+      function render3DAtElapsed(elapsedSec, cycleSec, seamless = true) {
+        const scenes = getScenes();
+        const count = Math.max(1, scenes.length);
+        const wrapped = cycleSec > 0 ? ((elapsedSec % cycleSec) + cycleSec) % cycleSec : 0;
+        const secPerScene = cycleSec / count;
+        const sceneIdx = Math.min(count - 1, Math.floor(wrapped / secPerScene));
+        const sceneElapsed = wrapped - sceneIdx * secPerScene;
+        const sceneProg = Math.min(1, sceneElapsed / Math.max(0.2, secPerScene));
+        const text = scenes[sceneIdx] || "";
+        const tone = detect3DTone(text, sceneIdx, count);
+
+        sceneBadge.textContent = `Scene ${sceneIdx + 1}/${count} • ${tone.toUpperCase()}`;
+        sceneBadge.classList.toggle("ok", tone === "green");
+
+        if (threeReady && webglCanvas) {
+          updateThreeScene(wrapped, sceneElapsed, secPerScene, sceneIdx, count, tone, seamless ? cycleSec : 0);
+          compCtx.setTransform(1, 0, 0, 1, 0, 0);
+          compCtx.drawImage(webglCanvas, 0, 0, compCanvas.width, compCanvas.height);
+        } else {
+          compCtx.setTransform(1, 0, 0, 1, 0, 0);
+          compCtx.fillStyle = "#06070c";
+          compCtx.fillRect(0, 0, compCanvas.width, compCanvas.height);
+        }
+
+        compCtx.setTransform(renderScale, 0, 0, renderScale, 0, 0);
+        drawCinematicVignetteAndBar(cycleSec > 0 ? wrapped / cycleSec : 0, sceneElapsed, tone);
+        draw3DWatermark(watermarkPosEl.value);
+        drawViralCaptions(text, sceneProg, tone);
+        compCtx.setTransform(1, 0, 0, 1, 0, 0);
+      }
+
+      // ---- PLAYBACK & PREVIEW LOOP ----
+      function stop3DPlayback() {
+        isPlaying = false;
+        if (activeAudioSource) {
+          try { activeAudioSource.stop(); } catch (_) {}
+          activeAudioSource = null;
+        }
+        audioPlayer.pause();
+      }
+
+      function stop3DLoop() {
+        if (animId) {
+          cancelAnimationFrame(animId);
+          animId = null;
+        }
+      }
+
+      function triggerPreviewAudio(ac, cycleSec) {
+        if (activeAudioSource) {
+          try { activeAudioSource.stop(); } catch (_) {}
+          activeAudioSource = null;
+        }
+        if (decodedAudioBuffer) {
+          const src = ac.createBufferSource();
+          src.buffer = decodedAudioBuffer;
+          src.connect(ac.destination);
+          src.start(0, 0, Math.min(decodedAudioBuffer.duration, cycleSec));
+          activeAudioSource = src;
+        } else if (hasAttachedAudio && audioPlayer.src) {
+          audioPlayer.currentTime = 0;
+          audioPlayer.play().catch(() => {});
+        }
+      }
+
+      function start3DLoop() {
+        stop3DLoop();
+        const loop = (now) => {
+          if (activeSection !== "3d") { animId = null; return; }
+          if (!isExporting && threeReady) {
+            const cycleSec = Math.max(4, Math.min(60, Number(durationInput.value) || 16));
+            const loopCfg = getLoopConfig();
+            if (isPlaying) {
+              const elapsed = (now - playStartMs) * 0.001;
+              if (elapsed >= cycleSec) {
+                if (loopCfg.previewLoop) {
+                  playStartMs = now;
+                  triggerPreviewAudio(getAudioContext(), cycleSec);
+                  render3DAtElapsed(0, cycleSec, loopCfg.seamless);
+                } else {
+                  stop3DPlayback();
+                  statusText.textContent = "3D preview finished.";
+                  render3DAtElapsed(0, cycleSec, false);
+                }
+              } else {
+                render3DAtElapsed(elapsed, cycleSec, loopCfg.seamless);
+              }
+            } else {
+              render3DAtElapsed(now * 0.001, cycleSec, false);
+            }
+          }
+          animId = requestAnimationFrame(loop);
+        };
+        animId = requestAnimationFrame(loop);
+      }
+
+      playPreviewBtn.addEventListener("click", async () => {
+        if (isExporting || !threeReady) return;
+        stop3DPlayback();
+        const ac = getAudioContext();
+        if (ac.state === "suspended") {
+          try { await ac.resume(); } catch (_) {}
+        }
+        const cycleSec = Math.max(4, Math.min(60, Number(durationInput.value) || 16));
+        const loopCfg = getLoopConfig();
+        isPlaying = true;
+        playStartMs = performance.now();
+        triggerPreviewAudio(ac, cycleSec);
+        const loopTag = loopCfg.previewLoop ? " (looping — tap Stop anytime)" : "";
+        statusText.textContent = decodedAudioBuffer || hasAttachedAudio
+          ? `Playing 3D preview with voiceover${loopTag}...`
+          : `Playing 3D visual preview${loopTag} (no voice loaded in Step 1).`;
+      });
+
+      stopPreviewBtn.addEventListener("click", () => {
+        if (isExporting) return;
+        stop3DPlayback();
+        statusText.textContent = "Stopped.";
+      });
+
+      function set3DControlsLocked(locked) {
+        exportBtn.disabled = locked;
+        playPreviewBtn.disabled = locked;
+        useScriptBtn.disabled = locked;
+        resSelectEl.disabled = locked;
+        engineSelectEl.disabled = locked;
+        loopModeEl.disabled = locked;
+        worldSelectEl.disabled = locked;
+        cameraSelectEl.disabled = locked;
+      }
+
+      function showFinal3DVideo(blob, ext, engineLabel, frameCount, audioLabel) {
+        exportedExt = ext;
+        if (exportedVideoUrl) URL.revokeObjectURL(exportedVideoUrl);
+        exportedVideoUrl = URL.createObjectURL(blob);
+        exportedVideo.loop = getLoopConfig().previewLoop;
+        exportedVideo.src = exportedVideoUrl;
+        exportResultBox.style.display = "block";
+        downloadVideoBtn.textContent = `Download 3D Video (.${ext})`;
+
+        const sizeMb = (blob.size / (1024 * 1024)).toFixed(2);
+        exportDiag.textContent = `File: ${sizeMb} MB • ${engineLabel} • ${frameCount} frames • Audio: ${audioLabel}`;
+
+        exportedVideo.onloadedmetadata = () => {
+          const d = exportedVideo.duration;
+          const durText = (Number.isFinite(d) && d > 0) ? `${d.toFixed(1)}s` : "unknown";
+          exportDiag.textContent = `Verified length: ${durText} • ${sizeMb} MB • ${engineLabel} • Audio: ${audioLabel}`;
+        };
+
+        const a = document.createElement("a");
+        a.href = exportedVideoUrl;
+        a.download = `quiet-power-3d-${STUDIO_HUB_VERSION}.${ext}`;
+        a.click();
+
+        statusText.textContent = `Done! ${sizeMb} MB (.${ext}) • ${engineLabel} • ${audioLabel}.`;
+      }
+
+      // ---- WEBM DURATION HEADER FIXER (ISOLATED FOR 3D FALLBACK) ----
+      const S3D_SEG_IDS = new Set([0x114D9B74, 0x1549A966, 0x1654AE6B, 0x1F43B675, 0x1C53BB6B, 0x1941A469, 0x1043A770, 0x1254C367]);
+
+      function s3dReadVint(bytes, offset, keepMarker = false) {
+        if (offset >= bytes.length) return null;
+        const first = bytes[offset];
+        if (first === 0) return null;
+        let length = 1, mask = 0x80;
+        while ((first & mask) === 0 && length <= 8) { length++; mask >>= 1; }
+        if (length > 8 || offset + length > bytes.length) return null;
+        if (keepMarker) {
+          let val = 0;
+          for (let i = 0; i < length; i++) val = val * 256 + bytes[offset + i];
+          return { val, length, unknown: false };
+        }
+        let val = first & (mask - 1);
+        let unknown = val === (mask - 1);
+        for (let i = 1; i < length; i++) {
+          const b = bytes[offset + i];
+          val = val * 256 + b;
+          if (b !== 0xFF) unknown = false;
+        }
+        return { val, length, unknown };
+      }
+
+      function s3dEncodeVint(val, forcedLen = null) {
+        let length = forcedLen;
+        if (!length) {
+          length = 1;
+          while (length < 8 && val >= Math.pow(2, 7 * length) - 1) length++;
+        }
+        const out = new Uint8Array(length);
+        let v = Math.floor(val);
+        for (let i = length - 1; i >= 0; i--) { out[i] = v & 0xFF; v = Math.floor(v / 256); }
+        out[0] |= (1 << (8 - length));
+        return out;
+      }
+
+      async function s3dFixWebmDuration(blob, durationMs) {
+        try {
+          if (!blob || !Number.isFinite(durationMs) || durationMs <= 0) return { blob, fixed: false };
+          const bytes = new Uint8Array(await blob.arrayBuffer());
+          let pos = 0;
+          const ebmlId = s3dReadVint(bytes, pos, true);
+          if (!ebmlId || ebmlId.val !== 0x1A45DFA3) return { blob, fixed: false };
+          pos += ebmlId.length;
+          const ebmlSz = s3dReadVint(bytes, pos, false);
+          if (!ebmlSz || ebmlSz.unknown) return { blob, fixed: false };
+          pos += ebmlSz.length + ebmlSz.val;
+
+          const segId = s3dReadVint(bytes, pos, true);
+          if (!segId || segId.val !== 0x18538067) return { blob, fixed: false };
+          const segSzOff = pos + segId.length;
+          const segSz = s3dReadVint(bytes, segSzOff, false);
+          if (!segSz) return { blob, fixed: false };
+          const segDataStart = segSzOff + segSz.length;
+          const segEnd = segSz.unknown ? bytes.length : Math.min(bytes.length, segDataStart + segSz.val);
+
+          let cur = segDataStart, infoSzOff = -1, infoSzLen = 0, infoDataStart = -1, infoDataLen = 0, hasIndexed = false;
+          while (cur < segEnd) {
+            const cid = s3dReadVint(bytes, cur, true);
+            if (!cid || cid.val === 0x1F43B675) break;
+            const csz = s3dReadVint(bytes, cur + cid.length, false);
+            if (!csz) break;
+            const cdataStart = cur + cid.length + csz.length;
+            if (cid.val === 0x114D9B74 || cid.val === 0x1C53BB6B) hasIndexed = true;
+            if (cid.val === 0x1549A966) {
+              infoSzOff = cur + cid.length; infoSzLen = csz.length; infoDataStart = cdataStart;
+              if (csz.unknown) {
+                let scan = cdataStart;
+                while (scan < segEnd) {
+                  const eid = s3dReadVint(bytes, scan, true);
+                  if (!eid || S3D_SEG_IDS.has(eid.val)) break;
+                  const esz = s3dReadVint(bytes, scan + eid.length, false);
+                  if (!esz || esz.unknown) break;
+                  scan = scan + eid.length + esz.length + esz.val;
+                }
+                infoDataLen = scan - cdataStart;
+              } else { infoDataLen = csz.val; }
+              break;
+            }
+            if (csz.unknown) break;
+            cur = cdataStart + csz.val;
+          }
+          if (infoSzOff < 0 || infoDataLen <= 0) return { blob, fixed: false };
+
+          let timecodeScale = 1000000, durDataOff = -1, durDataLen = 0;
+          let icur = infoDataStart;
+          const iend = infoDataStart + infoDataLen;
+          while (icur < iend) {
+            const eid = s3dReadVint(bytes, icur, true);
+            if (!eid) break;
+            const esz = s3dReadVint(bytes, icur + eid.length, false);
+            if (!esz || esz.unknown) break;
+            const edata = icur + eid.length + esz.length;
+            if (eid.val === 0x2AD7B1) {
+              let val = 0;
+              for (let i = 0; i < esz.val; i++) val = val * 256 + bytes[edata + i];
+              if (val > 0) timecodeScale = val;
+            } else if (eid.val === 0x4489) { durDataOff = edata; durDataLen = esz.val; }
+            icur = edata + esz.val;
+          }
+          const durationUnits = durationMs * (1000000 / timecodeScale);
+          const fBuf = new ArrayBuffer(8);
+          new DataView(fBuf).setFloat64(0, durationUnits, false);
+          const float8 = new Uint8Array(fBuf);
+          if (durDataOff >= 0 && (durDataLen === 8 || durDataLen === 4)) {
+            const copy = new Uint8Array(bytes);
+            if (durDataLen === 8) copy.set(float8, durDataOff);
+            else {
+              const f4 = new ArrayBuffer(4);
+              new DataView(f4).setFloat32(0, durationUnits, false);
+              copy.set(new Uint8Array(f4), durDataOff);
+            }
+            return { blob: new Blob([copy], { type: blob.type || "video/webm" }), fixed: true };
+          }
+          if (hasIndexed) return { blob, fixed: false };
+          const durElem = new Uint8Array(11);
+          durElem[0] = 0x44; durElem[1] = 0x89; durElem[2] = 0x88; durElem.set(float8, 3);
+          const newInfoDataLen = infoDataLen + durElem.length;
+          const newSzLen = newInfoDataLen < Math.pow(2, 7 * infoSzLen) - 1 ? infoSzLen : Math.max(infoSzLen, 4);
+          const newInfoSzBytes = s3dEncodeVint(newInfoDataLen, newSzLen);
+          const delta = (newSzLen - infoSzLen) + durElem.length;
+          const out = new Uint8Array(bytes.length + delta);
+          let w = 0;
+          out.set(bytes.subarray(0, infoSzOff), w); w += infoSzOff;
+          out.set(newInfoSzBytes, w); w += newInfoSzBytes.length;
+          out.set(bytes.subarray(infoDataStart, iend), w); w += (iend - infoDataStart);
+          out.set(durElem, w); w += durElem.length;
+          out.set(bytes.subarray(iend), w);
+          if (!segSz.unknown) {
+            const newSegSzBytes = s3dEncodeVint(segSz.val + delta, segSz.length);
+            if (newSegSzBytes.length === segSz.length) out.set(newSegSzBytes, segSzOff);
+          }
+          return { blob: new Blob([out], { type: blob.type || "video/webm" }), fixed: true };
+        } catch (_) { return { blob, fixed: false }; }
+      }
+
+      // ---- 3D FAST REAL MP4 EXPORT ----
+      async function export3DFastMp4(cycleSec, loopCfg) {
+        const repeatCount = loopCfg ? loopCfg.repeatCount : 1;
+        const seamless = loopCfg ? loopCfg.seamless : true;
+        const totalSec = cycleSec * repeatCount;
+        if (typeof VideoEncoder === "undefined" || typeof VideoFrame === "undefined") {
+          throw new Error("WebCodecs VideoEncoder unavailable");
+        }
+        const muxerReady = await ensureMp4MuxerLoaded();
+        if (!muxerReady) throw new Error("mp4-muxer did not load");
+
+        const width = compCanvas.width;
+        const height = compCanvas.height;
+        const bitrate = width >= 1080 ? 5500000 : 3400000;
+
+        const avcProfiles = ["avc1.42001f", "avc1.4d0028", "avc1.640028", "avc1.42E01E"];
+        let videoConfig = null;
+        for (const codec of avcProfiles) {
+          const cfg = { codec, width, height, bitrate, framerate: EXPORT_FPS, avc: { format: "avc" } };
+          try {
+            const sup = await VideoEncoder.isConfigSupported(cfg);
+            if (sup && sup.supported) { videoConfig = cfg; break; }
+          } catch (_) {}
+        }
+        if (!videoConfig) throw new Error("No supported H.264 encoder found");
+
+        let audioConfig = null;
+        let muxerAudioCodec = null;
+        const wantsAudio = Boolean(decodedAudioBuffer);
+        if (typeof AudioEncoder !== "undefined" && typeof AudioData !== "undefined") {
+          const cands = [
+            { codec: "mp4a.40.2", muxerCodec: "aac", sampleRate: 48000, numberOfChannels: 2, bitrate: 128000 },
+            { codec: "opus", muxerCodec: "opus", sampleRate: 48000, numberOfChannels: 2, bitrate: 128000 }
+          ];
+          for (const c of cands) {
+            try {
+              const sup = await AudioEncoder.isConfigSupported({
+                codec: c.codec, sampleRate: c.sampleRate, numberOfChannels: c.numberOfChannels, bitrate: c.bitrate
+              });
+              if (sup && sup.supported) {
+                audioConfig = { codec: c.codec, sampleRate: c.sampleRate, numberOfChannels: c.numberOfChannels, bitrate: c.bitrate };
+                muxerAudioCodec = c.muxerCodec;
+                break;
+              }
+            } catch (_) {}
+          }
+        }
+        if (wantsAudio && !audioConfig) throw new Error("Browser lacks WebCodecs audio encoder");
+
+        const muxerOptions = {
+          target: new window.Mp4Muxer.ArrayBufferTarget(),
+          video: { codec: "avc", width, height },
+          fastStart: "in-memory",
+          firstTimestampBehavior: "offset"
+        };
+        if (audioConfig) {
+          muxerOptions.audio = {
+            codec: muxerAudioCodec,
+            numberOfChannels: audioConfig.numberOfChannels,
+            sampleRate: audioConfig.sampleRate
+          };
+        }
+        const muxer = new window.Mp4Muxer.Muxer(muxerOptions);
+        let encoderError = null;
+
+        const videoEncoder = new VideoEncoder({
+          output: (chunk, meta) => muxer.addVideoChunk(chunk, meta),
+          error: (e) => { encoderError = e; }
+        });
+        videoEncoder.configure(videoConfig);
+
+        let audioEncoder = null;
+        if (audioConfig) {
+          audioEncoder = new AudioEncoder({
+            output: (chunk, meta) => muxer.addAudioChunk(chunk, meta),
+            error: (e) => { encoderError = e; }
+          });
+          audioEncoder.configure(audioConfig);
+        }
+
+        const totalFrames = Math.max(EXPORT_FPS * 4, Math.round(totalSec * EXPORT_FPS));
+        const frameDurationUs = Math.round(1000000 / EXPORT_FPS);
+
+        for (let i = 0; i < totalFrames; i++) {
+          if (encoderError) throw encoderError;
+          const tSec = i / EXPORT_FPS;
+          render3DAtElapsed(tSec, cycleSec, seamless);
+
+          const frame = new VideoFrame(compCanvas, {
+            timestamp: Math.round(i * 1000000 / EXPORT_FPS),
+            duration: frameDurationUs
+          });
+          videoEncoder.encode(frame, { keyFrame: i % (EXPORT_FPS * 2) === 0 });
+          frame.close();
+
+          while (videoEncoder.encodeQueueSize > 8) {
+            if (encoderError) throw encoderError;
+            await new Promise(r => setTimeout(r, 8));
+          }
+          if (i % 4 === 0 || i === totalFrames - 1) {
+            const pct = Math.min(88, Math.round(((i + 1) / totalFrames) * 88));
+            progressBar.style.width = `${pct}%`;
+            statusText.textContent = `Rendering 3D MP4 frame ${i + 1} / ${totalFrames}...`;
+            await new Promise(r => setTimeout(r, 0));
+          }
+        }
+
+        await videoEncoder.flush();
+        videoEncoder.close();
+        if (encoderError) throw encoderError;
+
+        if (audioEncoder) {
+          statusText.textContent = "Encoding 3D audio track...";
+          progressBar.style.width = "92%";
+          const rendered = await renderAudio48kStereo(decodedAudioBuffer, cycleSec, repeatCount);
+          const sampleRate = rendered.sampleRate;
+          const ch0 = rendered.getChannelData(0);
+          const ch1 = rendered.getChannelData(1);
+          const chunkFrames = 1024;
+          for (let offset = 0; offset < rendered.length; offset += chunkFrames) {
+            if (encoderError) throw encoderError;
+            const frames = Math.min(chunkFrames, rendered.length - offset);
+            const planar = new Float32Array(frames * 2);
+            planar.set(ch0.subarray(offset, offset + frames), 0);
+            planar.set(ch1.subarray(offset, offset + frames), frames);
+            const audioData = new AudioData({
+              format: "f32-planar",
+              sampleRate,
+              numberOfFrames: frames,
+              numberOfChannels: 2,
+              timestamp: Math.round((offset / sampleRate) * 1000000),
+              data: planar
+            });
+            audioEncoder.encode(audioData);
+            audioData.close();
+            if (audioEncoder.encodeQueueSize > 16) await new Promise(r => setTimeout(r, 6));
+          }
+          await audioEncoder.flush();
+          audioEncoder.close();
+          if (encoderError) throw encoderError;
+        }
+
+        progressBar.style.width = "98%";
+        statusText.textContent = "Finalizing 3D MP4 headers...";
+        muxer.finalize();
+        const mp4Buffer = muxer.target.buffer;
+        if (!mp4Buffer || mp4Buffer.byteLength === 0) throw new Error("MP4 buffer was empty");
+
+        const blob = new Blob([mp4Buffer], { type: "video/mp4" });
+        const baseLabel = audioConfig ? `3D Fast MP4 (H.264 + ${muxerAudioCodec.toUpperCase()})` : "3D Fast MP4 (H.264)";
+        const engineLabel = loopCfg ? `${baseLabel} • ${loopCfg.label}` : baseLabel;
+        const audioLabel = wantsAudio ? "Voiceover included" : "NO VOICE (silent)";
+        return { blob, ext: "mp4", engineLabel, frameCount: totalFrames, audioLabel };
+      }
+
+      // ---- 3D CLASSIC WEBM FALLBACK ----
+      async function export3DClassicWebm(cycleSec, ac, loopCfg) {
+        const repeatCount = loopCfg ? loopCfg.repeatCount : 1;
+        const seamless = loopCfg ? loopCfg.seamless : true;
+        const totalSec = cycleSec * repeatCount;
+        const bitrate = compCanvas.width >= 1080 ? 5000000 : 3000000;
+
+        render3DAtElapsed(0, cycleSec, seamless);
+        await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+
+        const videoStream = compCanvas.captureStream(EXPORT_FPS);
+        const videoTrack = videoStream.getVideoTracks()[0];
+        const dest = ac.createMediaStreamDestination();
+
+        let usedAudioMode = "silent";
+        let stopExportAudio = () => {};
+
+        if (decodedAudioBuffer) {
+          const gain = ac.createGain();
+          gain.gain.value = 1.0;
+          gain.connect(dest);
+          gain.connect(ac.destination);
+          const sources = [];
+          const baseNow = ac.currentTime + 0.02;
+          for (let k = 0; k < repeatCount; k++) {
+            const src = ac.createBufferSource();
+            src.buffer = decodedAudioBuffer;
+            src.connect(gain);
+            src.start(baseNow + k * cycleSec, 0, Math.min(decodedAudioBuffer.duration, cycleSec));
+            sources.push(src);
+          }
+          usedAudioMode = "voiceover";
+          stopExportAudio = () => { sources.forEach(s => { try { s.stop(); } catch (_) {} }); };
+        } else if (hasAttachedAudio && audioPlayer.src) {
+          try {
+            if (!mediaElemSource) mediaElemSource = ac.createMediaElementSource(audioPlayer);
+            mediaElemSource.disconnect();
+            mediaElemSource.connect(dest);
+            mediaElemSource.connect(ac.destination);
+            audioPlayer.currentTime = 0;
+            await audioPlayer.play().catch(() => {});
+            usedAudioMode = "voiceover-fallback";
+            stopExportAudio = () => { try { audioPlayer.pause(); } catch (_) {} };
+          } catch (_) { usedAudioMode = "silent"; }
+        }
+
+        if (usedAudioMode === "silent") {
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.frequency.value = 60;
+          gain.gain.value = 0;
+          osc.connect(gain);
+          gain.connect(dest);
+          osc.start();
+          stopExportAudio = () => { try { osc.stop(); } catch (_) {} };
+        }
+
+        const combinedStream = new MediaStream([videoTrack, ...dest.stream.getAudioTracks()]);
+        const webmCandidates = ["video/webm;codecs=vp8,opus", "video/webm;codecs=vp9,opus", "video/webm"];
+        const mimeType = webmCandidates.find(m => MediaRecorder.isTypeSupported(m)) || "";
+
+        const recorder = new MediaRecorder(
+          combinedStream,
+          mimeType ? { mimeType, videoBitsPerSecond: bitrate, audioBitsPerSecond: 128000 } : { videoBitsPerSecond: bitrate }
+        );
+
+        return await new Promise((resolve, reject) => {
+          const chunks = [];
+          let exportLoopId = null;
+          let frameCount = 0;
+          let lastDrawTime = 0;
+          let lastLoopIdx = 0;
+          const frameIntervalMs = 1000 / EXPORT_FPS;
+          const startMs = performance.now();
+
+          recorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+          recorder.onerror = (e) => {
+            if (exportLoopId) cancelAnimationFrame(exportLoopId);
+            stopExportAudio();
+            reject(e.error || new Error("MediaRecorder failed"));
+          };
+          recorder.onstop = async () => {
+            if (exportLoopId) cancelAnimationFrame(exportLoopId);
+            stopExportAudio();
+            const actualDurationMs = Math.max(500, performance.now() - startMs);
+            let blob = new Blob(chunks, { type: mimeType || "video/webm" });
+            if (blob.size === 0) { reject(new Error("Export produced an empty WebM.")); return; }
+            statusText.textContent = "Patching WebM duration header...";
+            const patched = await s3dFixWebmDuration(blob, actualDurationMs);
+            blob = patched.blob;
+            const webmBase = patched.fixed ? "3D Classic WebM (Duration Patched)" : "3D Classic WebM";
+            const engineLabel = loopCfg ? `${webmBase} • ${loopCfg.label}` : webmBase;
+            const audioLabel = usedAudioMode === "silent" ? "NO VOICE (silent)" : "Voiceover included";
+            resolve({ blob, ext: "webm", engineLabel, frameCount, audioLabel });
+          };
+
+          statusText.textContent = `Recording ${totalSec}s 3D WebM... Keep screen open.`;
+          recorder.start(500);
+
+          const tick = (now) => {
+            if (!isExporting) return;
+            const elapsedSec = (now - startMs) * 0.001;
+            if (elapsedSec >= totalSec) {
+              render3DAtElapsed(cycleSec - 0.001, cycleSec, seamless);
+              progressBar.style.width = "100%";
+              if (recorder.state !== "inactive") recorder.stop();
+              return;
+            }
+            if (usedAudioMode === "voiceover-fallback" && repeatCount > 1) {
+              const curLoopIdx = Math.floor(elapsedSec / cycleSec);
+              if (curLoopIdx > lastLoopIdx && curLoopIdx < repeatCount) {
+                lastLoopIdx = curLoopIdx;
+                audioPlayer.currentTime = 0;
+                audioPlayer.play().catch(() => {});
+              }
+            }
+            if (now - lastDrawTime >= frameIntervalMs) {
+              lastDrawTime = now;
+              render3DAtElapsed(elapsedSec, cycleSec, seamless);
+              frameCount++;
+              progressBar.style.width = `${Math.min(99, (elapsedSec / totalSec) * 100)}%`;
+              statusText.textContent = `Recording 3D WebM ${elapsedSec.toFixed(1)}s / ${totalSec}s • ${frameCount} frames`;
+            }
+            exportLoopId = requestAnimationFrame(tick);
+          };
+          exportLoopId = requestAnimationFrame(tick);
+        });
+      }
+
+      exportBtn.addEventListener("click", async () => {
+        if (isExporting || !threeReady) return;
+        stop3DPlayback();
+        isExporting = true;
+        set3DControlsLocked(true);
+        progressWrap.style.display = "block";
+        progressBar.style.width = "2%";
+
+        const ac = getAudioContext();
+        if (ac.state === "suspended") {
+          try { await ac.resume(); } catch (_) {}
+        }
+
+        const totalSec = Math.max(4, Math.min(60, Number(durationInput.value) || 16));
+        const mode = engineSelectEl.value;
+        const loopCfg = getLoopConfig();
+
+        try {
+          let result = null;
+          if (mode === "classic-webm") {
+            result = await export3DClassicWebm(totalSec, ac, loopCfg);
+          } else {
+            try {
+              statusText.textContent = `Starting 3D Fast MP4 encoder (${loopCfg.label})...`;
+              result = await export3DFastMp4(totalSec, loopCfg);
+            } catch (mp4Err) {
+              if (mode === "fast-mp4") throw mp4Err;
+              statusText.textContent = `Fast MP4 unavailable (${mp4Err.message}). Switching to Classic WebM...`;
+              progressBar.style.width = "5%";
+              result = await export3DClassicWebm(totalSec, ac, loopCfg);
+            }
+          }
+          progressBar.style.width = "100%";
+          showFinal3DVideo(result.blob, result.ext, result.engineLabel, result.frameCount, result.audioLabel);
+        } catch (err) {
+          statusText.textContent = "3D Export failed: " + (err && err.message ? err.message : String(err));
+        } finally {
+          progressWrap.style.display = "none";
+          progressBar.style.width = "0%";
+          isExporting = false;
+          set3DControlsLocked(false);
+          render3DAtElapsed(0, totalSec, loopCfg.seamless);
+        }
+      });
+
+      // Start on Homepage Hub showing both studios
+      switchStudioView("home");
+    })();
   </script>
 </body>
 </html>
