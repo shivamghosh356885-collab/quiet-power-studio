@@ -1,1750 +1,239 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Quiet Power Studio — @quietpowerdaily022</title>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- mp4-muxer for rock-solid MP4 headers with exact duration metadata -->
-  <script src="https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.min.js"></script>
-  <!-- Inter Font -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-          },
-          colors: {
-            qpBg: '#090c10',
-            qpCard: '#11161d',
-            qpBorder: '#1f2937',
-            qpAccent: '#10b981',
-          },
-        },
-      },
-    };
-  </script>
-
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quiet Power Studio (v1.1)</title>
   <style>
-    * {
-      -webkit-tap-highlight-color: transparent;
-      box-sizing: border-box;
+    :root {
+      --bg: #07080b;
+      --panel: #12151c;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #e5e7eb;
+      --border: #262b36;
     }
-    html, body {
-      background-color: #090c10;
-      color: #f3f4f6;
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      overscroll-behavior: none;
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
     }
-    .canvas-shell {
-      width: 100%;
-      max-width: 280px;
-      aspect-ratio: 9 / 16;
-      margin: 0 auto;
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: rgba(10, 12, 17, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
     }
-    canvas#videoCanvas {
-      width: 100%;
-      height: 100%;
-      display: block;
-      border-radius: 18px;
-    }
-    ::-webkit-scrollbar {
-      width: 5px;
-      height: 5px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #090c10;
-    }
-    ::-webkit-scrollbar-thumb {
+    .brand { font-weight: 700; letter-spacing: 0.02em; }
+    .version-badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
       background: #1f2937;
-      border-radius: 9999px;
+      border: 1px solid #374151;
+      color: #f9fafb;
+    }
+    .wrap {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 16px;
+      display: grid;
+      gap: 16px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+    }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    select, input, textarea, button {
+      width: 100%;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0b0d12;
+      color: var(--text);
+      padding: 10px;
+      font-size: 14px;
+    }
+    textarea { min-height: 84px; resize: vertical; }
+    button {
+      background: var(--accent);
+      color: #090a0d;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+    }
+    .stage-wrap { display: flex; justify-content: center; }
+    canvas {
+      width: 100%;
+      max-width: 360px;
+      aspect-ratio: 9 / 16;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: #07080b;
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col items-center px-4 pb-14 pt-3 bg-[#090c10] text-gray-100">
-
-  <!-- Header -->
-  <header class="w-full max-w-md flex items-center justify-between py-3 mb-3 border-b border-[#1f2937]">
-    <div class="flex items-center gap-2.5">
-      <div class="w-10 h-10 rounded-xl bg-black border border-[#1f2937] flex items-center justify-center font-black text-white text-sm tracking-tight shadow">
-        QP
-      </div>
-      <div class="leading-tight">
-        <div class="text-sm font-extrabold text-white tracking-tight">Quiet Power Studio</div>
-        <div class="text-[11px] text-gray-400 font-medium">@quietpowerdaily022</div>
-      </div>
-    </div>
-
-    <button id="openSettingsBtn" type="button" aria-label="Open Settings"
-      class="px-3 py-2 rounded-xl bg-[#11161d] border border-[#1f2937] hover:border-[#10b981]/60 flex items-center gap-1.5 text-xs font-bold text-gray-200 active:scale-95 transition">
-      <span>⚙️</span>
-      <span>Settings</span>
-      <span id="keyStatusDot" class="hidden w-2 h-2 rounded-full bg-[#10b981]"></span>
-    </button>
+<body>
+  <header class="topbar">
+    <div class="brand">Quiet Power Studio</div>
+    <div id="versionBadge" class="version-badge">v1.1</div>
   </header>
 
-  <!-- Main Container -->
-  <main class="w-full max-w-md flex-1 flex flex-col gap-3">
-
-    <!-- Clean 2-Tab Navigation -->
-    <div class="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-[#11161d] border border-[#1f2937]">
-      <button id="tabVoiceBtn" type="button"
-        class="py-3 rounded-xl text-xs font-extrabold transition active:scale-[0.98] bg-[#10b981] text-black shadow">
-        🎙️ Make Voice
-      </button>
-      <button id="tabVideoBtn" type="button"
-        class="py-3 rounded-xl text-xs font-extrabold transition active:scale-[0.98] text-gray-300 hover:text-white">
-        🎬 Make Video
-      </button>
-    </div>
-
-    <!-- Status Toast Notification Banner -->
-    <div id="statusToast" role="status" aria-live="polite"
-      class="hidden px-4 py-3 rounded-2xl bg-[#11161d] border border-[#1f2937] text-xs font-semibold text-gray-100 text-center shadow-xl">
-    </div>
-
-    <!-- ==========================================================
-         TAB 1: MAKE VOICE (Zero auto-filled scripts, zero speechSynthesis)
-    =========================================================== -->
-    <section id="viewVoice" class="flex flex-col gap-4">
-      <div class="p-4 rounded-2xl bg-[#11161d] border border-[#1f2937] flex flex-col gap-2.5">
-        <div class="flex items-center justify-between gap-2 flex-wrap">
-          <label for="voiceScriptInput" class="text-xs font-extrabold uppercase tracking-wider text-gray-300">Script</label>
-          <div class="flex items-center gap-1.5">
-            <button id="pasteScriptBtn" type="button"
-              class="px-3 py-1.5 rounded-lg bg-[#090c10] border border-[#1f2937] text-xs font-bold text-gray-200 active:scale-95 transition">
-              Paste
-            </button>
-            <button id="copyScriptBtn" type="button"
-              class="px-3 py-1.5 rounded-lg bg-[#090c10] border border-[#1f2937] text-xs font-bold text-gray-200 active:scale-95 transition">
-              Copy Script
-            </button>
-            <button id="clearScriptBtn" type="button"
-              class="px-3 py-1.5 rounded-lg bg-[#090c10] border border-[#1f2937] text-xs font-bold text-gray-400 hover:text-red-400 active:scale-95 transition">
-              Clear
-            </button>
-          </div>
-        </div>
-        <textarea id="voiceScriptInput" rows="6"
-          placeholder="Paste your script here..."
-          class="w-full p-3.5 rounded-xl bg-[#090c10] border border-[#1f2937] text-sm text-white placeholder-gray-600 leading-relaxed resize-none focus:outline-none focus:border-[#10b981]"></textarea>
-        <div class="flex items-center justify-between text-[11px] text-gray-500">
-          <span id="providerBadgeLabel">Provider: Gemini Cloud TTS</span>
-          <span id="scriptCharCount">0 chars</span>
-        </div>
-      </div>
-
-      <!-- 3 Deep Male Voice Presets -->
-      <div class="flex flex-col gap-2">
-        <div class="text-xs font-bold text-gray-400 px-1">Deep Male AI Voice Style</div>
-        <div class="grid grid-cols-3 gap-2">
-          <button type="button" data-preset="darkAuthority"
-            class="preset-pill py-3.5 px-2 rounded-2xl bg-[#10b981] text-black border border-[#10b981] text-xs font-extrabold active:scale-95 transition text-center leading-tight">
-            Dark Authority
-            <span class="block text-[10px] font-semibold opacity-80 mt-0.5">Charon</span>
-          </button>
-          <button type="button" data-preset="calmStoic"
-            class="preset-pill py-3.5 px-2 rounded-2xl bg-[#11161d] text-gray-200 border border-[#1f2937] text-xs font-extrabold active:scale-95 transition text-center leading-tight">
-            Calm Stoic
-            <span class="block text-[10px] font-medium text-gray-400 mt-0.5">Orus</span>
-          </button>
-          <button type="button" data-preset="fastHook"
-            class="preset-pill py-3.5 px-2 rounded-2xl bg-[#11161d] text-gray-200 border border-[#1f2937] text-xs font-extrabold active:scale-95 transition text-center leading-tight">
-            Fast Hook
-            <span class="block text-[10px] font-medium text-gray-400 mt-0.5">Fenrir</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Primary Generate AI Voice Button -->
-      <button id="generateAiVoiceBtn" type="button"
-        class="w-full py-4 px-4 rounded-2xl bg-[#10b981] text-sm font-extrabold text-black active:scale-[0.98] transition shadow-lg shadow-[#10b981]/20 flex items-center justify-center gap-2">
-        <span id="genBtnIcon">🎙️</span>
-        <span id="genBtnText">Generate AI Voice</span>
-      </button>
-
-      <!-- Generated Audio Result -->
-      <div id="aiVoiceResultCard" class="hidden p-4 rounded-2xl bg-[#11161d] border border-[#10b981]/50 flex flex-col gap-3">
-        <div class="flex items-center justify-between">
-          <div class="flex items-center gap-2">
-            <span class="w-2.5 h-2.5 rounded-full bg-[#10b981]"></span>
-            <span id="aiVoiceTitle" class="text-xs font-extrabold text-[#10b981]">AI Voice Ready</span>
-          </div>
-          <span id="aiVoiceDuration" class="text-[11px] font-mono text-gray-400">0.0s</span>
-        </div>
-
-        <audio id="aiAudioPlayer" controls class="w-full h-10"></audio>
-
-        <div class="grid grid-cols-2 gap-2.5">
-          <a id="downloadAiAudioLink" download="quiet-power-voice.wav"
-            class="py-3 rounded-xl bg-[#090c10] border border-[#1f2937] text-white text-xs font-extrabold text-center active:scale-95 transition">
-            ⬇ Download .WAV
-          </a>
-          <button id="useInVideoBtn" type="button"
-            class="py-3 rounded-xl bg-[#10b981] text-black text-xs font-extrabold text-center active:scale-95 transition">
-            Use in Video →
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==========================================================
-         TAB 2: MAKE VIDEO (WebCodecs + mp4-muxer Offline MP4 Export)
-    =========================================================== -->
-    <section id="viewVideo" class="hidden flex-col gap-4">
-      <!-- Optional Audio Upload -->
-      <div class="p-3.5 rounded-2xl bg-[#11161d] border border-[#1f2937] flex flex-col gap-2">
-        <input id="voiceFileInput" type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg" class="hidden" />
-        <div class="flex items-center gap-2">
-          <button id="addVoiceBtn" type="button"
-            class="flex-1 py-3 px-3 rounded-xl bg-[#090c10] border border-[#1f2937] text-xs font-bold text-white active:scale-[0.98] transition">
-            ↑ Upload MP3 / WAV / M4A
-          </button>
-          <button id="clearVoiceFileBtn" type="button"
-            class="hidden py-3 px-3 rounded-xl bg-[#090c10] border border-red-500/40 text-xs font-bold text-red-400 active:scale-95 transition">
-            Remove
-          </button>
-        </div>
-        <div id="voiceFileLabel" class="text-[11px] text-gray-400 text-center">No audio loaded</div>
-      </div>
-
-      <!-- 9:16 Vertical Canvas (720x1280 internal HD for crisp + fast mobile WebCodecs) -->
-      <div class="canvas-shell relative rounded-2xl overflow-hidden border border-[#1f2937] bg-black shadow-2xl">
-        <canvas id="videoCanvas" width="720" height="1280"></canvas>
-
-        <!-- Offline Render Progress Overlay -->
-        <div id="renderOverlay" class="hidden absolute inset-0 bg-black/85 backdrop-blur-sm flex flex-col items-center justify-center p-5 text-center gap-3 z-10">
-          <div class="w-10 h-10 border-4 border-[#10b981] border-t-transparent rounded-full animate-spin"></div>
-          <div id="renderOverlayTitle" class="text-sm font-extrabold text-white">Rendering frame 0 / 0 · 0%</div>
-          <div id="renderOverlaySub" class="text-[11px] font-mono text-gray-300">Encoding MP4 (fastStart)</div>
-          <div class="w-full max-w-[190px] h-2 bg-gray-800 rounded-full overflow-hidden">
-            <div id="renderOverlayBar" class="h-full w-0 bg-[#10b981] transition-all duration-75"></div>
-          </div>
-        </div>
-
-        <!-- Timer Pill -->
-        <div id="videoTimer" class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-black/70 border border-[#1f2937] text-[11px] font-mono text-gray-200">
-          0.0s / 0.0s
-        </div>
-      </div>
-
-      <!-- Muxer / Encoder Status -->
-      <div class="w-full max-w-[280px] mx-auto flex items-center justify-between px-3 py-2 rounded-xl bg-[#11161d] border border-[#1f2937]">
-        <span class="text-[11px] font-semibold text-gray-400">Export Engine</span>
-        <span id="exportEngineBadge" class="text-[11px] font-extrabold text-[#10b981]">Checking…</span>
-      </div>
-
-      <!-- Thin Progress Bar -->
-      <div class="w-full max-w-[280px] mx-auto h-1.5 bg-[#1f2937] rounded-full overflow-hidden">
-        <div id="videoProgress" class="h-full w-0 bg-[#10b981] transition-all duration-75"></div>
-      </div>
-
-      <!-- Play Preview & Download Video (MP4) -->
-      <div class="grid grid-cols-2 gap-3">
-        <button id="previewBtn" type="button"
-          class="py-4 px-3 rounded-2xl bg-[#11161d] border border-[#1f2937] text-sm font-extrabold text-white active:scale-[0.98] transition shadow-lg">
-          ▶ Play Preview
-        </button>
-        <button id="downloadVideoBtn" type="button"
-          class="py-4 px-3 rounded-2xl bg-[#10b981] text-sm font-extrabold text-black active:scale-[0.98] transition shadow-lg shadow-[#10b981]/20">
-          ⬇ Download Video (MP4)
-        </button>
-      </div>
-
-      <!-- Video Ready / Manual Save Card -->
-      <div id="videoReadyCard" class="hidden p-4 rounded-2xl bg-[#10b981]/10 border border-[#10b981]/40 flex flex-col gap-2">
-        <div class="flex items-center justify-between">
-          <div>
-            <div class="text-xs font-extrabold text-[#10b981]">MP4 Export Complete</div>
-            <div id="videoReadyMeta" class="text-[11px] text-gray-300">Valid moov atom & exact duration</div>
-          </div>
-          <button id="closeReadyBtn" type="button" class="text-gray-400 hover:text-white text-sm px-2">✕</button>
-        </div>
-        <a id="manualDownloadLink" download="quiet-power-short.mp4"
-          class="w-full py-3 rounded-xl bg-[#10b981] text-black font-extrabold text-sm text-center active:scale-[0.98] transition">
-          ⬇ Save quiet-power-short.mp4
-        </a>
-      </div>
-
-      <!-- Script -> Build Scenes -->
-      <div class="p-4 rounded-2xl bg-[#11161d] border border-[#1f2937] flex flex-col gap-2.5">
-        <label for="bulkScriptInput" class="text-xs font-extrabold uppercase tracking-wider text-gray-300">
-          Script (Auto-splits by sentence or line)
-        </label>
-        <textarea id="bulkScriptInput" rows="3"
-          placeholder="Paste your script here..."
-          class="w-full p-3 rounded-xl bg-[#090c10] border border-[#1f2937] text-xs text-white placeholder-gray-600 leading-relaxed resize-none focus:outline-none focus:border-[#10b981]"></textarea>
-        <div class="grid grid-cols-2 gap-2">
-          <button id="buildScenesBtn" type="button"
-            class="py-3 rounded-xl bg-[#10b981] text-black text-xs font-extrabold active:scale-95 transition">
-            Build Scenes
-          </button>
-          <button id="addSceneBtn" type="button"
-            class="py-3 rounded-xl bg-[#090c10] border border-[#1f2937] text-white text-xs font-extrabold active:scale-95 transition">
-            + Add Scene
-          </button>
-        </div>
-      </div>
-
-      <!-- Scene Cards -->
-      <div id="scenesContainer" class="flex flex-col gap-3"></div>
-    </section>
-
-  </main>
-
-  <!-- ==========================================================
-       SETTINGS MODAL (localStorage)
-  =========================================================== -->
-  <div id="settingsModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-    <div class="w-full max-w-md rounded-3xl bg-[#11161d] border border-[#1f2937] p-5 flex flex-col gap-4 shadow-2xl">
-      <div class="flex items-center justify-between border-b border-[#1f2937] pb-3">
-        <div>
-          <h2 class="text-base font-extrabold text-white">API Settings</h2>
-          <p class="text-[11px] text-gray-400">Stored locally in your browser (localStorage)</p>
-        </div>
-        <button id="closeSettingsBtn" type="button"
-          class="w-9 h-9 rounded-xl bg-[#090c10] border border-[#1f2937] text-gray-300 text-sm font-bold active:scale-95 transition">
-          ✕
-        </button>
-      </div>
-
-      <div id="settingsPromptBanner" class="hidden p-3 rounded-xl bg-[#10b981]/10 border border-[#10b981]/40 text-xs font-medium text-[#10b981]">
-        Enter your API key once to enable cloud AI voice generation.
-      </div>
-
-      <div class="flex flex-col gap-1.5">
-        <label for="apiProviderSelect" class="text-xs font-bold text-gray-300">Voice Provider</label>
-        <select id="apiProviderSelect"
-          class="w-full p-3 rounded-xl bg-[#090c10] border border-[#1f2937] text-sm text-white focus:outline-none focus:border-[#10b981]">
-          <option value="gemini">Gemini Cloud TTS</option>
-          <option value="elevenlabs">ElevenLabs</option>
+  <main class="wrap">
+    <section class="card grid">
+      <div>
+        <label for="styleMode">3D Visual Mode</label>
+        <select id="styleMode">
+          <option value="doodle">Dark Doodle (Classic)</option>
+          <option value="clay3d">3D Matte Clay</option>
+          <option value="iso3d">Isometric 3D Room</option>
+          <option value="type3d">3D Kinetic Type</option>
         </select>
       </div>
-
-      <div class="flex flex-col gap-1.5">
-        <label for="apiKeyInput" class="text-xs font-bold text-gray-300">API Key</label>
-        <div class="flex items-center gap-2">
-          <input id="apiKeyInput" type="password" autocomplete="off"
-            placeholder="Paste your API key..."
-            class="flex-1 p-3 rounded-xl bg-[#090c10] border border-[#1f2937] text-sm text-white placeholder-gray-600 focus:outline-none focus:border-[#10b981]" />
-          <button id="toggleApiKeyVisBtn" type="button"
-            class="px-3.5 py-3 rounded-xl bg-[#090c10] border border-[#1f2937] text-xs font-bold text-gray-300 active:scale-95 transition">
-            Show
-          </button>
-        </div>
-        <p id="apiKeyHint" class="text-[11px] text-gray-400">
-          Gemini voices: <span class="text-gray-200 font-semibold">Charon</span> (Dark Authority), <span class="text-gray-200 font-semibold">Orus</span> (Calm Stoic), <span class="text-gray-200 font-semibold">Fenrir</span> (Fast Hook).
-        </p>
+      <div>
+        <label for="watermarkPos">Watermark Safe Zone</label>
+        <select id="watermarkPos">
+          <option value="top-center-safe">Top Center Below Arrow (Recommended)</option>
+          <option value="top-right-safe">Top Right Below Icons</option>
+          <option value="bottom-left-safe">Lower-Mid Left (Above Title)</option>
+        </select>
       </div>
-
-      <div class="grid grid-cols-2 gap-2.5 mt-1">
-        <button id="cancelSettingsBtn" type="button"
-          class="py-3.5 rounded-2xl bg-[#090c10] border border-[#1f2937] text-gray-200 font-extrabold text-sm active:scale-[0.98] transition">
-          Close
-        </button>
-        <button id="saveSettingsBtn" type="button"
-          class="py-3.5 rounded-2xl bg-[#10b981] text-black font-extrabold text-sm active:scale-[0.98] transition">
-          Save
-        </button>
+      <div>
+        <label for="handleInput">Handle / Watermark</label>
+        <input id="handleInput" value="@quietpowerdaily022" />
       </div>
-    </div>
-  </div>
+    </section>
+
+    <section class="card">
+      <label for="hookInput">Hook / On-Screen Text</label>
+      <textarea id="hookInput">The moment someone interrupts you, freeze.</textarea>
+      <div style="margin-top:10px;">
+        <button id="previewBtn" type="button">Refresh Preview</button>
+      </div>
+    </section>
+
+    <section class="card stage-wrap">
+      <canvas id="studioCanvas" width="1080" height="1920"></canvas>
+    </section>
+  </main>
 
   <script>
-    /**
-     * Quiet Power Studio — WebCodecs + mp4-muxer Edition (@quietpowerdaily022)
-     * - Offline frame-by-frame MP4 encoding (fastStart: 'in-memory', valid moov atom)
-     * - Zero MediaRecorder, zero window.speechSynthesis, zero auto-filled scripts
-     */
-    document.addEventListener('DOMContentLoaded', () => {
-      const STORAGE_KEY = 'quiet_power_studio_v3';
-      const ELEVENLABS_DEFAULT_VOICE_ID = 'pNInz6obpgDQGcFmaJgB';
-      const EXPORT_WIDTH = 720;
-      const EXPORT_HEIGHT = 1280;
-      const EXPORT_FPS = 30;
-      const EXPORT_SAMPLE_RATE = 48000;
+    // Bump this string on every update so the top badge stays accurate
+    const APP_VERSION = "v1.1";
+    document.getElementById("versionBadge").textContent = APP_VERSION;
+    document.title = `Quiet Power Studio (${APP_VERSION})`;
 
-      const AI_VOICE_PRESETS = {
-        darkAuthority: {
-          label: 'Dark Authority',
-          geminiVoice: 'Charon',
-          stylePrompt: 'Speak in a very deep, commanding, calm baritone male voice like a viral psychology YouTube Shorts narrator:'
-        },
-        calmStoic: {
-          label: 'Calm Stoic',
-          geminiVoice: 'Orus',
-          stylePrompt: 'Speak in a slow, deep, resonant, stoic male voice with quiet authority and deliberate pauses:'
-        },
-        fastHook: {
-          label: 'Fast Hook',
-          geminiVoice: 'Fenrir',
-          stylePrompt: 'Speak in a deep, punchy, crisp male voice with high-retention YouTube Shorts pacing:'
-        }
-      };
+    const canvas = document.getElementById("studioCanvas");
+    const ctx = canvas.getContext("2d");
+    const styleModeEl = document.getElementById("styleMode");
+    const watermarkPosEl = document.getElementById("watermarkPos");
+    const handleInputEl = document.getElementById("handleInput");
+    const hookInputEl = document.getElementById("hookInput");
 
-      // State
-      let scenes = [];
-      let activePresetKey = 'darkAuthority';
-      let isGeneratingVoice = false;
-      let lastGeneratedBlob = null;
-      let lastGeneratedUrl = null;
-      let lastGeneratedExt = 'wav';
+    function drawSafeWatermark(text, zone) {
+      ctx.save();
+      ctx.font = "600 30px system-ui, sans-serif";
+      ctx.fillStyle = "rgba(255, 255, 255, 0.72)";
+      ctx.strokeStyle = "rgba(0, 0, 0, 0.65)";
+      ctx.lineWidth = 6;
 
-      let isPlayingPreview = false;
-      let isExportingVideo = false;
-      let rafId = null;
-      let playStartTs = 0;
-      let currentVideoUrl = null;
-      let wakeLockSentinel = null;
+      // Keeps clear of Shorts top-left back arrow (~150px), right icons (~920px+), and bottom title (~1580px+)
+      let x = canvas.width * 0.5;
+      let y = 235;
+      ctx.textAlign = "center";
 
-      let audioCtx = null;
-      let voiceAudioBuffer = null;
-      let activeAudioSource = null;
-
-      // DOM Helper
-      const $ = (id) => document.getElementById(id);
-
-      const openSettingsBtn = $('openSettingsBtn');
-      const keyStatusDot = $('keyStatusDot');
-      const statusToast = $('statusToast');
-      const tabVoiceBtn = $('tabVoiceBtn');
-      const tabVideoBtn = $('tabVideoBtn');
-      const viewVoice = $('viewVoice');
-      const viewVideo = $('viewVideo');
-
-      const settingsModal = $('settingsModal');
-      const closeSettingsBtn = $('closeSettingsBtn');
-      const cancelSettingsBtn = $('cancelSettingsBtn');
-      const settingsPromptBanner = $('settingsPromptBanner');
-      const apiProviderSelect = $('apiProviderSelect');
-      const apiKeyInput = $('apiKeyInput');
-      const toggleApiKeyVisBtn = $('toggleApiKeyVisBtn');
-      const apiKeyHint = $('apiKeyHint');
-      const saveSettingsBtn = $('saveSettingsBtn');
-
-      const voiceScriptInput = $('voiceScriptInput');
-      const pasteScriptBtn = $('pasteScriptBtn');
-      const copyScriptBtn = $('copyScriptBtn');
-      const clearScriptBtn = $('clearScriptBtn');
-      const providerBadgeLabel = $('providerBadgeLabel');
-      const scriptCharCount = $('scriptCharCount');
-      const generateAiVoiceBtn = $('generateAiVoiceBtn');
-      const genBtnIcon = $('genBtnIcon');
-      const genBtnText = $('genBtnText');
-      const aiVoiceResultCard = $('aiVoiceResultCard');
-      const aiVoiceTitle = $('aiVoiceTitle');
-      const aiVoiceDuration = $('aiVoiceDuration');
-      const aiAudioPlayer = $('aiAudioPlayer');
-      const downloadAiAudioLink = $('downloadAiAudioLink');
-      const useInVideoBtn = $('useInVideoBtn');
-
-      const voiceFileInput = $('voiceFileInput');
-      const addVoiceBtn = $('addVoiceBtn');
-      const clearVoiceFileBtn = $('clearVoiceFileBtn');
-      const voiceFileLabel = $('voiceFileLabel');
-
-      const canvas = $('videoCanvas');
-      const ctx = canvas.getContext('2d');
-      const renderOverlay = $('renderOverlay');
-      const renderOverlayTitle = $('renderOverlayTitle');
-      const renderOverlaySub = $('renderOverlaySub');
-      const renderOverlayBar = $('renderOverlayBar');
-      const videoTimer = $('videoTimer');
-      const exportEngineBadge = $('exportEngineBadge');
-      const videoProgress = $('videoProgress');
-      const previewBtn = $('previewBtn');
-      const downloadVideoBtn = $('downloadVideoBtn');
-      const videoReadyCard = $('videoReadyCard');
-      const videoReadyMeta = $('videoReadyMeta');
-      const manualDownloadLink = $('manualDownloadLink');
-      const closeReadyBtn = $('closeReadyBtn');
-
-      const bulkScriptInput = $('bulkScriptInput');
-      const buildScenesBtn = $('buildScenesBtn');
-      const addSceneBtn = $('addSceneBtn');
-      const scenesContainer = $('scenesContainer');
-
-      // Toast Notification
-      let toastTimer = null;
-      function showToast(msg, isError = false) {
-        statusToast.textContent = String(msg);
-        statusToast.className = isError
-          ? 'px-4 py-3 rounded-2xl bg-red-950/85 border border-red-500/60 text-xs font-semibold text-red-100 text-center shadow-xl'
-          : 'px-4 py-3 rounded-2xl bg-[#11161d] border border-[#10b981]/50 text-xs font-semibold text-gray-100 text-center shadow-xl';
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => {
-          statusToast.classList.add('hidden');
-        }, 4500);
+      if (zone === "top-right-safe") {
+        x = canvas.width - 210;
+        y = 260;
+        ctx.textAlign = "right";
+      } else if (zone === "bottom-left-safe") {
+        x = 72;
+        y = 1460;
+        ctx.textAlign = "left";
       }
 
-      function safeBind(el, eventName, handler, label) {
-        if (!el) return;
-        el.addEventListener(eventName, (ev) => {
-          try {
-            const res = handler(ev);
-            if (res && typeof res.catch === 'function') {
-              res.catch((err) => showToast(`${label} error: ${err?.message || err}`, true));
-            }
-          } catch (err) {
-            showToast(`${label} error: ${err?.message || err}`, true);
-          }
-        });
-      }
+      ctx.strokeText(text, x, y);
+      ctx.fillText(text, x, y);
+      ctx.restore();
+    }
 
-      // Settings Persistence
-      function loadSettings() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return { provider: 'gemini', apiKey: '' };
-          const parsed = JSON.parse(raw);
-          return {
-            provider: parsed.provider === 'elevenlabs' ? 'elevenlabs' : 'gemini',
-            apiKey: typeof parsed.apiKey === 'string' ? parsed.apiKey.trim() : ''
-          };
-        } catch (err) {
-          return { provider: 'gemini', apiKey: '' };
-        }
-      }
+    function renderFrame(t = 0) {
+      const w = canvas.width;
+      const h = canvas.height;
+      const mode = styleModeEl.value;
 
-      function saveSettings(provider, apiKey) {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({
-          provider: provider === 'elevenlabs' ? 'elevenlabs' : 'gemini',
-          apiKey: apiKey.trim()
-        }));
-      }
+      const bg = ctx.createRadialGradient(w * 0.5, h * 0.42, 60, w * 0.5, h * 0.5, h * 0.72);
+      bg.addColorStop(0, "#191d26");
+      bg.addColorStop(1, "#06070a");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
 
-      function updateProviderHint(provider) {
-        if (provider === 'elevenlabs') {
-          providerBadgeLabel.textContent = 'Provider: ElevenLabs';
-          apiKeyHint.innerHTML = 'Deep male Voice ID: <span class="font-mono text-gray-200">pNInz6obpgDQGcFmaJgB</span>';
-        } else {
-          providerBadgeLabel.textContent = 'Provider: Gemini Cloud TTS';
-          apiKeyHint.innerHTML = 'Gemini voices: <span class="text-gray-200 font-semibold">Charon</span> (Dark Authority), <span class="text-gray-200 font-semibold">Orus</span> (Calm Stoic), <span class="text-gray-200 font-semibold">Fenrir</span> (Fast Hook).';
-        }
-      }
-
-      function syncSettingsUI() {
-        const s = loadSettings();
-        apiProviderSelect.value = s.provider;
-        apiKeyInput.value = s.apiKey;
-        updateProviderHint(s.provider);
-        keyStatusDot.classList.toggle('hidden', !s.apiKey);
-      }
-
-      function openSettings(showPrompt = false) {
-        syncSettingsUI();
-        apiKeyInput.type = 'password';
-        toggleApiKeyVisBtn.textContent = 'Show';
-        settingsPromptBanner.classList.toggle('hidden', !showPrompt);
-        settingsModal.classList.remove('hidden');
-      }
-
-      function closeSettings() {
-        settingsModal.classList.add('hidden');
-      }
-
-      // Tabs
-      function switchTab(tab) {
-        stopPreview();
-        if (tab === 'voice') {
-          viewVoice.classList.remove('hidden');
-          viewVoice.classList.add('flex');
-          viewVideo.classList.add('hidden');
-          viewVideo.classList.remove('flex');
-          tabVoiceBtn.className = 'py-3 rounded-xl text-xs font-extrabold transition active:scale-[0.98] bg-[#10b981] text-black shadow';
-          tabVideoBtn.className = 'py-3 rounded-xl text-xs font-extrabold transition active:scale-[0.98] text-gray-300 hover:text-white';
-        } else {
-          viewVideo.classList.remove('hidden');
-          viewVideo.classList.add('flex');
-          viewVoice.classList.add('hidden');
-          viewVoice.classList.remove('flex');
-          tabVideoBtn.className = 'py-3 rounded-xl text-xs font-extrabold transition active:scale-[0.98] bg-[#10b981] text-black shadow';
-          tabVoiceBtn.className = 'py-3 rounded-xl text-xs font-extrabold transition active:scale-[0.98] text-gray-300 hover:text-white';
-          renderFrameAt(0);
-        }
-      }
-
-      // WebCodecs + mp4-muxer Capability Check
-      function updateExportEngineBadge() {
-        const hasMuxer = typeof window.Mp4Muxer !== 'undefined';
-        const hasVideoEnc = typeof window.VideoEncoder !== 'undefined';
-        const hasAudioEnc = typeof window.AudioEncoder !== 'undefined';
-        if (hasMuxer && hasVideoEnc && hasAudioEnc) {
-          exportEngineBadge.textContent = 'MP4 (H.264 + AAC)';
-          exportEngineBadge.className = 'text-[11px] font-extrabold text-[#10b981]';
-        } else if (hasMuxer && hasVideoEnc) {
-          exportEngineBadge.textContent = 'MP4 (H.264 Video)';
-          exportEngineBadge.className = 'text-[11px] font-extrabold text-amber-400';
-        } else {
-          exportEngineBadge.textContent = 'WebCodecs Unavailable';
-          exportEngineBadge.className = 'text-[11px] font-extrabold text-red-400';
-        }
-      }
-
-      // Audio Context
-      function ensureAudioContext() {
-        try {
-          if (!audioCtx) {
-            const AC = window.AudioContext || window.webkitAudioContext;
-            if (!AC) return null;
-            audioCtx = new AC();
-          }
-          if (audioCtx.state === 'suspended') {
-            audioCtx.resume().catch(() => {});
-          }
-          return audioCtx;
-        } catch (err) {
-          return null;
-        }
-      }
-
-      function startAttachedAudio(offsetSec = 0) {
-        stopAttachedAudio();
-        if (!voiceAudioBuffer) return;
-        try {
-          const ac = ensureAudioContext();
-          if (!ac) return;
-          if (offsetSec >= voiceAudioBuffer.duration) return;
-          const src = ac.createBufferSource();
-          src.buffer = voiceAudioBuffer;
-          src.connect(ac.destination);
-          src.start(0, Math.max(0, offsetSec));
-          activeAudioSource = src;
-        } catch (err) {}
-      }
-
-      function stopAttachedAudio() {
-        try {
-          if (activeAudioSource) {
-            activeAudioSource.stop();
-            activeAudioSource.disconnect();
-            activeAudioSource = null;
-          }
-        } catch (err) {
-          activeAudioSource = null;
-        }
-      }
-
-      // PCM -> WAV Helpers
-      function base64ToArrayBuffer(base64) {
-        const binary = atob(base64);
-        const bytes = new Uint8Array(binary.length);
-        for (let i = 0; i < binary.length; i++) {
-          bytes[i] = binary.charCodeAt(i);
-        }
-        return bytes.buffer;
-      }
-
-      function writeAscii(view, offset, str) {
-        for (let i = 0; i < str.length; i++) {
-          view.setUint8(offset + i, str.charCodeAt(i));
-        }
-      }
-
-      function pcmToWav(pcm16, sampleRate = 24000) {
-        const dataSize = pcm16.length * 2;
-        const buffer = new ArrayBuffer(44 + dataSize);
-        const view = new DataView(buffer);
-        writeAscii(view, 0, 'RIFF');
-        view.setUint32(4, 36 + dataSize, true);
-        writeAscii(view, 8, 'WAVE');
-        writeAscii(view, 12, 'fmt ');
-        view.setUint32(16, 16, true);
-        view.setUint16(20, 1, true);
-        view.setUint16(22, 1, true);
-        view.setUint32(24, sampleRate, true);
-        view.setUint32(28, sampleRate * 2, true);
-        view.setUint16(32, 2, true);
-        view.setUint16(34, 16, true);
-        writeAscii(view, 36, 'data');
-        view.setUint32(40, dataSize, true);
-        let offset = 44;
-        for (let i = 0; i < pcm16.length; i++, offset += 2) {
-          view.setInt16(offset, pcm16[i], true);
-        }
-        return new Blob([buffer], { type: 'audio/wav' });
-      }
-
-      // Preset Pills
-      function updatePresetPills() {
-        document.querySelectorAll('.preset-pill').forEach((btn) => {
-          const isSelected = btn.dataset.preset === activePresetKey;
-          btn.className = isSelected
-            ? 'preset-pill py-3.5 px-2 rounded-2xl bg-[#10b981] text-black border border-[#10b981] text-xs font-extrabold active:scale-95 transition text-center leading-tight'
-            : 'preset-pill py-3.5 px-2 rounded-2xl bg-[#11161d] text-gray-200 border border-[#1f2937] text-xs font-extrabold active:scale-95 transition text-center leading-tight';
-        });
-      }
-
-      document.querySelectorAll('.preset-pill').forEach((btn) => {
-        safeBind(btn, 'click', () => {
-          activePresetKey = btn.dataset.preset;
-          updatePresetPills();
-        }, 'Voice preset');
-      });
-
-      // Generate AI Voice (Gemini TTS or ElevenLabs)
-      async function handleGenerateAiVoice() {
-        if (isGeneratingVoice) return;
-        const script = voiceScriptInput.value.trim();
-        if (!script) {
-          showToast('Please paste your script first.', true);
-          voiceScriptInput.focus();
-          return;
-        }
-
-        const settings = loadSettings();
-        if (!settings.apiKey) {
-          openSettings(true);
-          return;
-        }
-
-        const preset = AI_VOICE_PRESETS[activePresetKey] || AI_VOICE_PRESETS.darkAuthority;
-        isGeneratingVoice = true;
-        generateAiVoiceBtn.disabled = true;
-        genBtnIcon.textContent = '⏳';
-        genBtnText.textContent = 'Generating…';
-
-        try {
-          let blob = null;
-          let ext = 'wav';
-
-          if (settings.provider === 'elevenlabs') {
-            const url = `https://api.elevenlabs.io/v1/text-to-speech/${ELEVENLABS_DEFAULT_VOICE_ID}`;
-            const res = await fetch(url, {
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-                'xi-api-key': settings.apiKey,
-                'Accept': 'audio/mpeg'
-              },
-              body: JSON.stringify({
-                text: script,
-                model_id: 'eleven_multilingual_v2',
-                voice_settings: { stability: 0.55, similarity_boost: 0.8 }
-              })
-            });
-            if (!res.ok) {
-              const errText = await res.text().catch(() => '');
-              throw new Error(`ElevenLabs HTTP ${res.status}: ${errText.slice(0, 120)}`);
-            }
-            blob = await res.blob();
-            ext = 'mp3';
-          } else {
-            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${encodeURIComponent(settings.apiKey)}`;
-            const res = await fetch(url, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                contents: [{ parts: [{ text: `${preset.stylePrompt} ${script}` }] }],
-                generationConfig: {
-                  responseModalities: ['AUDIO'],
-                  speechConfig: {
-                    voiceConfig: {
-                      prebuiltVoiceConfig: { voiceName: preset.geminiVoice }
-                    }
-                  }
-                }
-              })
-            });
-            if (!res.ok) {
-              const errText = await res.text().catch(() => '');
-              throw new Error(`Gemini HTTP ${res.status}: ${errText.slice(0, 140)}`);
-            }
-            const data = await res.json();
-            const inline = data?.candidates?.[0]?.content?.parts?.[0]?.inlineData;
-            if (!inline?.data) {
-              throw new Error('No audio returned by Gemini API.');
-            }
-            const pcmBuffer = base64ToArrayBuffer(inline.data);
-            const pcm16 = new Int16Array(pcmBuffer);
-            const rateMatch = /rate=(\d+)/i.exec(inline.mimeType || '');
-            const sampleRate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
-            blob = pcmToWav(pcm16, sampleRate);
-            ext = 'wav';
-          }
-
-          if (lastGeneratedUrl) URL.revokeObjectURL(lastGeneratedUrl);
-          lastGeneratedBlob = blob;
-          lastGeneratedExt = ext;
-          lastGeneratedUrl = URL.createObjectURL(blob);
-
-          aiAudioPlayer.src = lastGeneratedUrl;
-          downloadAiAudioLink.href = lastGeneratedUrl;
-          downloadAiAudioLink.download = `quiet-power-voice.${ext}`;
-          aiVoiceTitle.textContent = `${preset.label} AI Ready`;
-          aiVoiceDuration.textContent = `${(blob.size / 1024).toFixed(0)} KB`;
-          aiVoiceResultCard.classList.remove('hidden');
-
-          try {
-            const ac = ensureAudioContext();
-            if (ac) {
-              const decoded = await ac.decodeAudioData(await blob.slice(0).arrayBuffer());
-              aiVoiceDuration.textContent = `${decoded.duration.toFixed(1)}s`;
-            }
-          } catch (err) {}
-
-          showToast('Deep male AI voice generated!');
-        } catch (err) {
-          showToast(err?.message || 'Voice generation failed.', true);
-        } finally {
-          isGeneratingVoice = false;
-          generateAiVoiceBtn.disabled = false;
-          genBtnIcon.textContent = '🎙️';
-          genBtnText.textContent = 'Generate AI Voice';
-        }
-      }
-
-      // Use Generated Voice in Video Tab
-      async function handleUseInVideo() {
-        if (!lastGeneratedBlob) {
-          showToast('Generate a voice clip first.', true);
-          return;
-        }
-        try {
-          const ac = ensureAudioContext();
-          if (ac) {
-            const arr = await lastGeneratedBlob.arrayBuffer();
-            voiceAudioBuffer = await ac.decodeAudioData(arr.slice(0));
-            const label = AI_VOICE_PRESETS[activePresetKey]?.label || 'AI Voice';
-            voiceFileLabel.textContent = `Loaded: ${label} (${voiceAudioBuffer.duration.toFixed(1)}s)`;
-            voiceFileLabel.className = 'text-[11px] text-[#10b981] text-center font-semibold';
-            clearVoiceFileBtn.classList.remove('hidden');
-          }
-          const scriptText = voiceScriptInput.value.trim();
-          if (scriptText) {
-            bulkScriptInput.value = scriptText;
-          }
-          switchTab('video');
-          showToast('Audio & script loaded! Tap Build Scenes.');
-        } catch (err) {
-          showToast(`Could not load audio: ${err?.message || err}`, true);
-        }
-      }
-
-      // Wake Lock Helpers
-      async function requestWakeLock() {
-        try {
-          if ('wakeLock' in navigator && typeof navigator.wakeLock.request === 'function') {
-            wakeLockSentinel = await navigator.wakeLock.request('screen');
-          }
-        } catch (err) {
-          wakeLockSentinel = null;
-        }
-      }
-
-      function releaseWakeLock() {
-        try {
-          if (wakeLockSentinel) {
-            wakeLockSentinel.release().catch(() => {});
-            wakeLockSentinel = null;
-          }
-        } catch (err) {
-          wakeLockSentinel = null;
-        }
-      }
-
-      // Scene Helpers
-      function inferBadgeFromText(text, idx, total) {
-        const lower = String(text || '').toLowerCase();
-        if (/(stop|never|don't|dont|mistake|wrong|sorry|weak|lose|fail|bad|no\b)/.test(lower)) return 'redX';
-        if (/(instead|respect|confident|strong|truth|power|yes|win|rule|fix|always)/.test(lower)) return 'greenCheck';
-        if (/\?|why|what|how|secret|trick|watch/.test(lower)) return 'alert';
-        if (idx === total - 1) return 'greenCheck';
-        return idx === 0 ? 'redX' : 'none';
-      }
-
-      function inferPoseFromBadge(badge, idx, total) {
-        if (badge === 'greenCheck' || idx === total - 1) return 'tall';
-        if (badge === 'redX') return 'slouch';
-        return 'neutral';
-      }
-
-      function getTotalDuration() {
-        const sceneSum = scenes.reduce((sum, s) => sum + Math.max(1.0, Number(s.duration) || 3), 0);
-        if (voiceAudioBuffer && voiceAudioBuffer.duration > 0) {
-          return Math.max(sceneSum, voiceAudioBuffer.duration);
-        }
-        return sceneSum;
-      }
-
-      function updateTimerOnly() {
-        const total = getTotalDuration();
-        videoTimer.textContent = `0.0s / ${total.toFixed(1)}s`;
-      }
-
-      function escapeAttr(str) {
-        return String(str || '').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-      }
-
-      function renderScenesList() {
-        scenesContainer.innerHTML = '';
-        if (scenes.length === 0) {
-          const empty = document.createElement('div');
-          empty.className = 'p-5 rounded-2xl bg-[#11161d] border border-dashed border-[#1f2937] text-center text-xs text-gray-500';
-          empty.textContent = 'No scenes yet. Paste your script above and tap "Build Scenes" or "+ Add Scene".';
-          scenesContainer.appendChild(empty);
-          updateTimerOnly();
-          renderFrameAt(0);
-          return;
-        }
-
-        scenes.forEach((scene, idx) => {
-          const card = document.createElement('div');
-          card.className = 'p-3.5 rounded-2xl bg-[#11161d] border border-[#1f2937] flex flex-col gap-2.5';
-          card.innerHTML = `
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-extrabold text-[#10b981]">Scene ${idx + 1}</span>
-              <button type="button" data-del="${idx}" class="scene-del-btn text-xs font-bold text-gray-500 hover:text-red-400 px-2 py-1">Delete</button>
-            </div>
-            <input type="text" data-idx="${idx}" value="${escapeAttr(scene.text)}"
-              placeholder="Caption text..."
-              class="scene-text-input w-full px-3 py-2.5 rounded-xl bg-[#090c10] border border-[#1f2937] text-xs text-white placeholder-gray-600 focus:outline-none focus:border-[#10b981]" />
-            <div class="grid grid-cols-3 gap-2">
-              <select data-idx="${idx}" class="scene-pose-select px-2 py-2 rounded-xl bg-[#090c10] border border-[#1f2937] text-[11px] font-semibold text-white">
-                <option value="slouch" ${scene.pose === 'slouch' ? 'selected' : ''}>Slouch</option>
-                <option value="neutral" ${scene.pose === 'neutral' ? 'selected' : ''}>Neutral</option>
-                <option value="tall" ${scene.pose === 'tall' ? 'selected' : ''}>Stand Tall</option>
-              </select>
-              <select data-idx="${idx}" class="scene-badge-select px-2 py-2 rounded-xl bg-[#090c10] border border-[#1f2937] text-[11px] font-semibold text-white">
-                <option value="none" ${scene.badge === 'none' ? 'selected' : ''}>No Badge</option>
-                <option value="redX" ${scene.badge === 'redX' ? 'selected' : ''}>Red X</option>
-                <option value="alert" ${scene.badge === 'alert' ? 'selected' : ''}>?! Alert</option>
-                <option value="greenCheck" ${scene.badge === 'greenCheck' ? 'selected' : ''}>Green Check</option>
-              </select>
-              <input type="number" step="0.5" min="1" max="20" data-idx="${idx}" value="${scene.duration}"
-                class="scene-dur-input px-2 py-2 rounded-xl bg-[#090c10] border border-[#1f2937] text-[11px] font-mono text-white text-center" />
-            </div>
-          `;
-          scenesContainer.appendChild(card);
-        });
-
-        scenesContainer.querySelectorAll('.scene-text-input').forEach((el) => {
-          safeBind(el, 'input', (e) => {
-            scenes[Number(e.target.dataset.idx)].text = e.target.value;
-            if (!isPlayingPreview && !isExportingVideo) renderFrameAt(0);
-          }, 'Scene text');
-        });
-        scenesContainer.querySelectorAll('.scene-pose-select').forEach((el) => {
-          safeBind(el, 'change', (e) => {
-            scenes[Number(e.target.dataset.idx)].pose = e.target.value;
-            if (!isPlayingPreview && !isExportingVideo) renderFrameAt(0);
-          }, 'Scene pose');
-        });
-        scenesContainer.querySelectorAll('.scene-badge-select').forEach((el) => {
-          safeBind(el, 'change', (e) => {
-            scenes[Number(e.target.dataset.idx)].badge = e.target.value;
-            if (!isPlayingPreview && !isExportingVideo) renderFrameAt(0);
-          }, 'Scene badge');
-        });
-        scenesContainer.querySelectorAll('.scene-dur-input').forEach((el) => {
-          safeBind(el, 'input', (e) => {
-            scenes[Number(e.target.dataset.idx)].duration = Math.max(1, Math.min(20, parseFloat(e.target.value) || 3));
-            updateTimerOnly();
-          }, 'Scene duration');
-        });
-        scenesContainer.querySelectorAll('.scene-del-btn').forEach((el) => {
-          safeBind(el, 'click', (e) => {
-            scenes.splice(Number(e.target.dataset.del), 1);
-            renderScenesList();
-          }, 'Delete scene');
-        });
-
-        updateTimerOnly();
-        renderFrameAt(0);
-      }
-
-      // Canvas Visual Rendering (720x1280 crisp HD dark minimalist psychology style)
-      function drawBackground(w, h, sceneProgress, pose, elapsedSec) {
-        const grad = ctx.createLinearGradient(0, 0, 0, h);
-        grad.addColorStop(0, '#05070a');
-        grad.addColorStop(0.55, '#0f1622');
-        grad.addColorStop(1, '#05070a');
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, w, h);
-
-        const glow = pose === 'tall'
-          ? 'rgba(16, 185, 129, 0.20)'
-          : pose === 'slouch'
-            ? 'rgba(239, 68, 68, 0.15)'
-            : 'rgba(255, 255, 255, 0.08)';
-        const rad = ctx.createRadialGradient(w * 0.5, h * 0.5, 30, w * 0.5, h * 0.5, 520);
-        rad.addColorStop(0, glow);
-        rad.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.fillStyle = rad;
-        ctx.fillRect(0, 0, w, h);
-
-        const zoom = 1 + sceneProgress * 0.045;
-        ctx.save();
-        ctx.translate(w / 2, h / 2);
-        ctx.scale(zoom, zoom);
-        ctx.translate(-w / 2, -h / 2);
-
-        // Minimalist vertical glass lines
-        ctx.strokeStyle = 'rgba(255,255,255,0.05)';
-        ctx.lineWidth = 2;
-        for (let i = 1; i <= 5; i++) {
-          const x = (w / 6) * i;
-          ctx.beginPath();
-          ctx.moveTo(x, 0);
-          ctx.lineTo(x, h * 0.66);
-          ctx.stroke();
-        }
-
-        // Perspective floor grid with subtle forward drift
-        const horizonY = h * 0.66;
-        ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+      if (mode === "clay3d") {
+        const bob = Math.sin(t * 0.002) * 24;
+        const g = ctx.createRadialGradient(w * 0.42, h * 0.46 + bob, 40, w * 0.5, h * 0.5 + bob, 320);
+        g.addColorStop(0, "#f3f4f6");
+        g.addColorStop(0.55, "#4b5563");
+        g.addColorStop(1, "#111827");
+        ctx.fillStyle = g;
         ctx.beginPath();
-        ctx.moveTo(-60, horizonY);
-        ctx.lineTo(w + 60, horizonY);
-        ctx.stroke();
-
-        for (let i = -4; i <= 4; i++) {
-          ctx.strokeStyle = 'rgba(255,255,255,0.055)';
-          ctx.beginPath();
-          ctx.moveTo(w / 2 + i * 36, horizonY);
-          ctx.lineTo(w / 2 + i * 190, h + 40);
-          ctx.stroke();
-        }
-
-        const drift = (elapsedSec * 0.55) % 1;
-        for (let r = 0; r < 6; r++) {
-          const t = (r + drift) / 6;
-          const y = horizonY + Math.pow(t, 2) * (h - horizonY + 40);
-          ctx.strokeStyle = `rgba(255,255,255,${0.03 + t * 0.06})`;
-          ctx.beginPath();
-          ctx.moveTo(-40, y);
-          ctx.lineTo(w + 40, y);
-          ctx.stroke();
-        }
-        ctx.restore();
-      }
-
-      function drawCharacter(cx, baseY, pose, elapsedSec, sceneProgress) {
-        const breathe = Math.sin(elapsedSec * 3.1) * 3.2;
-        const pop = 0.94 + Math.min(1, sceneProgress * 5) * 0.06;
-
-        ctx.save();
-        ctx.translate(cx, baseY);
-        ctx.scale(pop, pop);
-
-        ctx.fillStyle = 'rgba(0,0,0,0.62)';
-        ctx.beginPath();
-        ctx.ellipse(0, 8, pose === 'tall' ? 76 : 62, 16, 0, 0, Math.PI * 2);
+        ctx.arc(w * 0.5, h * 0.5 + bob, 260, 0, Math.PI * 2);
         ctx.fill();
-
-        ctx.lineCap = 'round';
-        ctx.lineJoin = 'round';
-
-        if (pose === 'slouch') {
-          const headX = 16;
-          const headY = -255 + breathe;
-          ctx.strokeStyle = '#f3f4f6';
-          ctx.lineWidth = 17;
+      } else if (mode === "iso3d") {
+        ctx.strokeStyle = "rgba(255,255,255,0.16)";
+        ctx.lineWidth = 4;
+        for (let i = -6; i <= 6; i++) {
           ctx.beginPath();
-          ctx.moveTo(-21, -110);
-          ctx.lineTo(-26, 0);
-          ctx.moveTo(20, -110);
-          ctx.lineTo(24, 0);
+          ctx.moveTo(w * 0.5 + i * 110, h * 0.52);
+          ctx.lineTo(w * 0.5 + i * 110 - 380, h * 0.74);
           ctx.stroke();
-
-          ctx.fillStyle = '#1f2937';
-          ctx.strokeStyle = '#f3f4f6';
-          ctx.lineWidth = 6;
-          ctx.beginPath();
-          ctx.moveTo(-42, -110);
-          ctx.quadraticCurveTo(-50, -210 + breathe, 4, -220 + breathe);
-          ctx.quadraticCurveTo(48, -212 + breathe, 38, -110);
-          ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
-
-          ctx.strokeStyle = '#ef4444';
-          ctx.lineWidth = 6;
-          ctx.beginPath();
-          ctx.moveTo(4, -206 + breathe);
-          ctx.lineTo(3, -135);
-          ctx.stroke();
-
-          ctx.fillStyle = '#090c10';
-          ctx.strokeStyle = '#f3f4f6';
-          ctx.lineWidth = 6;
-          ctx.beginPath();
-          ctx.arc(headX, headY, 37, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-
-          ctx.fillStyle = '#f3f4f6';
-          ctx.beginPath();
-          ctx.arc(headX + 8, headY + 5, 4, 0, Math.PI * 2);
-          ctx.arc(headX + 21, headY + 5, 4, 0, Math.PI * 2);
-          ctx.fill();
-        } else if (pose === 'tall') {
-          const headY = -288 + breathe * 0.5;
-          ctx.strokeStyle = '#ffffff';
-          ctx.lineWidth = 18;
-          ctx.beginPath();
-          ctx.moveTo(-25, -120);
-          ctx.lineTo(-33, 0);
-          ctx.moveTo(25, -120);
-          ctx.lineTo(33, 0);
-          ctx.stroke();
-
-          ctx.fillStyle = '#11161d';
-          ctx.strokeStyle = '#ffffff';
-          ctx.lineWidth = 6;
-          ctx.beginPath();
-          ctx.moveTo(-48, -118);
-          ctx.lineTo(-56, -238 + breathe * 0.5);
-          ctx.lineTo(56, -238 + breathe * 0.5);
-          ctx.lineTo(48, -118);
-          ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
-
-          ctx.strokeStyle = '#10b981';
-          ctx.lineWidth = 6.5;
-          ctx.beginPath();
-          ctx.moveTo(0, -233 + breathe * 0.5);
-          ctx.lineTo(0, -122);
-          ctx.stroke();
-
-          ctx.fillStyle = '#090c10';
-          ctx.strokeStyle = '#ffffff';
-          ctx.lineWidth = 6;
-          ctx.beginPath();
-          ctx.arc(0, headY, 39, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-
-          ctx.fillStyle = '#ffffff';
-          ctx.beginPath();
-          ctx.arc(-12, headY - 2, 4.2, 0, Math.PI * 2);
-          ctx.arc(12, headY - 2, 4.2, 0, Math.PI * 2);
-          ctx.fill();
-
-          ctx.strokeStyle = '#10b981';
-          ctx.lineWidth = 3.5;
-          ctx.beginPath();
-          ctx.arc(0, headY + 7, 11, 0.15 * Math.PI, 0.85 * Math.PI);
-          ctx.stroke();
-        } else {
-          const headY = -270 + breathe * 0.7;
-          ctx.strokeStyle = '#e5e7eb';
-          ctx.lineWidth = 17;
-          ctx.beginPath();
-          ctx.moveTo(-22, -115);
-          ctx.lineTo(-24, 0);
-          ctx.moveTo(22, -115);
-          ctx.lineTo(24, 0);
-          ctx.stroke();
-
-          ctx.fillStyle = '#11161d';
-          ctx.strokeStyle = '#e5e7eb';
-          ctx.lineWidth = 6;
-          ctx.beginPath();
-          ctx.roundRect(-48, -228 + breathe * 0.7, 96, 114, 18);
-          ctx.fill();
-          ctx.stroke();
-
-          ctx.fillStyle = '#090c10';
-          ctx.strokeStyle = '#e5e7eb';
-          ctx.lineWidth = 6;
-          ctx.beginPath();
-          ctx.arc(0, headY, 37, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-
-          ctx.fillStyle = '#e5e7eb';
-          ctx.beginPath();
-          ctx.arc(-11, headY - 2, 4, 0, Math.PI * 2);
-          ctx.arc(11, headY - 2, 4, 0, Math.PI * 2);
-          ctx.fill();
         }
-
-        ctx.restore();
-      }
-
-      function drawBadge(cx, cy, badge, sceneTime) {
-        if (!badge || badge === 'none') return;
-        const t = Math.min(1, sceneTime / 0.28);
-        const spring = t < 0.7 ? (t / 0.7) * 1.18 : 1.18 - ((t - 0.7) / 0.3) * 0.18;
-
-        ctx.save();
-        ctx.translate(cx, cy);
-        ctx.scale(spring, spring);
-
-        ctx.fillStyle = '#090c10';
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 8;
+      } else if (mode === "type3d") {
+        ctx.font = "900 96px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        for (let d = 18; d >= 1; d--) {
+          ctx.fillStyle = d === 1 ? "#ffffff" : "rgba(255,255,255,0.08)";
+          ctx.fillText("QUIET POWER", w * 0.5 - d, h * 0.47 + d);
+        }
+      } else {
+        ctx.strokeStyle = "#f9fafb";
+        ctx.lineWidth = 14;
         ctx.beginPath();
-        ctx.arc(0, 0, 56, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.arc(w * 0.5, h * 0.42, 72, 0, Math.PI * 2);
+        ctx.moveTo(w * 0.5, h * 0.42 + 72);
+        ctx.lineTo(w * 0.5, h * 0.63);
         ctx.stroke();
-
-        if (badge === 'redX') {
-          ctx.strokeStyle = '#ef4444';
-          ctx.lineWidth = 13;
-          ctx.lineCap = 'round';
-          ctx.beginPath();
-          ctx.moveTo(-21, -21);
-          ctx.lineTo(21, 21);
-          ctx.moveTo(21, -21);
-          ctx.lineTo(-21, 21);
-          ctx.stroke();
-        } else if (badge === 'greenCheck') {
-          ctx.strokeStyle = '#10b981';
-          ctx.lineWidth = 13;
-          ctx.lineCap = 'round';
-          ctx.lineJoin = 'round';
-          ctx.beginPath();
-          ctx.moveTo(-24, 3);
-          ctx.lineTo(-5, 22);
-          ctx.lineTo(26, -18);
-          ctx.stroke();
-        } else if (badge === 'alert') {
-          ctx.fillStyle = '#facc15';
-          ctx.font = '900 50px Inter, sans-serif';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText('?!', 0, 4);
-        }
-
-        ctx.restore();
       }
 
-      function drawCaption(text, w, h, sceneTime) {
-        const words = String(text || '').trim().split(/\s+/);
-        if (!words.length || !words[0]) return;
+      // Hook text inside center safe zone
+      ctx.font = "700 54px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#ffffff";
+      ctx.fillText(hookInputEl.value.slice(0, 48), w * 0.5, h * 0.81);
 
-        const maxWidth = w - 110;
-        const fontSize = 44;
-        const lineHeight = 58;
-        ctx.font = `900 ${fontSize}px Inter, sans-serif`;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
+      drawSafeWatermark(handleInputEl.value || "@quietpowerdaily022", watermarkPosEl.value);
+    }
 
-        const lines = [];
-        let cur = '';
-        for (const word of words) {
-          const test = cur ? `${cur} ${word}` : word;
-          if (ctx.measureText(test).width > maxWidth && cur) {
-            lines.push(cur);
-            cur = word;
-          } else {
-            cur = test;
-          }
-        }
-        if (cur) lines.push(cur);
-
-        const intro = Math.min(1, sceneTime / 0.22);
-        const slideY = (1 - intro) * 16;
-        const blockH = lines.length * lineHeight;
-        const startY = h * 0.27 - blockH / 2 + slideY;
-
-        ctx.save();
-        ctx.globalAlpha = 0.25 + intro * 0.75;
-
-        let widest = 0;
-        lines.forEach((l) => {
-          widest = Math.max(widest, ctx.measureText(l).width);
-        });
-        const padX = 30;
-        const padY = 22;
-
-        ctx.fillStyle = 'rgba(9, 12, 16, 0.86)';
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.roundRect(w / 2 - widest / 2 - padX, startY - lineHeight / 2 - padY, widest + padX * 2, blockH + padY * 2, 22);
-        ctx.fill();
-        ctx.stroke();
-
-        lines.forEach((line, idx) => {
-          const y = startY + idx * lineHeight;
-          ctx.fillStyle = '#000000';
-          ctx.fillText(line, w / 2 + 2, y + 3);
-          ctx.fillStyle = idx === 0 ? '#ffffff' : '#e5e7eb';
-          ctx.fillText(line, w / 2, y);
-        });
-
-        ctx.restore();
-      }
-
-      function renderFrameAt(elapsedSec) {
-        const w = canvas.width;
-        const h = canvas.height;
-        const total = getTotalDuration();
-
-        if (scenes.length === 0) {
-          drawBackground(w, h, 0, 'neutral', elapsedSec);
-          ctx.save();
-          ctx.fillStyle = 'rgba(255,255,255,0.52)';
-          ctx.font = '700 22px Inter, sans-serif';
-          ctx.textAlign = 'left';
-          ctx.fillText('@quietpowerdaily022', 34, 56);
-          ctx.textAlign = 'center';
-          ctx.fillStyle = 'rgba(255,255,255,0.38)';
-          ctx.font = '700 29px Inter, sans-serif';
-          ctx.fillText('Paste your script below', w / 2, h * 0.48);
-          ctx.font = '500 23px Inter, sans-serif';
-          ctx.fillText('to build your scenes', w / 2, h * 0.525);
-          ctx.restore();
-          videoTimer.textContent = `0.0s / ${total.toFixed(1)}s`;
-          videoProgress.style.width = '0%';
-          return;
-        }
-
-        let acc = 0;
-        let idx = 0;
-        let sceneTime = 0;
-        for (let i = 0; i < scenes.length; i++) {
-          const d = Math.max(1.0, Number(scenes[i].duration) || 3);
-          if (elapsedSec < acc + d || i === scenes.length - 1) {
-            idx = i;
-            sceneTime = Math.max(0, elapsedSec - acc);
-            break;
-          }
-          acc += d;
-        }
-
-        const scene = scenes[idx];
-        const sceneDur = Math.max(1.0, Number(scene.duration) || 3);
-        const sceneProgress = Math.min(1, sceneTime / sceneDur);
-
-        drawBackground(w, h, sceneProgress, scene.pose, elapsedSec);
-
-        // Dark vignette
-        const vig = ctx.createRadialGradient(w / 2, h / 2, h * 0.28, w / 2, h / 2, h * 0.68);
-        vig.addColorStop(0, 'rgba(0,0,0,0)');
-        vig.addColorStop(1, 'rgba(0,0,0,0.56)');
-        ctx.fillStyle = vig;
-        ctx.fillRect(0, 0, w, h);
-
-        // Watermark
-        ctx.save();
-        ctx.fillStyle = 'rgba(255,255,255,0.6)';
-        ctx.font = '700 22px Inter, sans-serif';
-        ctx.textAlign = 'left';
-        ctx.fillText('@quietpowerdaily022', 34, 56);
-        ctx.restore();
-
-        drawCaption(scene.text, w, h, sceneTime);
-        drawCharacter(w / 2, h * 0.77, scene.pose, elapsedSec, sceneProgress);
-        if (scene.badge && scene.badge !== 'none') {
-          drawBadge(w / 2 + 128, h * 0.50, scene.badge, sceneTime);
-        }
-
-        videoTimer.textContent = `${Math.min(elapsedSec, total).toFixed(1)}s / ${total.toFixed(1)}s`;
-        const pct = total > 0 ? Math.min(100, (elapsedSec / total) * 100) : 0;
-        videoProgress.style.width = `${pct}%`;
-      }
-
-      // Preview Loop
-      function loopPreview(nowTs) {
-        const elapsedSec = (nowTs - playStartTs) / 1000;
-        const total = getTotalDuration();
-        if (elapsedSec >= total) {
-          renderFrameAt(total);
-          stopPreview();
-          return;
-        }
-        renderFrameAt(elapsedSec);
-        rafId = requestAnimationFrame(loopPreview);
-      }
-
-      function stopPreview() {
-        isPlayingPreview = false;
-        stopAttachedAudio();
-        if (rafId) {
-          cancelAnimationFrame(rafId);
-          rafId = null;
-        }
-        previewBtn.textContent = '▶ Play Preview';
-      }
-
-      function togglePreview() {
-        if (isExportingVideo) return;
-        if (scenes.length === 0) {
-          showToast('Build or add at least one scene first.', true);
-          return;
-        }
-        if (isPlayingPreview) {
-          stopPreview();
-          return;
-        }
-        ensureAudioContext();
-        isPlayingPreview = true;
-        playStartTs = performance.now();
-        previewBtn.textContent = '⏹ Stop';
-        startAttachedAudio(0);
-        rafId = requestAnimationFrame(loopPreview);
-      }
-
-      // Resample AudioBuffer to 48kHz Mono for AAC Encoding
-      async function resampleTo48kMono(srcBuffer) {
-        const length = Math.ceil(srcBuffer.duration * EXPORT_SAMPLE_RATE);
-        const offline = new OfflineAudioContext(1, Math.max(1, length), EXPORT_SAMPLE_RATE);
-        const src = offline.createBufferSource();
-        src.buffer = srcBuffer;
-        src.connect(offline.destination);
-        src.start(0);
-        return await offline.startRendering();
-      }
-
-      // OFFLINE WEBCODECS + mp4-muxer EXPORT (100% valid moov atom & exact duration)
-      async function handleDownloadMp4() {
-        if (isExportingVideo) return;
-        if (scenes.length === 0) {
-          showToast('Build or add at least one scene first.', true);
-          return;
-        }
-        if (typeof window.Mp4Muxer === 'undefined') {
-          showToast('mp4-muxer failed to load from CDN. Check internet connection.', true);
-          return;
-        }
-        if (typeof window.VideoEncoder === 'undefined') {
-          showToast('WebCodecs VideoEncoder is not supported on this browser.', true);
-          return;
-        }
-
-        stopPreview();
-        isExportingVideo = true;
-        downloadVideoBtn.disabled = true;
-        previewBtn.disabled = true;
-        videoReadyCard.classList.add('hidden');
-        await requestWakeLock();
-
-        const totalDurationSec = getTotalDuration();
-        const totalFrames = Math.max(1, Math.ceil(totalDurationSec * EXPORT_FPS));
-        const frameDurationUs = Math.round(1_000_000 / EXPORT_FPS);
-
-        renderOverlayTitle.textContent = `Rendering frame 0 / ${totalFrames} · 0%`;
-        renderOverlaySub.textContent = 'Encoding MP4 (H.264 + fastStart)';
-        renderOverlayBar.style.width = '0%';
-        renderOverlay.classList.remove('hidden');
-
-        let videoEncoder = null;
-        let audioEncoder = null;
-        let includeAudio = false;
-        let resampledBuffer = null;
-
-        try {
-          if (voiceAudioBuffer && typeof window.AudioEncoder !== 'undefined') {
-            try {
-              const support = await AudioEncoder.isConfigSupported({
-                codec: 'mp4a.40.2',
-                sampleRate: EXPORT_SAMPLE_RATE,
-                numberOfChannels: 1,
-                bitrate: 128_000
-              });
-              if (support && support.supported) {
-                resampledBuffer = await resampleTo48kMono(voiceAudioBuffer);
-                includeAudio = true;
-              }
-            } catch (err) {
-              includeAudio = false;
-            }
-          }
-
-          if (voiceAudioBuffer && !includeAudio) {
-            showToast('AudioEncoder unavailable — exporting MP4 video track only.', false);
-          }
-
-          const muxerConfig = {
-            target: new Mp4Muxer.ArrayBufferTarget(),
-            video: {
-              codec: 'avc',
-              width: EXPORT_WIDTH,
-              height: EXPORT_HEIGHT
-            },
-            fastStart: 'in-memory'
-          };
-          if (includeAudio) {
-            muxerConfig.audio = {
-              codec: 'aac',
-              numberOfChannels: 1,
-              sampleRate: EXPORT_SAMPLE_RATE
-            };
-          }
-
-          const muxer = new Mp4Muxer.Muxer(muxerConfig);
-
-          // Video Encoder (H.264 Baseline Profile Level 3.1 for universal Android/YouTube support)
-          videoEncoder = new VideoEncoder({
-            output: (chunk, meta) => muxer.addVideoChunk(chunk, meta),
-            error: (e) => { throw e; }
-          });
-
-          videoEncoder.configure({
-            codec: 'avc1.42001f',
-            width: EXPORT_WIDTH,
-            height: EXPORT_HEIGHT,
-            bitrate: 2_500_000,
-            framerate: EXPORT_FPS
-          });
-
-          // Encode Video Frames in a fast offline loop
-          for (let i = 0; i < totalFrames; i++) {
-            const tSec = i / EXPORT_FPS;
-            renderFrameAt(tSec);
-
-            const timestampUs = Math.round(i * frameDurationUs);
-            const frame = new VideoFrame(canvas, {
-              timestamp: timestampUs,
-              duration: frameDurationUs
-            });
-            const keyFrame = (i % EXPORT_FPS === 0);
-            videoEncoder.encode(frame, { keyFrame });
-            frame.close();
-
-            // Backpressure guard & UI progress yield
-            if (videoEncoder.encodeQueueSize > 12) {
-              await videoEncoder.flush();
-            }
-            if (i % 5 === 0 || i === totalFrames - 1) {
-              const pct = Math.round(((i + 1) / totalFrames) * (includeAudio ? 85 : 100));
-              renderOverlayTitle.textContent = `Rendering frame ${i + 1} / ${totalFrames} · ${pct}%`;
-              renderOverlayBar.style.width = `${pct}%`;
-              await new Promise((r) => setTimeout(r, 0));
-            }
-          }
-
-          await videoEncoder.flush();
-          videoEncoder.close();
-          videoEncoder = null;
-
-          // Encode Audio Track (AAC 48kHz mono)
-          if (includeAudio && resampledBuffer) {
-            renderOverlayTitle.textContent = 'Encoding AAC audio… 92%';
-            renderOverlayBar.style.width = '92%';
-            await new Promise((r) => setTimeout(r, 0));
-
-            audioEncoder = new AudioEncoder({
-              output: (chunk, meta) => muxer.addAudioChunk(chunk, meta),
-              error: (e) => { throw e; }
-            });
-            audioEncoder.configure({
-              codec: 'mp4a.40.2',
-              sampleRate: EXPORT_SAMPLE_RATE,
-              numberOfChannels: 1,
-              bitrate: 128_000
-            });
-
-            const channelData = resampledBuffer.getChannelData(0);
-            const chunkSize = 1024;
-            for (let offset = 0; offset < channelData.length; offset += chunkSize) {
-              const end = Math.min(offset + chunkSize, channelData.length);
-              const slice = channelData.subarray(offset, end);
-              const timestampUs = Math.round((offset / EXPORT_SAMPLE_RATE) * 1_000_000);
-              const audioData = new AudioData({
-                format: 'f32-planar',
-                sampleRate: EXPORT_SAMPLE_RATE,
-                numberOfFrames: slice.length,
-                numberOfChannels: 1,
-                timestamp: timestampUs,
-                data: slice
-              });
-              audioEncoder.encode(audioData);
-              audioData.close();
-            }
-
-            await audioEncoder.flush();
-            audioEncoder.close();
-            audioEncoder = null;
-          }
-
-          muxer.finalize();
-          const mp4Blob = new Blob([muxer.target.buffer], { type: 'video/mp4' });
-
-          if (currentVideoUrl) URL.revokeObjectURL(currentVideoUrl);
-          currentVideoUrl = URL.createObjectURL(mp4Blob);
-
-          const mb = (mp4Blob.size / (1024 * 1024)).toFixed(2);
-          manualDownloadLink.href = currentVideoUrl;
-          manualDownloadLink.download = 'quiet-power-short.mp4';
-          videoReadyMeta.textContent = `quiet-power-short.mp4 · ${mb} MB · ${totalDurationSec.toFixed(1)}s`;
-          videoReadyCard.classList.remove('hidden');
-
-          const a = document.createElement('a');
-          a.href = currentVideoUrl;
-          a.download = 'quiet-power-short.mp4';
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-
-          showToast(`MP4 exported cleanly (${mb} MB, ${totalDurationSec.toFixed(1)}s)!`);
-        } catch (err) {
-          showToast(`MP4 Export error: ${err?.message || err}`, true);
-        } finally {
-          try { if (videoEncoder && videoEncoder.state !== 'closed') videoEncoder.close(); } catch (e) {}
-          try { if (audioEncoder && audioEncoder.state !== 'closed') audioEncoder.close(); } catch (e) {}
-          releaseWakeLock();
-          renderOverlay.classList.add('hidden');
-          isExportingVideo = false;
-          downloadVideoBtn.disabled = false;
-          previewBtn.disabled = false;
-          renderFrameAt(0);
-        }
-      }
-
-      // Bind All Events
-      safeBind(tabVoiceBtn, 'click', () => switchTab('voice'), 'Tab Voice');
-      safeBind(tabVideoBtn, 'click', () => switchTab('video'), 'Tab Video');
-
-      safeBind(openSettingsBtn, 'click', () => openSettings(false), 'Open Settings');
-      safeBind(closeSettingsBtn, 'click', closeSettings, 'Close Settings');
-      safeBind(cancelSettingsBtn, 'click', closeSettings, 'Cancel Settings');
-      safeBind(settingsModal, 'click', (e) => {
-        if (e.target === settingsModal) closeSettings();
-      }, 'Settings Modal');
-      safeBind(apiProviderSelect, 'change', () => updateProviderHint(apiProviderSelect.value), 'Provider Change');
-      safeBind(toggleApiKeyVisBtn, 'click', () => {
-        const isPw = apiKeyInput.type === 'password';
-        apiKeyInput.type = isPw ? 'text' : 'password';
-        toggleApiKeyVisBtn.textContent = isPw ? 'Hide' : 'Show';
-      }, 'Toggle Key Visibility');
-      safeBind(saveSettingsBtn, 'click', () => {
-        saveSettings(apiProviderSelect.value, apiKeyInput.value);
-        syncSettingsUI();
-        closeSettings();
-        showToast('API settings saved!');
-      }, 'Save Settings');
-
-      safeBind(voiceScriptInput, 'input', () => {
-        scriptCharCount.textContent = `${voiceScriptInput.value.length} chars`;
-      }, 'Script Input');
-
-      safeBind(pasteScriptBtn, 'click', async () => {
-        if (navigator.clipboard && typeof navigator.clipboard.readText === 'function') {
-          const text = await navigator.clipboard.readText();
-          voiceScriptInput.value = text;
-          scriptCharCount.textContent = `${text.length} chars`;
-          showToast('Script pasted!');
-        } else {
-          voiceScriptInput.focus();
-          showToast('Long-press the text box to paste.');
-        }
-      }, 'Paste Script');
-
-      safeBind(copyScriptBtn, 'click', () => {
-        const text = voiceScriptInput.value;
-        if (!text) {
-          showToast('Nothing to copy yet.', true);
-          return;
-        }
-        voiceScriptInput.select();
-        voiceScriptInput.setSelectionRange(0, 99999);
-        document.execCommand('copy');
-        showToast('Script copied!');
-      }, 'Copy Script');
-
-      safeBind(clearScriptBtn, 'click', () => {
-        voiceScriptInput.value = '';
-        scriptCharCount.textContent = '0 chars';
-        voiceScriptInput.focus();
-      }, 'Clear Script');
-
-      safeBind(generateAiVoiceBtn, 'click', handleGenerateAiVoice, 'Generate AI Voice');
-      safeBind(useInVideoBtn, 'click', handleUseInVideo, 'Use in Video');
-
-      safeBind(addVoiceBtn, 'click', () => voiceFileInput.click(), 'Upload Voice');
-      safeBind(voiceFileInput, 'change', async (e) => {
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
-        const ac = ensureAudioContext();
-        if (!ac) {
-          showToast('Audio engine unavailable.', true);
-          return;
-        }
-        try {
-          const buf = await file.arrayBuffer();
-          voiceAudioBuffer = await ac.decodeAudioData(buf.slice(0));
-          voiceFileLabel.textContent = `Loaded: ${file.name} (${voiceAudioBuffer.duration.toFixed(1)}s)`;
-          voiceFileLabel.className = 'text-[11px] text-[#10b981] text-center font-semibold';
-          clearVoiceFileBtn.classList.remove('hidden');
-          updateTimerOnly();
-          showToast(`Audio loaded (${voiceAudioBuffer.duration.toFixed(1)}s)!`);
-        } catch (err) {
-          voiceFileLabel.textContent = 'Could not decode audio file.';
-          voiceFileLabel.className = 'text-[11px] text-red-400 text-center';
-          showToast('Failed to decode audio file.', true);
-        } finally {
-          voiceFileInput.value = '';
-        }
-      }, 'Voice File Upload');
-
-      safeBind(clearVoiceFileBtn, 'click', () => {
-        stopPreview();
-        voiceAudioBuffer = null;
-        voiceFileLabel.textContent = 'No audio loaded';
-        voiceFileLabel.className = 'text-[11px] text-gray-400 text-center';
-        clearVoiceFileBtn.classList.add('hidden');
-        updateTimerOnly();
-        showToast('Audio removed.');
-      }, 'Remove Audio');
-
-      safeBind(buildScenesBtn, 'click', () => {
-        const raw = bulkScriptInput.value.trim();
-        if (!raw) {
-          showToast('Paste your script first.', true);
-          bulkScriptInput.focus();
-          return;
-        }
-        const parts = raw
-          .split(/(?<=[.!?])\s+|\n+/)
-          .map((p) => p.trim())
-          .filter(Boolean);
-
-        if (!parts.length) {
-          showToast('No sentences found to split.', true);
-          return;
-        }
-
-        const totalWords = parts.reduce((sum, p) => sum + p.split(/\s+/).length, 0) || 1;
-        const targetTotal = voiceAudioBuffer ? voiceAudioBuffer.duration : 0;
-
-        scenes = parts.map((text, i) => {
-          const badge = inferBadgeFromText(text, i, parts.length);
-          const pose = inferPoseFromBadge(badge, i, parts.length);
-          const words = text.split(/\s+/).length;
-          const dur = targetTotal > 0
-            ? Math.max(1.5, Math.round(((words / totalWords) * targetTotal) * 10) / 10)
-            : 3.0;
-          return { text, pose, badge, duration: dur };
-        });
-
-        renderScenesList();
-        showToast(`Built ${scenes.length} timed scenes!`);
-      }, 'Build Scenes');
-
-      safeBind(addSceneBtn, 'click', () => {
-        scenes.push({
-          text: '',
-          pose: scenes.length === 0 ? 'slouch' : 'neutral',
-          badge: 'none',
-          duration: 3
-        });
-        renderScenesList();
-      }, 'Add Scene');
-
-      safeBind(previewBtn, 'click', togglePreview, 'Play Preview');
-      safeBind(downloadVideoBtn, 'click', handleDownloadMp4, 'Download Video (MP4)');
-      safeBind(closeReadyBtn, 'click', () => videoReadyCard.classList.add('hidden'), 'Close Ready');
-
-      // Initial Boot
-      syncSettingsUI();
-      updatePresetPills();
-      updateExportEngineBadge();
-      renderScenesList();
-      renderFrameAt(0);
-    });
+    document.getElementById("previewBtn").addEventListener("click", () => renderFrame(Date.now()));
+    [styleModeEl, watermarkPosEl, handleInputEl, hookInputEl].forEach((el) =>
+      el.addEventListener("input", () => renderFrame(Date.now()))
+    );
+    renderFrame(0);
   </script>
 </body>
 </html>
