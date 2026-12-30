@@ -3,22 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Quiet Power Studio (v1.1)</title>
+  <title>Quiet Power Studio (v1.2)</title>
   <style>
     :root {
-      --bg: #07080b;
-      --panel: #12151c;
+      --bg: #07080c;
+      --card: #11131a;
+      --border: #232734;
       --text: #f3f4f6;
       --muted: #9ca3af;
       --accent: #e5e7eb;
-      --border: #262b36;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, sans-serif;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
+      padding-bottom: 40px;
     }
     .topbar {
       position: sticky;
@@ -28,143 +29,247 @@
       align-items: center;
       justify-content: space-between;
       padding: 12px 16px;
-      background: rgba(10, 12, 17, 0.92);
+      background: rgba(7, 8, 12, 0.92);
       backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--border);
     }
-    .brand { font-weight: 700; letter-spacing: 0.02em; }
+    .brand {
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: 0.02em;
+    }
     .version-badge {
       font-size: 12px;
       font-weight: 700;
       padding: 4px 10px;
       border-radius: 999px;
-      background: #1f2937;
-      border: 1px solid #374151;
+      background: #1d2230;
+      border: 1px solid #30374d;
       color: #f9fafb;
     }
-    .wrap {
-      max-width: 920px;
+    .container {
+      max-width: 960px;
       margin: 0 auto;
       padding: 16px;
       display: grid;
       gap: 16px;
     }
-    .card {
-      background: var(--panel);
+    .panel {
+      background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
+      border-radius: 14px;
+      padding: 16px;
     }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 10px;
-    }
-    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
-    select, input, textarea, button {
-      width: 100%;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: #0b0d12;
-      color: var(--text);
-      padding: 10px;
+    .panel h2 {
+      margin: 0 0 12px;
       font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
     }
-    textarea { min-height: 84px; resize: vertical; }
+    .row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    input, select, textarea, button {
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0b0d13;
+      color: var(--text);
+      padding: 10px 12px;
+      font-size: 14px;
+      font-family: inherit;
+    }
+    textarea {
+      min-height: 92px;
+      resize: vertical;
+      line-height: 1.4;
+    }
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
     button {
-      background: var(--accent);
-      color: #090a0d;
-      font-weight: 700;
       cursor: pointer;
+      font-weight: 700;
+      background: #1c212e;
+      color: var(--text);
+      border: 1px solid #2e3548;
+    }
+    button.primary {
+      background: var(--accent);
+      color: #090a0f;
       border: none;
     }
-    .stage-wrap { display: flex; justify-content: center; }
+    .stage-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
     canvas {
       width: 100%;
-      max-width: 360px;
+      max-width: 340px;
       aspect-ratio: 9 / 16;
-      border-radius: 14px;
+      border-radius: 16px;
       border: 1px solid var(--border);
-      background: #07080b;
+      background: #050608;
+    }
+    .hint {
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+    }
+    .status {
+      font-size: 12px;
+      color: #93c5fd;
+      min-height: 18px;
+      margin-top: 8px;
     }
   </style>
 </head>
 <body>
   <header class="topbar">
     <div class="brand">Quiet Power Studio</div>
-    <div id="versionBadge" class="version-badge">v1.1</div>
+    <div id="versionBadge" class="version-badge">v1.2</div>
   </header>
 
-  <main class="wrap">
-    <section class="card grid">
-      <div>
-        <label for="styleMode">3D Visual Mode</label>
-        <select id="styleMode">
-          <option value="doodle">Dark Doodle (Classic)</option>
-          <option value="clay3d">3D Matte Clay</option>
-          <option value="iso3d">Isometric 3D Room</option>
-          <option value="type3d">3D Kinetic Type</option>
-        </select>
+  <main class="container">
+    <!-- Voice / Script Section (Classic) -->
+    <section class="panel">
+      <h2>1. Script &amp; Voice</h2>
+      <label for="scriptInput">Script Text (Hindi or English)</label>
+      <textarea id="scriptInput">Fake friends don't leave when you fail—they expose themselves the second you get confident.</textarea>
+      <div class="row" style="margin-top: 12px;">
+        <div>
+          <label for="voicePreset">Voice Preset</label>
+          <select id="voicePreset">
+            <option value="Charon">Dark Authority (Charon)</option>
+            <option value="Orus">Deep Calm (Orus)</option>
+            <option value="Fenrir">Sharp Contrast (Fenrir)</option>
+          </select>
+        </div>
+        <div>
+          <label for="durationInput">Video Length (Seconds)</label>
+          <input id="durationInput" type="number" min="5" max="60" value="18" />
+        </div>
       </div>
-      <div>
-        <label for="watermarkPos">Watermark Safe Zone</label>
-        <select id="watermarkPos">
-          <option value="top-center-safe">Top Center Below Arrow (Recommended)</option>
-          <option value="top-right-safe">Top Right Below Icons</option>
-          <option value="bottom-left-safe">Lower-Mid Left (Above Title)</option>
-        </select>
-      </div>
-      <div>
-        <label for="handleInput">Handle / Watermark</label>
-        <input id="handleInput" value="@quietpowerdaily022" />
-      </div>
-    </section>
-
-    <section class="card">
-      <label for="hookInput">Hook / On-Screen Text</label>
-      <textarea id="hookInput">The moment someone interrupts you, freeze.</textarea>
-      <div style="margin-top:10px;">
-        <button id="previewBtn" type="button">Refresh Preview</button>
+      <div class="btn-row">
+        <button id="useInVideoBtn" class="primary" type="button">Use Script in Video</button>
       </div>
     </section>
 
-    <section class="card stage-wrap">
+    <!-- Video Section (Older Layout + New 3D & Safe-Zone Options) -->
+    <section class="panel">
+      <h2>2. Video Builder</h2>
+      <div class="row">
+        <div>
+          <label for="styleMode">3D Visual Mode</label>
+          <select id="styleMode">
+            <option value="doodle">Dark Doodle (Classic)</option>
+            <option value="clay3d">3D Matte Clay Objects</option>
+            <option value="iso3d">Isometric 3D Room</option>
+            <option value="type3d">3D Kinetic Type</option>
+          </select>
+        </div>
+        <div>
+          <label for="watermarkPos">Watermark Safe Zone</label>
+          <select id="watermarkPos">
+            <option value="top-center-safe">Top Center Below Arrow (Recommended)</option>
+            <option value="top-right-safe">Top Right Below Icons</option>
+            <option value="bottom-left-safe">Lower-Mid Left (Above Title)</option>
+          </select>
+        </div>
+        <div>
+          <label for="handleInput">Channel Handle / Watermark</label>
+          <input id="handleInput" value="@quietpowerdaily022" />
+        </div>
+      </div>
+
+      <div style="margin-top: 12px;">
+        <label for="hookInput">On-Screen Caption / Hook</label>
+        <textarea id="hookInput">The moment someone interrupts you, freeze.</textarea>
+      </div>
+
+      <div class="btn-row">
+        <button id="previewBtn" type="button">Preview Animation</button>
+        <button id="exportBtn" class="primary" type="button">Export WebM (1080×1920)</button>
+      </div>
+      <div id="statusText" class="status"></div>
+    </section>
+
+    <!-- Preview Canvas -->
+    <section class="panel stage-wrap">
       <canvas id="studioCanvas" width="1080" height="1920"></canvas>
+      <div class="hint">Safe-zone watermark stays clear of the YouTube Shorts top-left back arrow, right-side icons, and bottom title bar.</div>
     </section>
   </main>
 
   <script>
-    // Bump this string on every update so the top badge stays accurate
-    const APP_VERSION = "v1.1";
+    const APP_VERSION = "v1.2";
     document.getElementById("versionBadge").textContent = APP_VERSION;
     document.title = `Quiet Power Studio (${APP_VERSION})`;
 
     const canvas = document.getElementById("studioCanvas");
     const ctx = canvas.getContext("2d");
+
+    const scriptInput = document.getElementById("scriptInput");
+    const hookInput = document.getElementById("hookInput");
     const styleModeEl = document.getElementById("styleMode");
     const watermarkPosEl = document.getElementById("watermarkPos");
     const handleInputEl = document.getElementById("handleInput");
-    const hookInputEl = document.getElementById("hookInput");
+    const durationInput = document.getElementById("durationInput");
+    const statusText = document.getElementById("statusText");
+
+    let animId = null;
+
+    function wrapText(text, x, y, maxWidth, lineHeight) {
+      const words = (text || "").split(/\s+/);
+      let line = "";
+      const lines = [];
+      for (let i = 0; i < words.length; i++) {
+        const testLine = line + words[i] + " ";
+        if (ctx.measureText(testLine).width > maxWidth && i > 0) {
+          lines.push(line.trim());
+          line = words[i] + " ";
+        } else {
+          line = testLine;
+        }
+      }
+      if (line.trim()) lines.push(line.trim());
+      const startY = y - ((lines.length - 1) * lineHeight) / 2;
+      lines.forEach((l, idx) => ctx.fillText(l, x, startY + idx * lineHeight));
+    }
 
     function drawSafeWatermark(text, zone) {
       ctx.save();
-      ctx.font = "600 30px system-ui, sans-serif";
-      ctx.fillStyle = "rgba(255, 255, 255, 0.72)";
-      ctx.strokeStyle = "rgba(0, 0, 0, 0.65)";
-      ctx.lineWidth = 6;
+      ctx.font = "600 32px system-ui, sans-serif";
+      ctx.fillStyle = "rgba(255, 255, 255, 0.78)";
+      ctx.strokeStyle = "rgba(0, 0, 0, 0.7)";
+      ctx.lineWidth = 7;
 
-      // Keeps clear of Shorts top-left back arrow (~150px), right icons (~920px+), and bottom title (~1580px+)
+      // Safe zone coordinates for 1080x1920 Shorts
       let x = canvas.width * 0.5;
-      let y = 235;
+      let y = 240; // Below top-left YouTube back arrow
       ctx.textAlign = "center";
 
       if (zone === "top-right-safe") {
         x = canvas.width - 210;
-        y = 260;
+        y = 265;
         ctx.textAlign = "right";
       } else if (zone === "bottom-left-safe") {
-        x = 72;
-        y = 1460;
+        x = 76;
+        y = 1465;
         ctx.textAlign = "left";
       }
 
@@ -173,67 +278,155 @@
       ctx.restore();
     }
 
-    function renderFrame(t = 0) {
+    function drawFrame(timeMs) {
       const w = canvas.width;
       const h = canvas.height;
+      const t = timeMs * 0.001;
       const mode = styleModeEl.value;
 
-      const bg = ctx.createRadialGradient(w * 0.5, h * 0.42, 60, w * 0.5, h * 0.5, h * 0.72);
-      bg.addColorStop(0, "#191d26");
-      bg.addColorStop(1, "#06070a");
+      // Classic dark radial studio background
+      const bg = ctx.createRadialGradient(w * 0.5, h * 0.42, 80, w * 0.5, h * 0.5, h * 0.75);
+      bg.addColorStop(0, "#1a1e29");
+      bg.addColorStop(1, "#050609");
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, w, h);
 
+      // Subtle floor grid common to the classic aesthetic
+      ctx.save();
+      ctx.strokeStyle = "rgba(255,255,255,0.06)";
+      ctx.lineWidth = 2;
+      for (let i = -8; i <= 8; i++) {
+        ctx.beginPath();
+        ctx.moveTo(w * 0.5 + i * 110, h * 0.62);
+        ctx.lineTo(w * 0.5 + i * 210, h * 0.92);
+        ctx.stroke();
+      }
+      ctx.restore();
+
       if (mode === "clay3d") {
-        const bob = Math.sin(t * 0.002) * 24;
-        const g = ctx.createRadialGradient(w * 0.42, h * 0.46 + bob, 40, w * 0.5, h * 0.5 + bob, 320);
+        const bob = Math.sin(t * 2.2) * 26;
+        const g = ctx.createRadialGradient(w * 0.42, h * 0.44 + bob, 30, w * 0.5, h * 0.48 + bob, 290);
         g.addColorStop(0, "#f3f4f6");
-        g.addColorStop(0.55, "#4b5563");
+        g.addColorStop(0.5, "#6b7280");
         g.addColorStop(1, "#111827");
         ctx.fillStyle = g;
         ctx.beginPath();
-        ctx.arc(w * 0.5, h * 0.5 + bob, 260, 0, Math.PI * 2);
+        ctx.arc(w * 0.5, h * 0.48 + bob, 240, 0, Math.PI * 2);
         ctx.fill();
       } else if (mode === "iso3d") {
-        ctx.strokeStyle = "rgba(255,255,255,0.16)";
-        ctx.lineWidth = 4;
-        for (let i = -6; i <= 6; i++) {
+        const shift = Math.sin(t * 1.4) * 18;
+        ctx.save();
+        ctx.strokeStyle = "rgba(255,255,255,0.22)";
+        ctx.lineWidth = 5;
+        for (let i = -5; i <= 5; i++) {
           ctx.beginPath();
-          ctx.moveTo(w * 0.5 + i * 110, h * 0.52);
-          ctx.lineTo(w * 0.5 + i * 110 - 380, h * 0.74);
+          ctx.moveTo(w * 0.5 + i * 100 + shift, h * 0.40);
+          ctx.lineTo(w * 0.5 + i * 100 - 260 + shift, h * 0.64);
           ctx.stroke();
         }
+        ctx.fillStyle = "#e5e7eb";
+        ctx.beginPath();
+        ctx.arc(w * 0.5 + shift, h * 0.48, 36, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
       } else if (mode === "type3d") {
-        ctx.font = "900 96px system-ui, sans-serif";
+        ctx.save();
+        ctx.font = "900 102px system-ui, sans-serif";
         ctx.textAlign = "center";
+        const pulse = Math.sin(t * 2.4) * 6;
         for (let d = 18; d >= 1; d--) {
           ctx.fillStyle = d === 1 ? "#ffffff" : "rgba(255,255,255,0.08)";
-          ctx.fillText("QUIET POWER", w * 0.5 - d, h * 0.47 + d);
+          ctx.fillText("QUIET POWER", w * 0.5 - d, h * 0.46 + d + pulse);
         }
+        ctx.restore();
       } else {
+        // Classic Dark Doodle Stick Figure
+        const sway = Math.sin(t * 2) * 8;
+        ctx.save();
         ctx.strokeStyle = "#f9fafb";
         ctx.lineWidth = 14;
+        ctx.lineCap = "round";
+        // Head
         ctx.beginPath();
-        ctx.arc(w * 0.5, h * 0.42, 72, 0, Math.PI * 2);
-        ctx.moveTo(w * 0.5, h * 0.42 + 72);
-        ctx.lineTo(w * 0.5, h * 0.63);
+        ctx.arc(w * 0.5 + sway, h * 0.40, 74, 0, Math.PI * 2);
         ctx.stroke();
+        // Body
+        ctx.beginPath();
+        ctx.moveTo(w * 0.5 + sway, h * 0.40 + 74);
+        ctx.lineTo(w * 0.5, h * 0.60);
+        // Arms
+        ctx.moveTo(w * 0.5 - 120, h * 0.50);
+        ctx.lineTo(w * 0.5 + sway * 0.5, h * 0.47);
+        ctx.lineTo(w * 0.5 + 120, h * 0.50);
+        // Legs
+        ctx.moveTo(w * 0.5, h * 0.60);
+        ctx.lineTo(w * 0.5 - 80, h * 0.72);
+        ctx.moveTo(w * 0.5, h * 0.60);
+        ctx.lineTo(w * 0.5 + 80, h * 0.72);
+        ctx.stroke();
+        ctx.restore();
       }
 
-      // Hook text inside center safe zone
-      ctx.font = "700 54px system-ui, sans-serif";
+      // Hook / caption text safely above Shorts bottom UI
+      ctx.save();
+      ctx.font = "800 56px system-ui, sans-serif";
       ctx.textAlign = "center";
       ctx.fillStyle = "#ffffff";
-      ctx.fillText(hookInputEl.value.slice(0, 48), w * 0.5, h * 0.81);
+      ctx.strokeStyle = "rgba(0,0,0,0.65)";
+      ctx.lineWidth = 10;
+      const caption = hookInput.value.trim() || "Quiet Power";
+      wrapText(caption, w * 0.5, h * 0.78, w - 160, 70);
+      ctx.restore();
 
       drawSafeWatermark(handleInputEl.value || "@quietpowerdaily022", watermarkPosEl.value);
     }
 
-    document.getElementById("previewBtn").addEventListener("click", () => renderFrame(Date.now()));
-    [styleModeEl, watermarkPosEl, handleInputEl, hookInputEl].forEach((el) =>
-      el.addEventListener("input", () => renderFrame(Date.now()))
+    function startPreview() {
+      if (animId) cancelAnimationFrame(animId);
+      const loop = (now) => {
+        drawFrame(now);
+        animId = requestAnimationFrame(loop);
+      };
+      animId = requestAnimationFrame(loop);
+    }
+
+    document.getElementById("useInVideoBtn").addEventListener("click", () => {
+      hookInput.value = scriptInput.value.trim();
+      statusText.textContent = "Script sent to Video Builder.";
+    });
+
+    document.getElementById("previewBtn").addEventListener("click", () => {
+      statusText.textContent = "Preview running.";
+      startPreview();
+    });
+
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      const durationSec = Math.max(5, Math.min(60, Number(durationInput.value) || 18));
+      const stream = canvas.captureStream(30);
+      const recorder = new MediaRecorder(stream, { mimeType: "video/webm;codecs=vp9" });
+      const chunks = [];
+      recorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
+      recorder.onstop = () => {
+        const blob = new Blob(chunks, { type: "video/webm" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `quiet-power-${styleModeEl.value}-${APP_VERSION}.webm`;
+        a.click();
+        URL.revokeObjectURL(url);
+        statusText.textContent = "Export complete (.webm downloaded).";
+      };
+      statusText.textContent = `Recording ${durationSec}s WebM...`;
+      startPreview();
+      recorder.start();
+      setTimeout(() => recorder.stop(), durationSec * 1000);
+    });
+
+    [styleModeEl, watermarkPosEl, handleInputEl, hookInput].forEach((el) =>
+      el.addEventListener("input", () => drawFrame(performance.now()))
     );
-    renderFrame(0);
+
+    startPreview();
   </script>
 </body>
 </html>
