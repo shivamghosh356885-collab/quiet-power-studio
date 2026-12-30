@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Quiet Power Studio (v2.3)</title>
+  <title>Quiet Power Studio (v2.4)</title>
   <script defer src="https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.2/build/mp4-muxer.js"></script>
   <style>
     :root {
@@ -328,7 +328,7 @@
       <div class="brand-dot"></div>
       <div class="brand">Quiet Power Studio</div>
     </div>
-    <div id="versionBadge" class="version-badge">v2.3</div>
+    <div id="versionBadge" class="version-badge">v2.4</div>
   </header>
 
   <main class="layout">
@@ -416,11 +416,13 @@
           <div>
             <label for="bubbleIcon">Reaction Bubble Icon</label>
             <select id="bubbleIcon">
-              <option value="x">Red X (Classic)</option>
-              <option value="alert">Red ! (Warning)</option>
-              <option value="question">Red ? (Doubt)</option>
-              <option value="eye">Red Eye (Notice)</option>
-              <option value="dots">Silence (...)</option>
+              <option value="smart">Auto: Red X (Wrong) / Green ✓ (Right)</option>
+              <option value="x">X Icon (Auto Red/Green Theme)</option>
+              <option value="check">✓ Icon (Green Right Theme)</option>
+              <option value="alert">! Icon (Auto Red/Green Theme)</option>
+              <option value="question">? Icon (Auto Red/Green Theme)</option>
+              <option value="eye">Eye Icon (Auto Red/Green Theme)</option>
+              <option value="dots">Silence (...) (Auto Red/Green)</option>
               <option value="auto">Auto Rotate Per Line</option>
             </select>
           </div>
@@ -497,7 +499,7 @@
   </main>
 
   <script>
-    const APP_VERSION = "v2.3";
+    const APP_VERSION = "v2.4";
     const LOGICAL_W = 1080;
     const LOGICAL_H = 1920;
     const EXPORT_FPS = 24;
@@ -508,8 +510,10 @@
     const canvas = document.getElementById("studioCanvas");
     const ctx = canvas.getContext("2d", { alpha: false });
 
-    const bgCanvas = document.createElement("canvas");
-    const bgCtx = bgCanvas.getContext("2d", { alpha: false });
+    const bgCanvasRed = document.createElement("canvas");
+    const bgCtxRed = bgCanvasRed.getContext("2d", { alpha: false });
+    const bgCanvasGreen = document.createElement("canvas");
+    const bgCtxGreen = bgCanvasGreen.getContext("2d", { alpha: false });
 
     const voiceProviderEl = document.getElementById("voiceProvider");
     const apiKeyInput = document.getElementById("apiKeyInput");
@@ -1009,75 +1013,88 @@
       return lines;
     }
 
-    function buildBackgroundCache() {
+    function renderBackgroundTo(targetCtx, isGreen) {
       const w = LOGICAL_W;
       const h = LOGICAL_H;
       const horizonY = 1135;
 
-      bgCtx.setTransform(renderScale, 0, 0, renderScale, 0, 0);
+      targetCtx.setTransform(renderScale, 0, 0, renderScale, 0, 0);
 
-      bgCtx.fillStyle = "#06070a";
-      bgCtx.fillRect(0, 0, w, h);
+      targetCtx.fillStyle = "#06070a";
+      targetCtx.fillRect(0, 0, w, h);
 
-      const glow = bgCtx.createRadialGradient(w * 0.42, h * 0.53, 40, w * 0.45, h * 0.54, 620);
-      glow.addColorStop(0, "rgba(150, 22, 34, 0.28)");
-      glow.addColorStop(0.55, "rgba(90, 12, 20, 0.12)");
-      glow.addColorStop(1, "rgba(6, 7, 10, 0)");
-      bgCtx.fillStyle = glow;
-      bgCtx.fillRect(0, 0, w, h);
+      const glow = targetCtx.createRadialGradient(w * 0.42, h * 0.53, 40, w * 0.45, h * 0.54, 620);
+      if (isGreen) {
+        glow.addColorStop(0, "rgba(22, 163, 74, 0.28)");
+        glow.addColorStop(0.55, "rgba(16, 95, 46, 0.13)");
+        glow.addColorStop(1, "rgba(6, 7, 10, 0)");
+      } else {
+        glow.addColorStop(0, "rgba(150, 22, 34, 0.28)");
+        glow.addColorStop(0.55, "rgba(90, 12, 20, 0.12)");
+        glow.addColorStop(1, "rgba(6, 7, 10, 0)");
+      }
+      targetCtx.fillStyle = glow;
+      targetCtx.fillRect(0, 0, w, h);
 
-      bgCtx.strokeStyle = "rgba(255, 255, 255, 0.038)";
-      bgCtx.lineWidth = 2;
+      targetCtx.strokeStyle = "rgba(255, 255, 255, 0.038)";
+      targetCtx.lineWidth = 2;
       for (let x = 90; x < w; x += 150) {
-        bgCtx.beginPath();
-        bgCtx.moveTo(x, 0);
-        bgCtx.lineTo(x, horizonY);
-        bgCtx.stroke();
+        targetCtx.beginPath();
+        targetCtx.moveTo(x, 0);
+        targetCtx.lineTo(x, horizonY);
+        targetCtx.stroke();
       }
       for (let y = 135; y < horizonY; y += 165) {
-        bgCtx.beginPath();
-        bgCtx.moveTo(0, y);
-        bgCtx.lineTo(w, y);
-        bgCtx.stroke();
+        targetCtx.beginPath();
+        targetCtx.moveTo(0, y);
+        targetCtx.lineTo(w, y);
+        targetCtx.stroke();
       }
 
-      bgCtx.strokeStyle = "rgba(255, 255, 255, 0.085)";
-      bgCtx.lineWidth = 2.5;
-      bgCtx.beginPath();
-      bgCtx.moveTo(0, horizonY);
-      bgCtx.lineTo(w, horizonY);
-      bgCtx.stroke();
+      targetCtx.strokeStyle = "rgba(255, 255, 255, 0.085)";
+      targetCtx.lineWidth = 2.5;
+      targetCtx.beginPath();
+      targetCtx.moveTo(0, horizonY);
+      targetCtx.lineTo(w, horizonY);
+      targetCtx.stroke();
 
-      bgCtx.save();
-      bgCtx.beginPath();
-      bgCtx.rect(0, horizonY, w, h - horizonY);
-      bgCtx.clip();
+      targetCtx.save();
+      targetCtx.beginPath();
+      targetCtx.rect(0, horizonY, w, h - horizonY);
+      targetCtx.clip();
 
-      bgCtx.strokeStyle = "rgba(255, 255, 255, 0.065)";
-      bgCtx.lineWidth = 2;
+      targetCtx.strokeStyle = "rgba(255, 255, 255, 0.065)";
+      targetCtx.lineWidth = 2;
       const vpX = w * 0.5;
       for (let i = -8; i <= 8; i++) {
-        bgCtx.beginPath();
-        bgCtx.moveTo(vpX + i * 115, horizonY);
-        bgCtx.lineTo(vpX + i * 330, h);
-        bgCtx.stroke();
+        targetCtx.beginPath();
+        targetCtx.moveTo(vpX + i * 115, horizonY);
+        targetCtx.lineTo(vpX + i * 330, h);
+        targetCtx.stroke();
       }
       const floorRows = [1168, 1215, 1278, 1362, 1470, 1610, 1785];
       for (const fy of floorRows) {
-        bgCtx.beginPath();
-        bgCtx.moveTo(0, fy);
-        bgCtx.lineTo(w, fy);
-        bgCtx.stroke();
+        targetCtx.beginPath();
+        targetCtx.moveTo(0, fy);
+        targetCtx.lineTo(w, fy);
+        targetCtx.stroke();
       }
-      bgCtx.restore();
+      targetCtx.restore();
+    }
+
+    function buildBackgroundCache() {
+      renderBackgroundTo(bgCtxRed, false);
+      renderBackgroundTo(bgCtxGreen, true);
     }
 
     function applyResolution() {
       const [w, h] = resSelectEl.value.split("x").map(Number);
       canvas.width = w;
       canvas.height = h;
-      bgCanvas.width = w;
-      bgCanvas.height = h;
+      bgCanvasRed.width = w;
+      bgCanvasRed.height = h;
+      bgCanvasGreen.width = w;
+      bgCanvasGreen.height = h;
       renderScale = w / LOGICAL_W;
       resBadge.textContent = `${w}×${h} • ${EXPORT_FPS}fps`;
       buildBackgroundCache();
@@ -1089,8 +1106,99 @@
       drawSceneFrame(0, 0, 1, 1);
     });
 
-    function drawCaptionCard(text) {
-      if (!text) return 285;
+    function stripToneTag(text) {
+      return (text || "").replace(/^\s*\[(green|red|\+|-|right|wrong|do|dont|don't)\]\s*/i, "");
+    }
+
+    function detectSceneTone(text, sceneIdx = 0) {
+      const raw = (text || "").trim();
+      if (!raw) return "red";
+      const lower = raw.toLowerCase();
+
+      // Optional manual prefix override: [green] / [+] or [red] / [-]
+      if (/^\[(green|\+|right|do)\]/i.test(lower)) return "green";
+      if (/^\[(red|-|wrong|dont|don't)\]/i.test(lower)) return "red";
+
+      let redScore = 0;
+      let greenScore = 0;
+      let cleaned = lower;
+
+      // Positive quiet-power phrasing (e.g. "isn't weak", "without fighting")
+      const positiveNegations = [
+        /isn['’]?t\s+weak/, /is\s+not\s+weak/, /not\s+weak/, /not\s+passive/,
+        /without\s+fight/, /without\s+yell/, /without\s+shout/,
+        /बिना\s+लड़/, /बिना\s+आवाज़\s+उठाए/, /बिना\s+आवाज\s+उठाए/, /बिना\s+गुस्से/, /बिना\s+चिल्लाए/
+      ];
+      for (const pat of positiveNegations) {
+        if (pat.test(cleaned)) {
+          greenScore += 4;
+          cleaned = cleaned.replace(pat, " ");
+        }
+      }
+
+      // Opening directive boost
+      if (/^(don['’]?t|do\s+not|never|stop|avoid|quit)\b/.test(cleaned)) redScore += 4;
+      if (/^(always|do\s+this|instead|stay\s+calm|stay\s+quiet|just\s+pause|hold\s+eye|बस\s+इतना|हमेशा|यह\s+करें|ये\s+करें)/.test(cleaned)) greenScore += 4;
+
+      // Strong RED (wrong / don't do this / warning)
+      const strongRed = [
+        /\bdon['’]?t\b/, /\bdo\s+not\b/, /\bnever\b/, /\bstop\b/, /\bavoid\b/, /\bquit\b/,
+        /\bwrong\b/, /\bmistake\b/, /\bfake\b/, /\btoxic\b/, /\bweak\b/, /\btrap\b/,
+        /\blie\b/, /\blying\b/, /\bbeg\b/, /\bchase\b/, /\bover-?explain\b/,
+        /\bpanic\b/, /\byell\b/, /\bshout\b/, /\bargu(e|ing)\b/, /\binterrupt/,
+        /\bdisrespect/, /\binsult/, /\binsecure/, /\bmanipulat/, /\bfear\b/,
+        /मत\s*कर/, /मत\s*बोल/, /मत\s*बन/, /मत\s*रहो/, /मत\s*जाओ/, /मत\s*सुन/, /मत\s*दो/, /मत\s*दिखा/,
+        /(?:^|\s)मत(?:\s|[।,.!?]|$)/, /न\s*करें/, /ना\s*करें/, /बंद\s*करो/, /रोको/,
+        /गलत/, /झूठ/, /नकली/, /धोखा/, /कमज़ोर/, /कमजोर/, /बेइज्जत/, /अपमान/,
+        /चिल्ला/, /बहस/, /नुकसान/, /बर्बाद/, /गुस्सा\s*मत/, /आवाज़\s*तेज़\s*मत/, /आवाज\s*तेज\s*मत/,
+        /\bmat\s+kar/, /\bmat\s+bol/, /\bgalat\b/, /\bnhi\b/, /\bnahi\b/, /\bnakli\b/, /\bdhoka\b/
+      ];
+      for (const pat of strongRed) {
+        if (pat.test(cleaned)) redScore += 4;
+      }
+
+      // Medium RED (problem / tension)
+      const mediumRed = [
+        /\bbad\b/, /\blose\b/, /\bfail/, /\bangry\b/, /\bnervous\b/, /\bdrama\b/,
+        /\bexpose\b/, /\bmisread/, /\bmisunderstand/, /\bdoubt\b/,
+        /काटे/, /डर/, /घबरा/, /नहीं/, /मुश्किल/
+      ];
+      for (const pat of mediumRed) {
+        if (pat.test(cleaned)) redScore += 2;
+      }
+
+      // Strong GREEN (right / do this / calm power)
+      const strongGreen = [
+        /\bdo\s+this\b/, /\binstead\b/, /\balways\b/, /\bstay\s+calm\b/, /\bstay\s+quiet\b/,
+        /\bself-?control\b/, /\bhigh-?status\b/, /\bcalm\b/, /\bsilence\b/, /\bsilent\b/,
+        /\bquiet\b/, /\beye\s+contact\b/, /\bpause\b/, /\bfreeze\b/, /\bbreathe\b/,
+        /\bsmile\b/, /\bhold\b/, /\blisten\b/, /\bwatch\s+them\b/, /\brespect\b/,
+        /\bconfiden/, /\bboundar/, /\bpower\b/, /\bstrong\b/, /\bwin\b/, /\bright\b/,
+        /\bsmart\b/, /\bcontrol\b/, /\btrue\b/, /\breal\b/, /\bdiscipline\b/, /\bleverage\b/,
+        /\bask\b/, /\bspeak\s+slowly\b/, /\bwalk\s+away\b/,
+        /शांत/, /आँखों\s*में/, /आंखों\s*में/, /सीधे\s*देखो/, /देखो/, /कहो/, /बोलो/, /रखो/,
+        /सही/, /ताकत/, /शक्ति/, /सम्मान/, /आत्मविश्वास/, /जीत/, /चुपचाप/, /चुप\s*रहो/,
+        /मौन/, /मुस्कुरा/, /रुको/, /सुनो/, /समझो/, /असली/, /सच्चा/, /कंट्रोल/,
+        /यह\s*करें/, /ये\s*करें/, /इतना\s*कहो/, /बस\s*इतना/, /बाहर\s*आ\s*जाती/,
+        /\bshant\b/, /\bdekho\b/, /\bkaho\b/, /\bbolo\b/, /\brakho\b/, /\bsahi\b/, /\bjeet\b/
+      ];
+      for (const pat of strongGreen) {
+        if (pat.test(cleaned)) greenScore += 3;
+      }
+
+      // Positive "करो / करें" only when not negated
+      if (/करो|करें/.test(cleaned) && !/(?:मत|न|ना|नहीं|बंद)\s*(?:करो|करें)/.test(cleaned)) {
+        greenScore += 3;
+      }
+
+      if (redScore > greenScore) return "red";
+      if (greenScore > redScore) return "green";
+      return sceneIdx === 0 ? "red" : "green";
+    }
+
+    function drawCaptionCard(text, isGreen) {
+      const display = stripToneTag(text);
+      if (!display) return 285;
       const w = LOGICAL_W;
       const cardX = 56;
       const cardW = w - 112;
@@ -1098,10 +1206,10 @@
 
       ctx.save();
       ctx.globalAlpha = 1;
-      const fontSize = text.length > 90 ? 48 : 56;
+      const fontSize = display.length > 90 ? 48 : 56;
       const lineHeight = fontSize * 1.28;
       ctx.font = `800 ${fontSize}px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
-      const lines = getWrappedLines(text, cardW - 88);
+      const lines = getWrappedLines(display, cardW - 88);
       const cardH = Math.max(240, lines.length * lineHeight + 96);
 
       roundRectPath(ctx, cardX, cardY + 12, cardW, cardH, 30);
@@ -1112,7 +1220,7 @@
       ctx.fillStyle = "#0e1118";
       ctx.fill();
       ctx.lineWidth = 3;
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.28)";
+      ctx.strokeStyle = isGreen ? "rgba(134, 239, 172, 0.36)" : "rgba(255, 255, 255, 0.28)";
       ctx.stroke();
 
       ctx.fillStyle = "#ffffff";
@@ -1128,21 +1236,22 @@
       return cardY + cardH;
     }
 
-    function drawReactionBubble(iconType, t, sceneElapsed) {
+    function drawReactionBubble(iconType, t, sceneElapsed, isGreen) {
       const bx = 735;
       const floatY = Math.sin(t * 2.5) * 10;
       const by = 835 + floatY;
       const bump = sceneElapsed < 0.22 ? 1 + (1 - sceneElapsed / 0.22) * 0.08 : 1;
       const scale = bump + Math.sin(t * 2.5) * 0.015;
       const radius = 88;
+      const accent = isGreen ? "#22c55e" : "#ef4444";
 
       ctx.save();
       ctx.translate(bx, by);
       ctx.scale(scale, scale);
 
       const g = ctx.createRadialGradient(0, 0, 20, 0, 0, radius + 36);
-      g.addColorStop(0, "rgba(239, 68, 68, 0.24)");
-      g.addColorStop(1, "rgba(239, 68, 68, 0)");
+      g.addColorStop(0, isGreen ? "rgba(34, 197, 94, 0.28)" : "rgba(239, 68, 68, 0.24)");
+      g.addColorStop(1, isGreen ? "rgba(34, 197, 94, 0)" : "rgba(239, 68, 68, 0)");
       ctx.fillStyle = g;
       ctx.beginPath();
       ctx.arc(0, 0, radius + 36, 0, Math.PI * 2);
@@ -1156,12 +1265,19 @@
       ctx.strokeStyle = "#f8fafc";
       ctx.stroke();
 
-      ctx.strokeStyle = "#ef4444";
-      ctx.fillStyle = "#ef4444";
+      ctx.strokeStyle = accent;
+      ctx.fillStyle = accent;
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
 
-      if (iconType === "alert") {
+      if (iconType === "check") {
+        ctx.lineWidth = 19;
+        ctx.beginPath();
+        ctx.moveTo(-36, 4);
+        ctx.lineTo(-10, 32);
+        ctx.lineTo(40, -28);
+        ctx.stroke();
+      } else if (iconType === "alert") {
         ctx.lineWidth = 18;
         ctx.beginPath();
         ctx.moveTo(0, -38);
@@ -1204,7 +1320,7 @@
       ctx.restore();
     }
 
-    function drawDarkDoodleCharacter(t) {
+    function drawDarkDoodleCharacter(t, isGreen) {
       const cx = 540;
       const baseFootY = 1350;
       const breath = Math.sin(t * 2.2) * 5;
@@ -1255,7 +1371,7 @@
       ctx.lineJoin = "round";
       ctx.stroke();
 
-      ctx.strokeStyle = "#ef4444";
+      ctx.strokeStyle = isGreen ? "#22c55e" : "#ef4444";
       ctx.lineWidth = 9;
       ctx.lineCap = "round";
       ctx.beginPath();
@@ -1327,27 +1443,35 @@
       ctx.restore();
     }
 
-    function resolveIcon(mode, sceneIdx) {
-      if (mode !== "auto") return mode;
-      const cycle = ["x", "alert", "eye", "question", "dots"];
-      return cycle[sceneIdx % cycle.length];
+    function resolveIcon(mode, sceneIdx, isGreen) {
+      if (mode === "smart") return isGreen ? "check" : "x";
+      if (mode === "auto") {
+        const greenCycle = ["check", "eye", "dots"];
+        const redCycle = ["x", "alert", "question", "eye", "dots"];
+        const list = isGreen ? greenCycle : redCycle;
+        return list[sceneIdx % list.length];
+      }
+      return mode;
     }
 
     function drawSceneFrame(t, sceneElapsed, sceneIdx, totalScenes) {
       const scenes = getScenes();
       const text = scenes[Math.min(sceneIdx, scenes.length - 1)] || "";
+      const iconMode = bubbleIconEl.value;
+      const isGreen = iconMode === "check" ? true : (detectSceneTone(text, sceneIdx) === "green");
 
-      sceneBadge.textContent = `Scene ${sceneIdx + 1}/${totalScenes}`;
+      sceneBadge.textContent = `Scene ${sceneIdx + 1}/${totalScenes} • ${isGreen ? "GREEN" : "RED"}`;
+      sceneBadge.classList.toggle("ok", isGreen);
 
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.globalAlpha = 1;
-      ctx.drawImage(bgCanvas, 0, 0);
+      ctx.drawImage(isGreen ? bgCanvasGreen : bgCanvasRed, 0, 0);
 
       ctx.setTransform(renderScale, 0, 0, renderScale, 0, 0);
-      const cardBottomY = drawCaptionCard(text);
+      const cardBottomY = drawCaptionCard(text, isGreen);
       drawSafeWatermark(handleInputEl.value, watermarkPosEl.value, cardBottomY);
-      drawDarkDoodleCharacter(t);
-      drawReactionBubble(resolveIcon(bubbleIconEl.value, sceneIdx), t, sceneElapsed);
+      drawDarkDoodleCharacter(t, isGreen);
+      drawReactionBubble(resolveIcon(iconMode, sceneIdx, isGreen), t, sceneElapsed, isGreen);
       ctx.setTransform(1, 0, 0, 1, 0, 0);
     }
 
