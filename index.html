@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Quiet Power Studio (v2.4)</title>
+  <title>Quiet Power Studio (v2.5)</title>
   <script defer src="https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.2/build/mp4-muxer.js"></script>
   <style>
     :root {
@@ -328,7 +328,7 @@
       <div class="brand-dot"></div>
       <div class="brand">Quiet Power Studio</div>
     </div>
-    <div id="versionBadge" class="version-badge">v2.4</div>
+    <div id="versionBadge" class="version-badge">v2.5</div>
   </header>
 
   <main class="layout">
@@ -450,6 +450,15 @@
             </select>
           </div>
           <div>
+            <label for="loopModeSelect">Loop Mode</label>
+            <select id="loopModeSelect">
+              <option value="seamless">Seamless Shorts Loop (1× — Best for YT Shorts)</option>
+              <option value="repeat2">Loop Video 2× (Repeat Inside File)</option>
+              <option value="repeat3">Loop Video 3× (Repeat Inside File)</option>
+              <option value="off">Off (Play Once)</option>
+            </select>
+          </div>
+          <div>
             <label for="handleInput">Watermark Handle</label>
             <input id="handleInput" value="@quietpowerdaily022" />
           </div>
@@ -474,7 +483,7 @@
         <!-- INLINE EXPORT CHECKER -->
         <div id="exportResultBox" class="export-result-box">
           <label style="margin-bottom: 2px;">Exported Video Check (exact total time &amp; sound)</label>
-          <video id="exportedVideo" controls playsinline></video>
+          <video id="exportedVideo" controls playsinline loop></video>
           <div id="exportDiag" class="diag-line">Checking video metadata...</div>
           <div class="btn-row">
             <button id="downloadVideoBtn" class="primary" type="button">Download Video (.mp4)</button>
@@ -499,7 +508,7 @@
   </main>
 
   <script>
-    const APP_VERSION = "v2.4";
+    const APP_VERSION = "v2.5";
     const LOGICAL_W = 1080;
     const LOGICAL_H = 1920;
     const EXPORT_FPS = 24;
@@ -528,6 +537,7 @@
     const watermarkPosEl = document.getElementById("watermarkPos");
     const resSelectEl = document.getElementById("resSelect");
     const engineSelectEl = document.getElementById("engineSelect");
+    const loopModeEl = document.getElementById("loopModeSelect");
     const resBadge = document.getElementById("resBadge");
     const handleInputEl = document.getElementById("handleInput");
     const audioUpload = document.getElementById("audioUpload");
@@ -630,17 +640,20 @@
       });
     }
 
-    // ---- Resample any AudioBuffer (e.g. 24kHz mono Gemini WAV) to 48kHz Stereo ----
-    async function renderAudio48kStereo(audioBuffer, totalSec) {
+    // ---- Resample any AudioBuffer (e.g. 24kHz mono Gemini WAV) to 48kHz Stereo (supports looping) ----
+    async function renderAudio48kStereo(audioBuffer, cycleSec, repeatCount = 1) {
       const sampleRate = 48000;
+      const totalSec = cycleSec * Math.max(1, repeatCount);
       const totalSamples = Math.max(sampleRate, Math.ceil(totalSec * sampleRate));
       const OfflineAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
       const offline = new OfflineAC(2, totalSamples, sampleRate);
       if (audioBuffer) {
-        const src = offline.createBufferSource();
-        src.buffer = audioBuffer;
-        src.connect(offline.destination);
-        src.start(0);
+        for (let k = 0; k < Math.max(1, repeatCount); k++) {
+          const src = offline.createBufferSource();
+          src.buffer = audioBuffer;
+          src.connect(offline.destination);
+          src.start(k * cycleSec, 0, Math.min(audioBuffer.duration, cycleSec));
+        }
       }
       return await offline.startRendering();
     }
@@ -1236,12 +1249,29 @@
       return cardY + cardH;
     }
 
-    function drawReactionBubble(iconType, t, sceneElapsed, isGreen) {
+    function getLoopConfig() {
+      const mode = loopModeEl ? loopModeEl.value : "seamless";
+      if (mode === "repeat2") return { seamless: true, repeatCount: 2, previewLoop: true, label: "2× Loop" };
+      if (mode === "repeat3") return { seamless: true, repeatCount: 3, previewLoop: true, label: "3× Loop" };
+      if (mode === "off") return { seamless: false, repeatCount: 1, previewLoop: false, label: "No Loop" };
+      return { seamless: true, repeatCount: 1, previewLoop: true, label: "Seamless Loop" };
+    }
+
+    function loopAngle(t, baseFreq, loopCycleSec) {
+      if (loopCycleSec && loopCycleSec > 0) {
+        const cycles = Math.max(1, Math.round((loopCycleSec * baseFreq) / (Math.PI * 2)));
+        return (t / loopCycleSec) * cycles * Math.PI * 2;
+      }
+      return t * baseFreq;
+    }
+
+    function drawReactionBubble(iconType, t, sceneElapsed, isGreen, loopCycleSec = 0) {
       const bx = 735;
-      const floatY = Math.sin(t * 2.5) * 10;
+      const floatAngle = loopAngle(t, 2.5, loopCycleSec);
+      const floatY = Math.sin(floatAngle) * 10;
       const by = 835 + floatY;
       const bump = sceneElapsed < 0.22 ? 1 + (1 - sceneElapsed / 0.22) * 0.08 : 1;
-      const scale = bump + Math.sin(t * 2.5) * 0.015;
+      const scale = bump + Math.sin(floatAngle) * 0.015;
       const radius = 88;
       const accent = isGreen ? "#22c55e" : "#ef4444";
 
@@ -1320,11 +1350,11 @@
       ctx.restore();
     }
 
-    function drawDarkDoodleCharacter(t, isGreen) {
+    function drawDarkDoodleCharacter(t, isGreen, loopCycleSec = 0) {
       const cx = 540;
       const baseFootY = 1350;
-      const breath = Math.sin(t * 2.2) * 5;
-      const sway = Math.sin(t * 1.3) * 4;
+      const breath = Math.sin(loopAngle(t, 2.2, loopCycleSec)) * 5;
+      const sway = Math.sin(loopAngle(t, 1.3, loopCycleSec)) * 4;
 
       ctx.save();
 
@@ -1391,8 +1421,17 @@
       ctx.strokeStyle = "#f8fafc";
       ctx.stroke();
 
-      const blinkCycle = t % 3.6;
-      const isBlinking = blinkCycle > 3.45;
+      let isBlinking = false;
+      if (loopCycleSec && loopCycleSec > 0) {
+        const blinks = Math.max(1, Math.round(loopCycleSec / 3.6));
+        const period = loopCycleSec / blinks;
+        const posInBlink = (t % period) / period;
+        // Blink in the middle of each blink period so start/end seam stays eyes-open
+        isBlinking = posInBlink > 0.48 && posInBlink < 0.52;
+      } else {
+        const blinkCycle = t % 3.6;
+        isBlinking = blinkCycle > 3.45;
+      }
       ctx.fillStyle = "#f8fafc";
       const eyeY = headY + 6;
       const eye1X = headX + 18;
@@ -1454,7 +1493,7 @@
       return mode;
     }
 
-    function drawSceneFrame(t, sceneElapsed, sceneIdx, totalScenes) {
+    function drawSceneFrame(t, sceneElapsed, sceneIdx, totalScenes, loopCycleSec = 0) {
       const scenes = getScenes();
       const text = scenes[Math.min(sceneIdx, scenes.length - 1)] || "";
       const iconMode = bubbleIconEl.value;
@@ -1470,18 +1509,19 @@
       ctx.setTransform(renderScale, 0, 0, renderScale, 0, 0);
       const cardBottomY = drawCaptionCard(text, isGreen);
       drawSafeWatermark(handleInputEl.value, watermarkPosEl.value, cardBottomY);
-      drawDarkDoodleCharacter(t, isGreen);
-      drawReactionBubble(resolveIcon(iconMode, sceneIdx, isGreen), t, sceneElapsed, isGreen);
+      drawDarkDoodleCharacter(t, isGreen, loopCycleSec);
+      drawReactionBubble(resolveIcon(iconMode, sceneIdx, isGreen), t, sceneElapsed, isGreen, loopCycleSec);
       ctx.setTransform(1, 0, 0, 1, 0, 0);
     }
 
-    function renderAtElapsed(elapsedSec, totalSec) {
+    function renderAtElapsed(elapsedSec, cycleSec, seamless = true) {
       const scenes = getScenes();
       const count = Math.max(1, scenes.length);
-      const secPerScene = totalSec / count;
-      const sceneIdx = Math.min(count - 1, Math.floor(elapsedSec / secPerScene));
-      const sceneElapsed = elapsedSec - sceneIdx * secPerScene;
-      drawSceneFrame(elapsedSec, sceneElapsed, sceneIdx, count);
+      const wrapped = cycleSec > 0 ? ((elapsedSec % cycleSec) + cycleSec) % cycleSec : 0;
+      const secPerScene = cycleSec / count;
+      const sceneIdx = Math.min(count - 1, Math.floor(wrapped / secPerScene));
+      const sceneElapsed = wrapped - sceneIdx * secPerScene;
+      drawSceneFrame(wrapped, sceneElapsed, sceneIdx, count, seamless ? cycleSec : 0);
     }
 
     function setControlsLocked(locked) {
@@ -1490,6 +1530,7 @@
       useScriptBtn.disabled = locked;
       resSelectEl.disabled = locked;
       engineSelectEl.disabled = locked;
+      loopModeEl.disabled = locked;
     }
 
     function stopPlayback() {
@@ -1501,23 +1542,47 @@
       audioPlayer.pause();
     }
 
+    function triggerPreviewAudio(ac, cycleSec) {
+      if (activeAudioSource) {
+        try { activeAudioSource.stop(); } catch (_) {}
+        activeAudioSource = null;
+      }
+      if (decodedAudioBuffer) {
+        const src = ac.createBufferSource();
+        src.buffer = decodedAudioBuffer;
+        src.connect(ac.destination);
+        src.start(0, 0, Math.min(decodedAudioBuffer.duration, cycleSec));
+        activeAudioSource = src;
+      } else if (hasAttachedAudio && audioPlayer.src) {
+        audioPlayer.currentTime = 0;
+        audioPlayer.play().catch(() => {});
+      }
+    }
+
     function startIdleLoop() {
       if (animId) cancelAnimationFrame(animId);
       const loop = (now) => {
         if (!isExporting) {
-          const totalSec = Math.max(4, Math.min(60, Number(durationInput.value) || 16));
+          const cycleSec = Math.max(4, Math.min(60, Number(durationInput.value) || 16));
+          const loopCfg = getLoopConfig();
           if (isPlaying) {
             const elapsed = (now - playStartMs) * 0.001;
-            if (elapsed >= totalSec) {
-              stopPlayback();
-              statusText.textContent = "Preview finished.";
-              renderAtElapsed(0, totalSec);
+            if (elapsed >= cycleSec) {
+              if (loopCfg.previewLoop) {
+                playStartMs = now;
+                triggerPreviewAudio(getAudioContext(), cycleSec);
+                renderAtElapsed(0, cycleSec, loopCfg.seamless);
+              } else {
+                stopPlayback();
+                statusText.textContent = "Preview finished.";
+                renderAtElapsed(0, cycleSec, false);
+              }
             } else {
-              renderAtElapsed(elapsed, totalSec);
+              renderAtElapsed(elapsed, cycleSec, loopCfg.seamless);
             }
           } else {
             const scenes = getScenes();
-            drawSceneFrame(now * 0.001, 1, 0, Math.max(1, scenes.length));
+            drawSceneFrame(now * 0.001, 1, 0, Math.max(1, scenes.length), 0);
           }
         }
         animId = requestAnimationFrame(loop);
@@ -1532,21 +1597,18 @@
       if (ac.state === "suspended") {
         try { await ac.resume(); } catch (_) {}
       }
+      const cycleSec = Math.max(4, Math.min(60, Number(durationInput.value) || 16));
+      const loopCfg = getLoopConfig();
       isPlaying = true;
       playStartMs = performance.now();
+      triggerPreviewAudio(ac, cycleSec);
+      const loopTag = loopCfg.previewLoop ? " (looping — tap Stop anytime)" : "";
       if (decodedAudioBuffer) {
-        const src = ac.createBufferSource();
-        src.buffer = decodedAudioBuffer;
-        src.connect(ac.destination);
-        src.start(0);
-        activeAudioSource = src;
-        statusText.textContent = "Playing full preview with voiceover...";
+        statusText.textContent = `Playing preview with voiceover${loopTag}...`;
       } else if (hasAttachedAudio && audioPlayer.src) {
-        audioPlayer.currentTime = 0;
-        audioPlayer.play().catch(() => {});
-        statusText.textContent = "Playing preview with uploaded audio...";
+        statusText.textContent = `Playing preview with uploaded audio${loopTag}...`;
       } else {
-        statusText.textContent = "Playing visual preview (no voice loaded in Step 1).";
+        statusText.textContent = `Playing visual preview${loopTag} (no voice loaded in Step 1).`;
       }
     });
 
@@ -1560,6 +1622,7 @@
       exportedExt = ext;
       if (exportedVideoUrl) URL.revokeObjectURL(exportedVideoUrl);
       exportedVideoUrl = URL.createObjectURL(blob);
+      exportedVideo.loop = getLoopConfig().previewLoop;
       exportedVideo.src = exportedVideoUrl;
       exportResultBox.style.display = "block";
       downloadVideoBtn.textContent = `Download Video (.${ext})`;
@@ -1582,7 +1645,10 @@
     }
 
     // ---- ENGINE 1: Fast, Exact-Duration Real MP4 (WebCodecs + mp4-muxer) ----
-    async function exportFastMp4(totalSec) {
+    async function exportFastMp4(cycleSec, loopCfg) {
+      const repeatCount = loopCfg ? loopCfg.repeatCount : 1;
+      const seamless = loopCfg ? loopCfg.seamless : true;
+      const totalSec = cycleSec * repeatCount;
       if (typeof VideoEncoder === "undefined" || typeof VideoFrame === "undefined") {
         throw new Error("WebCodecs VideoEncoder unavailable");
       }
@@ -1694,7 +1760,7 @@
       for (let i = 0; i < totalFrames; i++) {
         if (encoderError) throw encoderError;
         const tSec = i / EXPORT_FPS;
-        renderAtElapsed(tSec, totalSec);
+        renderAtElapsed(tSec, cycleSec, seamless);
 
         const frame = new VideoFrame(canvas, {
           timestamp: Math.round(i * 1000000 / EXPORT_FPS),
@@ -1723,7 +1789,7 @@
       if (audioEncoder) {
         statusText.textContent = "Encoding audio track...";
         progressBar.style.width = "92%";
-        const rendered = await renderAudio48kStereo(decodedAudioBuffer, totalSec);
+        const rendered = await renderAudio48kStereo(decodedAudioBuffer, cycleSec, repeatCount);
         const sampleRate = rendered.sampleRate;
         const ch0 = rendered.getChannelData(0);
         const ch1 = rendered.getChannelData(1);
@@ -1763,7 +1829,8 @@
         throw new Error("MP4 buffer was empty");
       }
       const blob = new Blob([mp4Buffer], { type: "video/mp4" });
-      const codecLabel = audioConfig ? `Fast MP4 (H.264 + ${muxerAudioCodec.toUpperCase()})` : "Fast MP4 (H.264)";
+      const baseLabel = audioConfig ? `Fast MP4 (H.264 + ${muxerAudioCodec.toUpperCase()})` : "Fast MP4 (H.264)";
+      const codecLabel = loopCfg ? `${baseLabel} • ${loopCfg.label}` : baseLabel;
       const audioLabel = wantsAudio ? "Voiceover included" : "NO VOICE (silent)";
       return { blob, ext: "mp4", engineLabel: codecLabel, frameCount: totalFrames, audioLabel };
     }
@@ -1773,9 +1840,12 @@
       return new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     }
 
-    async function exportClassicWebm(totalSec, ac) {
+    async function exportClassicWebm(cycleSec, ac, loopCfg) {
+      const repeatCount = loopCfg ? loopCfg.repeatCount : 1;
+      const seamless = loopCfg ? loopCfg.seamless : true;
+      const totalSec = cycleSec * repeatCount;
       const bitrate = canvas.width >= 1080 ? 4500000 : 2500000;
-      renderAtElapsed(0, totalSec);
+      renderAtElapsed(0, cycleSec, seamless);
       await waitTwoFrames();
 
       const videoStream = canvas.captureStream(EXPORT_FPS);
@@ -1786,16 +1856,21 @@
       let stopExportAudio = () => {};
 
       if (decodedAudioBuffer) {
-        const src = ac.createBufferSource();
         const gain = ac.createGain();
-        src.buffer = decodedAudioBuffer;
         gain.gain.value = 1.0;
-        src.connect(gain);
         gain.connect(dest);
         gain.connect(ac.destination);
-        src.start(0);
+        const sources = [];
+        const baseNow = ac.currentTime + 0.02;
+        for (let k = 0; k < repeatCount; k++) {
+          const src = ac.createBufferSource();
+          src.buffer = decodedAudioBuffer;
+          src.connect(gain);
+          src.start(baseNow + k * cycleSec, 0, Math.min(decodedAudioBuffer.duration, cycleSec));
+          sources.push(src);
+        }
         usedAudioMode = "voiceover";
-        stopExportAudio = () => { try { src.stop(); } catch (_) {} };
+        stopExportAudio = () => { sources.forEach(s => { try { s.stop(); } catch (_) {} }); };
       } else if (hasAttachedAudio && audioPlayer.src) {
         try {
           if (!mediaElemSource) mediaElemSource = ac.createMediaElementSource(audioPlayer);
@@ -1838,6 +1913,7 @@
         let exportLoopId = null;
         let frameCount = 0;
         let lastDrawTime = 0;
+        let lastLoopIdx = 0;
         const frameIntervalMs = 1000 / EXPORT_FPS;
         const startMs = performance.now();
 
@@ -1859,7 +1935,8 @@
           statusText.textContent = "Patching WebM duration header...";
           const patched = await fixWebmDuration(blob, actualDurationMs);
           blob = patched.blob;
-          const engineLabel = patched.fixed ? "Classic WebM (Duration Patched)" : "Classic WebM";
+          const webmBase = patched.fixed ? "Classic WebM (Duration Patched)" : "Classic WebM";
+          const engineLabel = loopCfg ? `${webmBase} • ${loopCfg.label}` : webmBase;
           const audioLabel = usedAudioMode === "silent" ? "NO VOICE (silent)" : "Voiceover included";
           resolve({ blob, ext: "webm", engineLabel, frameCount, audioLabel });
         };
@@ -1871,14 +1948,22 @@
           if (!isExporting) return;
           const elapsedSec = (now - startMs) * 0.001;
           if (elapsedSec >= totalSec) {
-            renderAtElapsed(totalSec - 0.001, totalSec);
+            renderAtElapsed(cycleSec - 0.001, cycleSec, seamless);
             progressBar.style.width = "100%";
             if (recorder.state !== "inactive") recorder.stop();
             return;
           }
+          if (usedAudioMode === "voiceover-fallback" && repeatCount > 1) {
+            const curLoopIdx = Math.floor(elapsedSec / cycleSec);
+            if (curLoopIdx > lastLoopIdx && curLoopIdx < repeatCount) {
+              lastLoopIdx = curLoopIdx;
+              audioPlayer.currentTime = 0;
+              audioPlayer.play().catch(() => {});
+            }
+          }
           if (now - lastDrawTime >= frameIntervalMs) {
             lastDrawTime = now;
-            renderAtElapsed(elapsedSec, totalSec);
+            renderAtElapsed(elapsedSec, cycleSec, seamless);
             frameCount++;
             progressBar.style.width = `${Math.min(99, (elapsedSec / totalSec) * 100)}%`;
             statusText.textContent = `Recording WebM ${elapsedSec.toFixed(1)}s / ${totalSec}s • ${frameCount} frames`;
@@ -1905,20 +1990,21 @@
 
       const totalSec = Math.max(4, Math.min(60, Number(durationInput.value) || 16));
       const mode = engineSelectEl.value;
+      const loopCfg = getLoopConfig();
 
       try {
         let result = null;
         if (mode === "classic-webm") {
-          result = await exportClassicWebm(totalSec, ac);
+          result = await exportClassicWebm(totalSec, ac, loopCfg);
         } else {
           try {
-            statusText.textContent = "Starting Fast MP4 encoder...";
-            result = await exportFastMp4(totalSec);
+            statusText.textContent = `Starting Fast MP4 encoder (${loopCfg.label})...`;
+            result = await exportFastMp4(totalSec, loopCfg);
           } catch (mp4Err) {
             if (mode === "fast-mp4") throw mp4Err;
             statusText.textContent = `Fast MP4 unavailable (${mp4Err.message}). Switching to Classic WebM...`;
             progressBar.style.width = "5%";
-            result = await exportClassicWebm(totalSec, ac);
+            result = await exportClassicWebm(totalSec, ac, loopCfg);
           }
         }
         progressBar.style.width = "100%";
@@ -1930,7 +2016,7 @@
         progressBar.style.width = "0%";
         isExporting = false;
         setControlsLocked(false);
-        renderAtElapsed(0, totalSec);
+        renderAtElapsed(0, totalSec, loopCfg.seamless);
       }
     });
 
