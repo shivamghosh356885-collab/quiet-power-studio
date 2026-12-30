@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Quiet Power Studio (v1.8)</title>
+  <title>Quiet Power Studio (v1.9)</title>
   <style>
     :root {
       --bg: #050608;
@@ -28,22 +28,13 @@
       padding-bottom: 48px;
     }
     .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 30;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 14px 20px;
-      background: rgba(5, 6, 8, 0.88);
-      backdrop-filter: blur(14px);
-      border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 30;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 20px; background: rgba(5, 6, 8, 0.88);
+      backdrop-filter: blur(14px); border-bottom: 1px solid var(--border);
     }
     .brand-wrap { display: flex; align-items: center; gap: 10px; }
-    .brand-dot {
-      width: 10px; height: 10px; border-radius: 50%;
-      background: linear-gradient(135deg, #f8fafc, var(--accent-gold));
-    }
+    .brand-dot { width: 10px; height: 10px; border-radius: 50%; background: linear-gradient(135deg, #f8fafc, var(--accent-gold)); }
     .brand { font-weight: 800; font-size: 15px; letter-spacing: 0.06em; text-transform: uppercase; }
     .version-badge {
       font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
@@ -58,9 +49,7 @@
       .preview-sticky { position: sticky; top: 78px; }
     }
     .stack { display: grid; gap: 16px; }
-    .panel {
-      background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px;
-    }
+    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; }
     .panel-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
     .panel-title { margin: 0; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); }
     .step-pill { font-size: 11px; font-weight: 600; color: #cbd5e1; background: rgba(255,255,255,0.05); border: 1px solid var(--border); padding: 2px 8px; border-radius: 6px; }
@@ -75,13 +64,7 @@
     button { cursor: pointer; font-weight: 700; font-size: 13px; background: #171b24; border: 1px solid var(--border-strong); flex: 1 1 140px; }
     button.primary { background: #f8fafc; color: #090a0f; border: none; }
     button.gold { background: linear-gradient(135deg, #e5c158 0%, #c49b28 100%); color: #090a0f; border: none; }
-    .api-box {
-      margin-bottom: 14px;
-      padding: 12px;
-      border-radius: 12px;
-      background: rgba(212, 175, 55, 0.06);
-      border: 1px solid rgba(212, 175, 55, 0.3);
-    }
+    .api-box { margin-bottom: 14px; padding: 12px; border-radius: 12px; background: rgba(212, 175, 55, 0.06); border: 1px solid rgba(212, 175, 55, 0.3); }
     .audio-box { margin-top: 12px; padding: 12px; border-radius: 12px; background: rgba(255,255,255,0.03); border: 1px dashed rgba(212,175,55,0.35); }
     .phone-frame { width: 100%; max-width: 320px; padding: 8px; border-radius: 26px; background: rgba(255,255,255,0.08); }
     canvas { display: block; width: 100%; aspect-ratio: 9 / 16; border-radius: 20px; background: #050608; }
@@ -96,19 +79,17 @@
       <div class="brand-dot"></div>
       <div class="brand">Quiet Power Studio</div>
     </div>
-    <div id="versionBadge" class="version-badge">v1.8</div>
+    <div id="versionBadge" class="version-badge">v1.9</div>
   </header>
 
   <main class="layout">
     <div class="stack">
-      <!-- STEP 1: API + SCRIPT & VOICE -->
       <section class="panel">
         <div class="panel-header">
           <h2 class="panel-title">Script &amp; Real AI Voice API</h2>
           <span class="step-pill">Step 1</span>
         </div>
 
-        <!-- NEW: API SECTION -->
         <div class="api-box">
           <div class="row">
             <div>
@@ -119,19 +100,17 @@
               </select>
             </div>
             <div>
-              <label for="apiKeyInput">API Key (Saved locally in your browser)</label>
+              <label for="apiKeyInput">API Key (Saved locally)</label>
               <input id="apiKeyInput" type="password" placeholder="Paste Gemini or ElevenLabs API key..." />
             </div>
           </div>
           <div id="elevenVoiceRow" class="row" style="margin-top: 10px; display: none;">
             <div>
               <label for="elevenVoiceId">ElevenLabs Voice ID</label>
-              <input id="elevenVoiceId" value="pNInz6obpgDQGcFmaJgB" placeholder="e.g. Adam: pNInz6obpgDQGcFmaJgB" />
+              <input id="elevenVoiceId" value="pNInz6obpgDQGcFmaJgB" />
             </div>
           </div>
-          <div class="small-note">
-            Your API key stays inside your browser (localStorage) and is sent directly to Google Gemini or ElevenLabs when you tap <b>Generate Voice (API)</b>.
-          </div>
+          <div class="small-note">Saved locally in browser storage and used only when you click <b>Generate Voice (API)</b>.</div>
         </div>
 
         <label for="scriptInput">Voiceover Script (Hindi or English)</label>
@@ -173,7 +152,6 @@
         </div>
       </section>
 
-      <!-- STEP 2: VIDEO BUILDER -->
       <section class="panel">
         <div class="panel-header">
           <h2 class="panel-title">Video Builder</h2>
@@ -184,10 +162,8 @@
           <div>
             <label for="styleMode">Visual Mode</label>
             <select id="styleMode">
-              <option value="type3d">3D Kinetic Type (Classic)</option>
-              <option value="doodle">Dark Doodle (Classic)</option>
-              <option value="ref3d">Reference 3D Motion (Story Style)</option>
-              <option value="iso3d">Isometric 3D Room</option>
+              <option value="doodle3d">Classic Dark Doodle 3D</option>
+              <option value="type3d">3D Kinetic Type</option>
             </select>
           </div>
           <div>
@@ -230,7 +206,7 @@
   </main>
 
   <script>
-    const APP_VERSION = "v1.8";
+    const APP_VERSION = "v1.9";
     document.getElementById("versionBadge").textContent = APP_VERSION;
     document.title = `Quiet Power Studio (${APP_VERSION})`;
 
@@ -268,50 +244,32 @@
       return audioCtx;
     }
 
-    // Restore saved API key per provider
     function syncProviderUI() {
       const p = voiceProviderEl.value;
       elevenVoiceRow.style.display = p === "elevenlabs" ? "grid" : "none";
       apiKeyInput.value = localStorage.getItem(`qps_key_${p}`) || "";
     }
     voiceProviderEl.addEventListener("change", syncProviderUI);
-    apiKeyInput.addEventListener("input", () => {
-      localStorage.setItem(`qps_key_${voiceProviderEl.value}`, apiKeyInput.value.trim());
-    });
+    apiKeyInput.addEventListener("input", () => localStorage.setItem(`qps_key_${voiceProviderEl.value}`, apiKeyInput.value.trim()));
     syncProviderUI();
 
     function base64ToArrayBuffer(b64) {
       const binary = atob(b64);
-      const len = binary.length;
-      const bytes = new Uint8Array(len);
-      for (let i = 0; i < len; i++) bytes[i] = binary.charCodeAt(i);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
       return bytes.buffer;
     }
 
     function pcm16ToWavBlob(pcmBuffer, sampleRate = 24000) {
-      const numChannels = 1;
-      const bitsPerSample = 16;
-      const byteRate = sampleRate * numChannels * (bitsPerSample / 8);
-      const blockAlign = numChannels * (bitsPerSample / 8);
-      const dataSize = pcmBuffer.byteLength;
-      const buffer = new ArrayBuffer(44 + dataSize);
+      const buffer = new ArrayBuffer(44 + pcmBuffer.byteLength);
       const view = new DataView(buffer);
-
-      const writeStr = (offset, str) => { for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i)); };
-      writeStr(0, "RIFF");
-      view.setUint32(4, 36 + dataSize, true);
-      writeStr(8, "WAVE");
-      writeStr(12, "fmt ");
-      view.setUint32(16, 16, true);
-      view.setUint16(20, 1, true);
-      view.setUint16(22, numChannels, true);
-      view.setUint32(24, sampleRate, true);
-      view.setUint32(28, byteRate, true);
-      view.setUint16(32, blockAlign, true);
-      view.setUint16(34, bitsPerSample, true);
-      writeStr(36, "data");
-      view.setUint32(40, dataSize, true);
-
+      const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+      writeStr(0, "RIFF"); view.setUint32(4, 36 + pcmBuffer.byteLength, true);
+      writeStr(8, "WAVE"); writeStr(12, "fmt "); view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+      view.setUint32(24, sampleRate, true); view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+      writeStr(36, "data"); view.setUint32(40, pcmBuffer.byteLength, true);
       new Uint8Array(buffer, 44).set(new Uint8Array(pcmBuffer));
       return new Blob([buffer], { type: "audio/wav" });
     }
@@ -329,7 +287,7 @@
         uploadedAudioBuffer = await ac.decodeAudioData(arr);
         durationInput.value = Math.min(60, Math.max(5, Math.ceil(uploadedAudioBuffer.duration)));
         statusText.textContent = `${label} (${uploadedAudioBuffer.duration.toFixed(1)}s) — ready to export!`;
-      } catch (e) {
+      } catch (_) {
         statusText.textContent = `${label} loaded for playback.`;
       }
       audioPlayer.play().catch(() => {});
@@ -349,7 +307,6 @@
       const text = scriptInput.value.trim();
       if (!key) { statusText.textContent = `Paste your ${provider === "gemini" ? "Gemini" : "ElevenLabs"} API key first.`; return; }
       if (!text) { statusText.textContent = "Write or paste a script first."; return; }
-
       statusText.textContent = `Generating voice via ${provider}...`;
       try {
         if (provider === "elevenlabs") {
@@ -357,15 +314,10 @@
           const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voiceId)}`, {
             method: "POST",
             headers: { "Content-Type": "application/json", "xi-api-key": key },
-            body: JSON.stringify({
-              text,
-              model_id: "eleven_multilingual_v2",
-              voice_settings: { stability: 0.48, similarity_boost: 0.78 }
-            })
+            body: JSON.stringify({ text, model_id: "eleven_multilingual_v2", voice_settings: { stability: 0.48, similarity_boost: 0.78 } })
           });
           if (!res.ok) throw new Error(`ElevenLabs error ${res.status}`);
-          const blob = await res.blob();
-          await loadAudioBlob(blob, "ElevenLabs voice generated", "mp3");
+          await loadAudioBlob(await res.blob(), "ElevenLabs voice generated", "mp3");
         } else {
           const voiceName = voicePresetEl.value || "Charon";
           const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${encodeURIComponent(key)}`, {
@@ -373,19 +325,14 @@
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               contents: [{ parts: [{ text }] }],
-              generationConfig: {
-                responseModalities: ["AUDIO"],
-                speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName } } }
-              }
+              generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName } } } }
             })
           });
           if (!res.ok) throw new Error(`Gemini TTS error ${res.status}`);
           const data = await res.json();
           const inline = data?.candidates?.[0]?.content?.parts?.[0]?.inlineData;
           if (!inline?.data) throw new Error("No audio returned from Gemini.");
-          const pcm = base64ToArrayBuffer(inline.data);
-          const wavBlob = pcm16ToWavBlob(pcm, 24000);
-          await loadAudioBlob(wavBlob, `Gemini (${voiceName}) voice generated`, "wav");
+          await loadAudioBlob(pcm16ToWavBlob(base64ToArrayBuffer(inline.data), 24000), `Gemini (${voiceName}) voice generated`, "wav");
         }
       } catch (err) {
         statusText.textContent = "API failed: " + err.message;
@@ -394,8 +341,7 @@
 
     audioUpload.addEventListener("change", async (e) => {
       const file = e.target.files?.[0];
-      if (!file) return;
-      await loadAudioBlob(file, `Uploaded ${file.name}`, file.name.split(".").pop() || "mp3");
+      if (file) await loadAudioBlob(file, `Uploaded ${file.name}`, file.name.split(".").pop() || "mp3");
     });
 
     function wrapText(text, x, y, maxWidth, lineHeight) {
@@ -403,10 +349,9 @@
       let line = "";
       const lines = [];
       for (let i = 0; i < words.length; i++) {
-        const testLine = line + words[i] + " ";
-        if (ctx.measureText(testLine).width > maxWidth && i > 0) {
-          lines.push(line.trim()); line = words[i] + " ";
-        } else { line = testLine; }
+        const test = line + words[i] + " ";
+        if (ctx.measureText(test).width > maxWidth && i > 0) { lines.push(line.trim()); line = words[i] + " "; }
+        else { line = test; }
       }
       if (line.trim()) lines.push(line.trim());
       const startY = y - ((lines.length - 1) * lineHeight) / 2;
@@ -423,8 +368,85 @@
       ctx.textAlign = "center";
       if (zone === "top-right-safe") { x = canvas.width - 210; y = 265; ctx.textAlign = "right"; }
       else if (zone === "bottom-left-safe") { x = 76; y = 1465; ctx.textAlign = "left"; }
-      ctx.strokeText(text, x, y);
-      ctx.fillText(text, x, y);
+      ctx.strokeText(text, x, y); ctx.fillText(text, x, y);
+      ctx.restore();
+    }
+
+    // Projected 3D helper for Classic Dark Doodle 3D
+    function proj(x, y, z, yaw, pitch, cx, cy, scale) {
+      const cosY = Math.cos(yaw), sinY = Math.sin(yaw);
+      const cosP = Math.cos(pitch), sinP = Math.sin(pitch);
+      const x1 = x * cosY - z * sinY;
+      const z1 = x * sinY + z * cosY;
+      const y2 = y * cosP - z1 * sinP;
+      const z2 = y * sinP + z1 * cosP;
+      const fov = 560;
+      const d = fov / (fov + z2 + 240);
+      return { x: cx + x1 * scale * d, y: cy + y2 * scale * d, s: d };
+    }
+
+    function drawClassicDarkDoodle3D(t) {
+      const w = canvas.width, h = canvas.height;
+      const cx = w * 0.5, cy = h * 0.49;
+      const yaw = Math.sin(t * 1.1) * 0.42;
+      const pitch = 0.14 + Math.cos(t * 0.8) * 0.08;
+      const breath = Math.sin(t * 2.2) * 8;
+      const scale = 1.45;
+
+      // 3D perspective floor grid
+      ctx.save();
+      ctx.strokeStyle = "rgba(255,255,255,0.08)";
+      ctx.lineWidth = 2;
+      for (let i = -8; i <= 8; i++) {
+        const p1 = proj(i * 65, 165, -220, yaw * 0.4, 0.45, cx, h * 0.62, 1.0);
+        const p2 = proj(i * 65, 165, 240, yaw * 0.4, 0.45, cx, h * 0.62, 1.0);
+        ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+      }
+      ctx.restore();
+
+      // Depth shadow under figure
+      const sh = proj(0, 165, 0, yaw, 0.1, cx, h * 0.56, scale);
+      ctx.save();
+      ctx.fillStyle = "rgba(0,0,0,0.55)";
+      ctx.beginPath();
+      ctx.ellipse(sh.x, sh.y, 130 * sh.s, 28 * sh.s, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // 3D extruded doodle skeleton segments
+      const segments = [
+        [proj(0, -145 + breath, 0, yaw, pitch, cx, cy, scale), proj(0, -45 + breath, 0, yaw, pitch, cx, cy, scale)],
+        [proj(0, -45 + breath, 0, yaw, pitch, cx, cy, scale), proj(0, 58, 0, yaw, pitch, cx, cy, scale)],
+        [proj(-82, -12, 18, yaw, pitch, cx, cy, scale), proj(0, -32 + breath, 0, yaw, pitch, cx, cy, scale)],
+        [proj(0, -32 + breath, 0, yaw, pitch, cx, cy, scale), proj(82, -12, -18, yaw, pitch, cx, cy, scale)],
+        [proj(0, 58, 0, yaw, pitch, cx, cy, scale), proj(-56, 152, 26, yaw, pitch, cx, cy, scale)],
+        [proj(0, 58, 0, yaw, pitch, cx, cy, scale), proj(56, 152, -26, yaw, pitch, cx, cy, scale)]
+      ];
+
+      ctx.save();
+      ctx.lineCap = "round";
+      // Back extrusion pass for 3D thickness
+      ctx.strokeStyle = "rgba(212, 175, 55, 0.25)";
+      ctx.lineWidth = 22;
+      for (const [a, b] of segments) {
+        ctx.beginPath(); ctx.moveTo(a.x - 10, a.y + 10); ctx.lineTo(b.x - 10, b.y + 10); ctx.stroke();
+      }
+      // Crisp white doodle ink pass
+      ctx.strokeStyle = "#f8fafc";
+      ctx.lineWidth = 14;
+      for (const [a, b] of segments) {
+        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+      }
+      // 3D shaded head sphere
+      const head = proj(0, -148 + breath, 0, yaw, pitch, cx, cy, scale);
+      const r = 64 * head.s;
+      const grad = ctx.createRadialGradient(head.x - r * 0.35, head.y - r * 0.35, r * 0.1, head.x, head.y, r);
+      grad.addColorStop(0, "#ffffff");
+      grad.addColorStop(0.65, "#cbd5e1");
+      grad.addColorStop(1, "#1e293b");
+      ctx.fillStyle = grad;
+      ctx.beginPath(); ctx.arc(head.x, head.y, r, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 6; ctx.stroke();
       ctx.restore();
     }
 
@@ -434,60 +456,30 @@
       bg.addColorStop(0, "#1a1e29"); bg.addColorStop(1, "#050609");
       ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
 
-      ctx.save();
-      ctx.strokeStyle = "rgba(255,255,255,0.06)"; ctx.lineWidth = 2;
-      for (let i = -8; i <= 8; i++) {
-        ctx.beginPath(); ctx.moveTo(w * 0.5 + i * 110, h * 0.62); ctx.lineTo(w * 0.5 + i * 210, h * 0.92); ctx.stroke();
-      }
-      ctx.restore();
-
-      if (mode === "ref3d") {
-        const pulse = Math.sin(t * 2.0) * 18;
+      if (mode === "type3d") {
         ctx.save();
-        for (let r = 4; r >= 1; r--) {
-          ctx.strokeStyle = `rgba(212, 175, 55, ${0.08 * r})`;
-          ctx.lineWidth = 6;
-          ctx.beginPath();
-          ctx.arc(w * 0.5, h * 0.46, r * 72 + pulse, 0, Math.PI * 2);
-          ctx.stroke();
-        }
-        ctx.fillStyle = "rgba(248, 250, 252, 0.92)";
-        ctx.beginPath();
-        ctx.arc(w * 0.5, h * 0.46 + pulse * 0.4, 54, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      } else if (mode === "iso3d") {
-        const shift = Math.sin(t * 1.4) * 18;
-        ctx.save(); ctx.strokeStyle = "rgba(255,255,255,0.22)"; ctx.lineWidth = 5;
-        for (let i = -5; i <= 5; i++) {
-          ctx.beginPath(); ctx.moveTo(w * 0.5 + i * 100 + shift, h * 0.40); ctx.lineTo(w * 0.5 + i * 100 - 260 + shift, h * 0.64); ctx.stroke();
-        }
-        ctx.fillStyle = "#e5e7eb"; ctx.beginPath(); ctx.arc(w * 0.5 + shift, h * 0.48, 36, 0, Math.PI * 2); ctx.fill(); ctx.restore();
-      } else if (mode === "doodle") {
-        const sway = Math.sin(t * 2) * 8;
-        ctx.save(); ctx.strokeStyle = "#f9fafb"; ctx.lineWidth = 14; ctx.lineCap = "round";
-        ctx.beginPath();
-        ctx.arc(w * 0.5 + sway, h * 0.40, 74, 0, Math.PI * 2);
-        ctx.moveTo(w * 0.5 + sway, h * 0.40 + 74); ctx.lineTo(w * 0.5, h * 0.60);
-        ctx.moveTo(w * 0.5 - 120, h * 0.50); ctx.lineTo(w * 0.5 + sway * 0.5, h * 0.47); ctx.lineTo(w * 0.5 + 120, h * 0.50);
-        ctx.moveTo(w * 0.5, h * 0.60); ctx.lineTo(w * 0.5 - 80, h * 0.72);
-        ctx.moveTo(w * 0.5, h * 0.60); ctx.lineTo(w * 0.5 + 80, h * 0.72);
-        ctx.stroke(); ctx.restore();
-      } else {
-        ctx.save(); ctx.font = "900 102px system-ui, sans-serif"; ctx.textAlign = "center";
+        ctx.font = "900 102px system-ui, sans-serif";
+        ctx.textAlign = "center";
         const pulse = Math.sin(t * 2.4) * 6;
         for (let d = 18; d >= 1; d--) {
           ctx.fillStyle = d === 1 ? "#ffffff" : "rgba(255,255,255,0.08)";
           ctx.fillText("QUIET POWER", w * 0.5 - d, h * 0.46 + d + pulse);
         }
         ctx.restore();
+      } else {
+        drawClassicDarkDoodle3D(t);
       }
 
       const caption = hookInput.value.trim();
       if (caption) {
-        ctx.save(); ctx.font = "800 56px system-ui, sans-serif"; ctx.textAlign = "center";
-        ctx.fillStyle = "#ffffff"; ctx.strokeStyle = "rgba(0,0,0,0.65)"; ctx.lineWidth = 10;
-        wrapText(caption, w * 0.5, h * 0.78, w - 160, 70); ctx.restore();
+        ctx.save();
+        ctx.font = "800 56px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#ffffff";
+        ctx.strokeStyle = "rgba(0,0,0,0.65)";
+        ctx.lineWidth = 10;
+        wrapText(caption, w * 0.5, h * 0.78, w - 160, 70);
+        ctx.restore();
       }
       drawSafeWatermark(handleInputEl.value || "@quietpowerdaily022", watermarkPosEl.value);
     }
@@ -527,10 +519,7 @@
         stopAudio = () => { try { osc.stop(); } catch (_) {} };
       }
 
-      const combinedStream = new MediaStream([
-        ...videoStream.getVideoTracks(),
-        ...dest.stream.getAudioTracks()
-      ]);
+      const combinedStream = new MediaStream([...videoStream.getVideoTracks(), ...dest.stream.getAudioTracks()]);
       const mimeOptions = ["video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"];
       const mimeType = mimeOptions.find(m => MediaRecorder.isTypeSupported(m)) || "";
       const recorder = new MediaRecorder(combinedStream, mimeType ? { mimeType } : undefined);
