@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Quiet Power Studio (v1.4)</title>
+  <title>Quiet Power Studio (v1.7)</title>
   <style>
     :root {
       --bg: #050608;
-      --card: rgba(16, 18, 24, 0.88);
+      --card: rgba(16, 18, 24, 0.9);
       --border: rgba(255, 255, 255, 0.09);
       --border-strong: rgba(255, 255, 255, 0.16);
       --text: #f8fafc;
@@ -15,9 +15,7 @@
       --accent-gold: #d4af37;
       --input-bg: #090a0e;
     }
-
     * { box-sizing: border-box; }
-
     body {
       margin: 0;
       min-height: 100vh;
@@ -29,7 +27,6 @@
       color: var(--text);
       padding-bottom: 48px;
     }
-
     .topbar {
       position: sticky;
       top: 0;
@@ -40,226 +37,49 @@
       padding: 14px 20px;
       background: rgba(5, 6, 8, 0.85);
       backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
     }
-
-    .brand-wrap {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
+    .brand-wrap { display: flex; align-items: center; gap: 10px; }
     .brand-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
+      width: 10px; height: 10px; border-radius: 50%;
       background: linear-gradient(135deg, #f8fafc, var(--accent-gold));
-      box-shadow: 0 0 12px rgba(212, 175, 55, 0.45);
     }
-
-    .brand {
-      font-weight: 800;
-      font-size: 15px;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-    }
-
+    .brand { font-weight: 800; font-size: 15px; letter-spacing: 0.06em; text-transform: uppercase; }
     .version-badge {
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.05em;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(212, 175, 55, 0.12);
-      border: 1px solid rgba(212, 175, 55, 0.35);
-      color: #f3e5ab;
+      font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+      background: rgba(212, 175, 55, 0.12); border: 1px solid rgba(212, 175, 55, 0.35); color: #f3e5ab;
     }
-
     .layout {
-      max-width: 1080px;
-      margin: 24px auto 0;
-      padding: 0 16px;
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 18px;
+      max-width: 1080px; margin: 24px auto 0; padding: 0 16px;
+      display: grid; grid-template-columns: 1fr; gap: 18px;
     }
-
     @media (min-width: 900px) {
-      .layout {
-        grid-template-columns: 1.25fr 0.75fr;
-        align-items: start;
-      }
-      .preview-sticky {
-        position: sticky;
-        top: 78px;
-      }
+      .layout { grid-template-columns: 1.25fr 0.75fr; align-items: start; }
+      .preview-sticky { position: sticky; top: 78px; }
     }
-
     .stack { display: grid; gap: 16px; }
-
     .panel {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px;
     }
-
-    .panel-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 14px;
-    }
-
-    .panel-title {
-      margin: 0;
-      font-size: 12px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-      color: var(--muted);
-    }
-
-    .step-pill {
-      font-size: 11px;
-      font-weight: 600;
-      color: #cbd5e1;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid var(--border);
-      padding: 2px 8px;
-      border-radius: 6px;
-    }
-
-    .row {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-      gap: 12px;
-    }
-
-    label {
-      display: block;
-      font-size: 12px;
-      font-weight: 500;
-      color: #cbd5e1;
-      margin-bottom: 6px;
-    }
-
+    .panel-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .panel-title { margin: 0; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); }
+    .step-pill { font-size: 11px; font-weight: 600; color: #cbd5e1; background: rgba(255,255,255,0.05); border: 1px solid var(--border); padding: 2px 8px; border-radius: 6px; }
+    .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; }
+    label { display: block; font-size: 12px; font-weight: 500; color: #cbd5e1; margin-bottom: 6px; }
     input, select, textarea, button {
-      width: 100%;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--input-bg);
-      color: var(--text);
-      padding: 11px 12px;
-      font-size: 14px;
-      font-family: inherit;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.08s ease;
+      width: 100%; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--input-bg); color: var(--text); padding: 11px 12px; font-size: 14px; font-family: inherit;
     }
-
-    input::placeholder,
-    textarea::placeholder { color: #475569; }
-
-    input:focus, select:focus, textarea:focus {
-      outline: none;
-      border-color: rgba(212, 175, 55, 0.55);
-      box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.12);
-    }
-
-    textarea {
-      min-height: 92px;
-      resize: vertical;
-      line-height: 1.45;
-    }
-
-    .btn-row {
-      display: flex;
-      gap: 10px;
-      margin-top: 14px;
-      flex-wrap: wrap;
-    }
-
-    button {
-      cursor: pointer;
-      font-weight: 700;
-      font-size: 13px;
-      letter-spacing: 0.02em;
-      background: #171b24;
-      border: 1px solid var(--border-strong);
-      color: var(--text);
-      flex: 1 1 140px;
-    }
-
-    button:hover {
-      background: #1f2533;
-      border-color: rgba(255, 255, 255, 0.28);
-    }
-
-    button:active { transform: scale(0.985); }
-
-    button.primary {
-      background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
-      color: #090a0f;
-      border: none;
-    }
-
-    button.gold {
-      background: linear-gradient(135deg, #e5c158 0%, #c49b28 100%);
-      color: #090a0f;
-      border: none;
-    }
-
-    .audio-box {
-      margin-top: 12px;
-      padding: 12px;
-      border-radius: 12px;
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px dashed rgba(212, 175, 55, 0.35);
-    }
-
-    .audio-box input[type="file"] {
-      padding: 8px;
-      font-size: 12px;
-    }
-
-    .stage-wrap {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .phone-frame {
-      width: 100%;
-      max-width: 320px;
-      padding: 8px;
-      border-radius: 26px;
-      background: linear-gradient(145deg, rgba(255,255,255,0.14), rgba(255,255,255,0.02));
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
-    }
-
-    canvas {
-      display: block;
-      width: 100%;
-      aspect-ratio: 9 / 16;
-      border-radius: 20px;
-      background: #050608;
-    }
-
-    .hint {
-      font-size: 12px;
-      color: var(--muted);
-      text-align: center;
-      line-height: 1.4;
-    }
-
-    .status {
-      font-size: 12px;
-      color: #f3e5ab;
-      min-height: 18px;
-      margin-top: 10px;
-    }
+    textarea { min-height: 92px; resize: vertical; line-height: 1.45; }
+    .btn-row { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+    button { cursor: pointer; font-weight: 700; font-size: 13px; background: #171b24; border: 1px solid var(--border-strong); flex: 1 1 140px; }
+    button.primary { background: #f8fafc; color: #090a0f; border: none; }
+    button.gold { background: linear-gradient(135deg, #e5c158 0%, #c49b28 100%); color: #090a0f; border: none; }
+    .audio-box { margin-top: 12px; padding: 12px; border-radius: 12px; background: rgba(255,255,255,0.03); border: 1px dashed rgba(212,175,55,0.35); }
+    .phone-frame { width: 100%; max-width: 320px; padding: 8px; border-radius: 26px; background: rgba(255,255,255,0.08); }
+    canvas { display: block; width: 100%; aspect-ratio: 9 / 16; border-radius: 20px; background: #050608; }
+    .hint { font-size: 12px; color: var(--muted); text-align: center; line-height: 1.4; }
+    .status { font-size: 12px; color: #f3e5ab; min-height: 18px; margin-top: 10px; }
   </style>
 </head>
 <body>
@@ -268,15 +88,14 @@
       <div class="brand-dot"></div>
       <div class="brand">Quiet Power Studio</div>
     </div>
-    <div id="versionBadge" class="version-badge">v1.4</div>
+    <div id="versionBadge" class="version-badge">v1.7</div>
   </header>
 
   <main class="layout">
     <div class="stack">
-      <!-- 1. Script & Voice -->
       <section class="panel">
         <div class="panel-header">
-          <h2 class="panel-title">Script &amp; Voice (Audio Fixed)</h2>
+          <h2 class="panel-title">Script &amp; Voice (Gemini / ElevenLabs Ready)</h2>
           <span class="step-pill">Step 1</span>
         </div>
 
@@ -285,21 +104,25 @@
 
         <div class="row" style="margin-top: 12px;">
           <div>
+            <label for="voiceProvider">Voice Engine</label>
+            <select id="voiceProvider">
+              <option value="gemini">Gemini TTS (External MP3/WAV)</option>
+              <option value="elevenlabs">ElevenLabs API (External MP3/WAV)</option>
+              <option value="browser">Device Preview Only (TTS)</option>
+            </select>
+          </div>
+          <div>
             <label for="voicePreset">Voice Preset</label>
             <select id="voicePreset">
-              <optgroup label="Core Authority">
-                <option value="Charon">Dark Authority (Charon)</option>
-                <option value="Orus">Deep Calm (Orus)</option>
-                <option value="Fenrir">Sharp Contrast (Fenrir)</option>
-              </optgroup>
-              <optgroup label="New Rotating Voices">
-                <option value="Algenib">Gravelly Stoic (Algenib)</option>
-                <option value="Sadaltager">Strategic Analyst (Sadaltager)</option>
-                <option value="Zubenelgenubi">Low Whisper Tension (Zubenelgenubi)</option>
-                <option value="Rasalgethi">Measured Narrator (Rasalgethi)</option>
-                <option value="Kore">Cold Composure (Kore)</option>
-                <option value="Aoede">Smooth Psychological (Aoede)</option>
-              </optgroup>
+              <option value="Charon">Dark Authority (Charon)</option>
+              <option value="Orus">Deep Calm (Orus)</option>
+              <option value="Fenrir">Sharp Contrast (Fenrir)</option>
+              <option value="Algenib">Gravelly Stoic (Algenib)</option>
+              <option value="Sadaltager">Strategic Analyst (Sadaltager)</option>
+              <option value="Zubenelgenubi">Low Whisper Tension (Zubenelgenubi)</option>
+              <option value="Rasalgethi">Measured Narrator (Rasalgethi)</option>
+              <option value="Kore">Cold Composure (Kore)</option>
+              <option value="Aoede">Smooth Psychological (Aoede)</option>
             </select>
           </div>
           <div>
@@ -308,12 +131,12 @@
           </div>
         </div>
 
-        <!-- Real Browser Audio Preview + Optional MP3/WAV Mixer -->
         <div class="audio-box">
-          <label for="audioUpload">Optional: Upload Voiceover (.mp3 / .wav) to Burn into Export</label>
+          <label for="audioUpload">Upload Gemini / ElevenLabs Voiceover (.mp3 / .wav / .m4a)</label>
           <input id="audioUpload" type="file" accept="audio/*" />
+          <audio id="audioPlayer" controls style="width:100%; margin-top:8px; display:none;"></audio>
           <div class="hint" style="text-align:left; margin-top:6px;">
-            If no file is uploaded, <b>Speak Preview</b> uses your device's built-in voice (Hindi/English), and <b>Export WebM</b> includes a subtle dark ambient pulse so your video always has sound.
+            Generate your voiceover in <b>Gemini</b> or <b>ElevenLabs</b>, upload it here, and <b>Export WebM</b> will burn the real voice track directly into the video.
           </div>
         </div>
 
@@ -324,7 +147,6 @@
         </div>
       </section>
 
-      <!-- 2. Video Builder -->
       <section class="panel">
         <div class="panel-header">
           <h2 class="panel-title">Video Builder</h2>
@@ -333,12 +155,12 @@
 
         <div class="row">
           <div>
-            <label for="styleMode">3D Visual Mode</label>
+            <label for="styleMode">Visual Mode</label>
             <select id="styleMode">
+              <option value="type3d">3D Kinetic Type (Classic)</option>
               <option value="doodle">Dark Doodle (Classic)</option>
-              <option value="clay3d">3D Matte Clay Objects</option>
+              <option value="ref3d">Reference 3D Motion (Story Style)</option>
               <option value="iso3d">Isometric 3D Room</option>
-              <option value="type3d">3D Kinetic Type</option>
             </select>
           </div>
           <div>
@@ -368,7 +190,6 @@
       </section>
     </div>
 
-    <!-- Live Preview -->
     <aside class="panel stage-wrap preview-sticky">
       <div class="panel-header" style="width: 100%; margin-bottom: 4px;">
         <h2 class="panel-title">Live 9:16 Preview</h2>
@@ -382,13 +203,12 @@
   </main>
 
   <script>
-    const APP_VERSION = "v1.4";
+    const APP_VERSION = "v1.7";
     document.getElementById("versionBadge").textContent = APP_VERSION;
     document.title = `Quiet Power Studio (${APP_VERSION})`;
 
     const canvas = document.getElementById("studioCanvas");
     const ctx = canvas.getContext("2d");
-
     const scriptInput = document.getElementById("scriptInput");
     const hookInput = document.getElementById("hookInput");
     const voicePresetEl = document.getElementById("voicePreset");
@@ -398,6 +218,7 @@
     const handleInputEl = document.getElementById("handleInput");
     const durationInput = document.getElementById("durationInput");
     const audioUpload = document.getElementById("audioUpload");
+    const audioPlayer = document.getElementById("audioPlayer");
     const statusText = document.getElementById("statusText");
 
     let animId = null;
@@ -415,19 +236,22 @@
 
     audioUpload.addEventListener("change", async (e) => {
       const file = e.target.files?.[0];
+      uploadedAudioBuffer = null;
       if (!file) {
-        uploadedAudioBuffer = null;
+        audioPlayer.style.display = "none";
         return;
       }
+      const url = URL.createObjectURL(file);
+      audioPlayer.src = url;
+      audioPlayer.style.display = "block";
       try {
         const ac = getAudioContext();
         const arr = await file.arrayBuffer();
         uploadedAudioBuffer = await ac.decodeAudioData(arr);
         durationInput.value = Math.min(60, Math.max(5, Math.ceil(uploadedAudioBuffer.duration)));
-        statusText.textContent = `Audio loaded: ${file.name} (${uploadedAudioBuffer.duration.toFixed(1)}s)`;
-      } catch (err) {
-        uploadedAudioBuffer = null;
-        statusText.textContent = "Could not decode audio file. Try MP3 or WAV.";
+        statusText.textContent = `Loaded ${file.name} (${uploadedAudioBuffer.duration.toFixed(1)}s)`;
+      } catch (_) {
+        statusText.textContent = "Attached for playback; try MP3 or WAV for export burn-in.";
       }
     });
 
@@ -448,38 +272,28 @@
 
     function speakText(text) {
       const clean = (text || "").trim();
-      if (!clean) {
-        statusText.textContent = "Type a script first to hear Speak Preview.";
-        return;
-      }
-      if (!("speechSynthesis" in window)) {
-        statusText.textContent = "Device browser doesn't support Speech Synthesis.";
+      if (!clean || !("speechSynthesis" in window)) {
+        statusText.textContent = "Enter a script or upload a Gemini/ElevenLabs audio file.";
         return;
       }
       window.speechSynthesis.cancel();
       const utter = new SpeechSynthesisUtterance(clean);
       const hasHindi = /[ऀ-ॿ]/.test(clean);
-      utter.lang = hasHindi ? "hi-IN" : "en-US";
+      const voices = window.speechSynthesis.getVoices();
+      const preferred = voices.find(v => v.lang && v.lang.toLowerCase().startsWith(hasHindi ? "hi" : "en"));
+      if (preferred) { utter.voice = preferred; utter.lang = preferred.lang; }
+      else { utter.lang = hasHindi ? "hi-IN" : "en-US"; }
       const tuning = getVoiceTuning(voicePresetEl.value);
       utter.pitch = tuning.pitch;
       utter.rate = tuning.rate;
-
-      const voices = window.speechSynthesis.getVoices();
-      const preferred = voices.find(v => v.lang && v.lang.toLowerCase().startsWith(hasHindi ? "hi" : "en"));
-      if (preferred) utter.voice = preferred;
-
-      utter.onstart = () => { statusText.textContent = `Speaking (${utter.lang}, ${voicePresetEl.value})...`; };
-      utter.onend = () => { statusText.textContent = "Audio preview finished."; };
-      utter.onerror = () => { statusText.textContent = "Audio preview stopped or blocked by browser."; };
       window.speechSynthesis.speak(utter);
+      statusText.textContent = `Previewing with ${utter.lang}...`;
     }
 
-    document.getElementById("speakBtn").addEventListener("click", () => {
-      speakText(scriptInput.value || hookInput.value);
-    });
-
+    document.getElementById("speakBtn").addEventListener("click", () => speakText(scriptInput.value || hookInput.value));
     document.getElementById("stopSpeakBtn").addEventListener("click", () => {
       if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      audioPlayer.pause();
       statusText.textContent = "Audio stopped.";
     });
 
@@ -490,11 +304,8 @@
       for (let i = 0; i < words.length; i++) {
         const testLine = line + words[i] + " ";
         if (ctx.measureText(testLine).width > maxWidth && i > 0) {
-          lines.push(line.trim());
-          line = words[i] + " ";
-        } else {
-          line = testLine;
-        }
+          lines.push(line.trim()); line = words[i] + " ";
+        } else { line = testLine; }
       }
       if (line.trim()) lines.push(line.trim());
       const startY = y - ((lines.length - 1) * lineHeight) / 2;
@@ -507,147 +318,91 @@
       ctx.fillStyle = "rgba(255, 255, 255, 0.78)";
       ctx.strokeStyle = "rgba(0, 0, 0, 0.7)";
       ctx.lineWidth = 7;
-
-      let x = canvas.width * 0.5;
-      let y = 240;
+      let x = canvas.width * 0.5, y = 240;
       ctx.textAlign = "center";
-
-      if (zone === "top-right-safe") {
-        x = canvas.width - 210;
-        y = 265;
-        ctx.textAlign = "right";
-      } else if (zone === "bottom-left-safe") {
-        x = 76;
-        y = 1465;
-        ctx.textAlign = "left";
-      }
-
+      if (zone === "top-right-safe") { x = canvas.width - 210; y = 265; ctx.textAlign = "right"; }
+      else if (zone === "bottom-left-safe") { x = 76; y = 1465; ctx.textAlign = "left"; }
       ctx.strokeText(text, x, y);
       ctx.fillText(text, x, y);
       ctx.restore();
     }
 
     function drawFrame(timeMs) {
-      const w = canvas.width;
-      const h = canvas.height;
-      const t = timeMs * 0.001;
-      const mode = styleModeEl.value;
-
+      const w = canvas.width, h = canvas.height, t = timeMs * 0.001, mode = styleModeEl.value;
       const bg = ctx.createRadialGradient(w * 0.5, h * 0.42, 80, w * 0.5, h * 0.5, h * 0.75);
-      bg.addColorStop(0, "#1a1e29");
-      bg.addColorStop(1, "#050609");
-      ctx.fillStyle = bg;
-      ctx.fillRect(0, 0, w, h);
+      bg.addColorStop(0, "#1a1e29"); bg.addColorStop(1, "#050609");
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
 
       ctx.save();
-      ctx.strokeStyle = "rgba(255,255,255,0.06)";
-      ctx.lineWidth = 2;
+      ctx.strokeStyle = "rgba(255,255,255,0.06)"; ctx.lineWidth = 2;
       for (let i = -8; i <= 8; i++) {
-        ctx.beginPath();
-        ctx.moveTo(w * 0.5 + i * 110, h * 0.62);
-        ctx.lineTo(w * 0.5 + i * 210, h * 0.92);
-        ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(w * 0.5 + i * 110, h * 0.62); ctx.lineTo(w * 0.5 + i * 210, h * 0.92); ctx.stroke();
       }
       ctx.restore();
 
-      if (mode === "clay3d") {
-        const bob = Math.sin(t * 2.2) * 26;
-        const g = ctx.createRadialGradient(w * 0.42, h * 0.44 + bob, 30, w * 0.5, h * 0.48 + bob, 290);
-        g.addColorStop(0, "#f3f4f6");
-        g.addColorStop(0.5, "#6b7280");
-        g.addColorStop(1, "#111827");
-        ctx.fillStyle = g;
-        ctx.beginPath();
-        ctx.arc(w * 0.5, h * 0.48 + bob, 240, 0, Math.PI * 2);
-        ctx.fill();
-      } else if (mode === "iso3d") {
-        const shift = Math.sin(t * 1.4) * 18;
+      if (mode === "ref3d") {
+        const pulse = Math.sin(t * 2.0) * 18;
         ctx.save();
-        ctx.strokeStyle = "rgba(255,255,255,0.22)";
-        ctx.lineWidth = 5;
-        for (let i = -5; i <= 5; i++) {
+        for (let r = 4; r >= 1; r--) {
+          ctx.strokeStyle = `rgba(212, 175, 55, ${0.08 * r})`;
+          ctx.lineWidth = 6;
           ctx.beginPath();
-          ctx.moveTo(w * 0.5 + i * 100 + shift, h * 0.40);
-          ctx.lineTo(w * 0.5 + i * 100 - 260 + shift, h * 0.64);
+          ctx.arc(w * 0.5, h * 0.46, r * 72 + pulse, 0, Math.PI * 2);
           ctx.stroke();
         }
-        ctx.fillStyle = "#e5e7eb";
+        ctx.fillStyle = "rgba(248, 250, 252, 0.92)";
         ctx.beginPath();
-        ctx.arc(w * 0.5 + shift, h * 0.48, 36, 0, Math.PI * 2);
+        ctx.arc(w * 0.5, h * 0.46 + pulse * 0.4, 54, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
-      } else if (mode === "type3d") {
-        ctx.save();
-        ctx.font = "900 102px system-ui, sans-serif";
-        ctx.textAlign = "center";
+      } else if (mode === "iso3d") {
+        const shift = Math.sin(t * 1.4) * 18;
+        ctx.save(); ctx.strokeStyle = "rgba(255,255,255,0.22)"; ctx.lineWidth = 5;
+        for (let i = -5; i <= 5; i++) {
+          ctx.beginPath(); ctx.moveTo(w * 0.5 + i * 100 + shift, h * 0.40); ctx.lineTo(w * 0.5 + i * 100 - 260 + shift, h * 0.64); ctx.stroke();
+        }
+        ctx.fillStyle = "#e5e7eb"; ctx.beginPath(); ctx.arc(w * 0.5 + shift, h * 0.48, 36, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+      } else if (mode === "doodle") {
+        const sway = Math.sin(t * 2) * 8;
+        ctx.save(); ctx.strokeStyle = "#f9fafb"; ctx.lineWidth = 14; ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.arc(w * 0.5 + sway, h * 0.40, 74, 0, Math.PI * 2);
+        ctx.moveTo(w * 0.5 + sway, h * 0.40 + 74); ctx.lineTo(w * 0.5, h * 0.60);
+        ctx.moveTo(w * 0.5 - 120, h * 0.50); ctx.lineTo(w * 0.5 + sway * 0.5, h * 0.47); ctx.lineTo(w * 0.5 + 120, h * 0.50);
+        ctx.moveTo(w * 0.5, h * 0.60); ctx.lineTo(w * 0.5 - 80, h * 0.72);
+        ctx.moveTo(w * 0.5, h * 0.60); ctx.lineTo(w * 0.5 + 80, h * 0.72);
+        ctx.stroke(); ctx.restore();
+      } else {
+        ctx.save(); ctx.font = "900 102px system-ui, sans-serif"; ctx.textAlign = "center";
         const pulse = Math.sin(t * 2.4) * 6;
         for (let d = 18; d >= 1; d--) {
           ctx.fillStyle = d === 1 ? "#ffffff" : "rgba(255,255,255,0.08)";
           ctx.fillText("QUIET POWER", w * 0.5 - d, h * 0.46 + d + pulse);
         }
         ctx.restore();
-      } else {
-        const sway = Math.sin(t * 2) * 8;
-        ctx.save();
-        ctx.strokeStyle = "#f9fafb";
-        ctx.lineWidth = 14;
-        ctx.lineCap = "round";
-        ctx.beginPath();
-        ctx.arc(w * 0.5 + sway, h * 0.40, 74, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.moveTo(w * 0.5 + sway, h * 0.40 + 74);
-        ctx.lineTo(w * 0.5, h * 0.60);
-        ctx.moveTo(w * 0.5 - 120, h * 0.50);
-        ctx.lineTo(w * 0.5 + sway * 0.5, h * 0.47);
-        ctx.lineTo(w * 0.5 + 120, h * 0.50);
-        ctx.moveTo(w * 0.5, h * 0.60);
-        ctx.lineTo(w * 0.5 - 80, h * 0.72);
-        ctx.moveTo(w * 0.5, h * 0.60);
-        ctx.lineTo(w * 0.5 + 80, h * 0.72);
-        ctx.stroke();
-        ctx.restore();
       }
 
       const caption = hookInput.value.trim();
       if (caption) {
-        ctx.save();
-        ctx.font = "800 56px system-ui, sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillStyle = "#ffffff";
-        ctx.strokeStyle = "rgba(0,0,0,0.65)";
-        ctx.lineWidth = 10;
-        wrapText(caption, w * 0.5, h * 0.78, w - 160, 70);
-        ctx.restore();
+        ctx.save(); ctx.font = "800 56px system-ui, sans-serif"; ctx.textAlign = "center";
+        ctx.fillStyle = "#ffffff"; ctx.strokeStyle = "rgba(0,0,0,0.65)"; ctx.lineWidth = 10;
+        wrapText(caption, w * 0.5, h * 0.78, w - 160, 70); ctx.restore();
       }
-
       drawSafeWatermark(handleInputEl.value || "@quietpowerdaily022", watermarkPosEl.value);
     }
 
     function startPreview() {
       if (animId) cancelAnimationFrame(animId);
-      const loop = (now) => {
-        drawFrame(now);
-        animId = requestAnimationFrame(loop);
-      };
+      const loop = (now) => { drawFrame(now); animId = requestAnimationFrame(loop); };
       animId = requestAnimationFrame(loop);
     }
 
-    voicePresetEl.addEventListener("change", () => {
-      voiceBadge.textContent = voicePresetEl.value;
-    });
-
+    voicePresetEl.addEventListener("change", () => { voiceBadge.textContent = voicePresetEl.value; });
     document.getElementById("useInVideoBtn").addEventListener("click", () => {
       hookInput.value = scriptInput.value.trim();
-      statusText.textContent = hookInput.value
-        ? "Script sent to Video Builder."
-        : "Enter a script first.";
+      statusText.textContent = hookInput.value ? "Script sent to Video Builder." : "Enter a script first.";
     });
-
-    document.getElementById("previewBtn").addEventListener("click", () => {
-      statusText.textContent = "Preview running.";
-      startPreview();
-    });
+    document.getElementById("previewBtn").addEventListener("click", () => { statusText.textContent = "Preview running."; startPreview(); });
 
     document.getElementById("exportBtn").addEventListener("click", () => {
       const durationSec = Math.max(5, Math.min(60, Number(durationInput.value) || 18));
@@ -659,19 +414,14 @@
       if (uploadedAudioBuffer) {
         const src = ac.createBufferSource();
         src.buffer = uploadedAudioBuffer;
-        src.connect(dest);
-        src.connect(ac.destination);
+        src.connect(dest); src.connect(ac.destination);
         src.start(0);
         stopAudio = () => { try { src.stop(); } catch (_) {} };
       } else {
-        // Subtle dark ambient drone so exported WebM always carries a valid audio track
         const osc = ac.createOscillator();
         const gain = ac.createGain();
-        osc.type = "sine";
-        osc.frequency.value = 65;
-        gain.gain.value = 0.08;
-        osc.connect(gain);
-        gain.connect(dest);
+        osc.type = "sine"; osc.frequency.value = 110; gain.gain.value = 0.14;
+        osc.connect(gain); gain.connect(dest); gain.connect(ac.destination);
         osc.start();
         stopAudio = () => { try { osc.stop(); } catch (_) {} };
       }
@@ -680,39 +430,29 @@
         ...videoStream.getVideoTracks(),
         ...dest.stream.getAudioTracks()
       ]);
-
-      const mimeOptions = [
-        "video/webm;codecs=vp9,opus",
-        "video/webm;codecs=vp8,opus",
-        "video/webm"
-      ];
+      const mimeOptions = ["video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"];
       const mimeType = mimeOptions.find(m => MediaRecorder.isTypeSupported(m)) || "";
       const recorder = new MediaRecorder(combinedStream, mimeType ? { mimeType } : undefined);
       const chunks = [];
-
       recorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
       recorder.onstop = () => {
         stopAudio();
         const blob = new Blob(chunks, { type: "video/webm" });
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
-        a.href = url;
-        a.download = `quiet-power-${styleModeEl.value}-${APP_VERSION}.webm`;
-        a.click();
+        a.href = url; a.download = `quiet-power-${styleModeEl.value}-${APP_VERSION}.webm`; a.click();
         URL.revokeObjectURL(url);
-        statusText.textContent = "Export complete (video + audio .webm downloaded).";
+        statusText.textContent = "Export complete (.webm with audio).";
       };
-
       statusText.textContent = `Recording ${durationSec}s WebM with audio...`;
       startPreview();
       recorder.start();
       setTimeout(() => recorder.stop(), durationSec * 1000);
     });
 
-    [styleModeEl, watermarkPosEl, handleInputEl, hookInput].forEach((el) =>
+    [styleModeEl, watermarkPosEl, handleInputEl, hookInput].forEach(el =>
       el.addEventListener("input", () => drawFrame(performance.now()))
     );
-
     startPreview();
   </script>
 </body>
