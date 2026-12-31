@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Quiet Power Studio (v3.2)</title>
+  <title>Quiet Power Studio (v3.3)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&family=Noto+Sans+Devanagari:wght@700;800;900&display=swap" rel="stylesheet" />
@@ -591,7 +591,7 @@
       <div class="brand-dot"></div>
       <div class="brand">Quiet Power Studio</div>
     </div>
-    <div id="versionBadge" class="version-badge">v3.2</div>
+    <div id="versionBadge" class="version-badge">v3.3</div>
   </header>
 
   <nav class="hub-nav-wrap" aria-label="Studio Switcher">
@@ -909,6 +909,7 @@
           <div class="btn-row">
             <button id="s3d_generateVoiceBtn" class="s3d-gold-btn" type="button">Generate Voice (API)</button>
             <button id="s3d_useScriptBtn" class="primary" type="button">Use Script as Captions</button>
+            <button id="s3d_viralBurstBtn" type="button">2–4 Word Viral Hook Bursts</button>
           </div>
 
           <div class="audio-box">
@@ -960,6 +961,7 @@
             <div>
               <label for="s3d_captionStyleSelect">Caption Style</label>
               <select id="s3d_captionStyleSelect">
+                <option value="viral-burst">Giant 2–4 Word Viral Hook (Anti-Swipe)</option>
                 <option value="karaoke">Karaoke Word-Pop (Viral 1M Style)</option>
                 <option value="cinema-card">Glass Hook Card (Top Neon Accent)</option>
                 <option value="story-bottom">Storytelling Bold Subtitles (Lower-Mid)</option>
@@ -1002,6 +1004,7 @@
               <select id="s3d_subCtaSelect">
                 <option value="after-hook">After Loop Connects (Scene 2 — Best)</option>
                 <option value="mid-scene">Mid-Video (Scene 3)</option>
+                <option value="end-closer">Psychological Closer (Final Scene)</option>
                 <option value="off">Off</option>
               </select>
             </div>
@@ -1012,6 +1015,14 @@
           </div>
 
           <div class="s3d-toggle-row">
+            <label class="s3d-check-label">
+              <input id="s3d_autoTrimSilence" type="checkbox" checked />
+              <span>Auto-Trim 0:00 Audio Silence</span>
+            </label>
+            <label class="s3d-check-label">
+              <input id="s3d_hookBoost" type="checkbox" checked />
+              <span>0:00 Thumb-Stop Hook Zoom &amp; Bright Flash</span>
+            </label>
             <label class="s3d-check-label">
               <input id="s3d_showImpactShake" type="checkbox" checked />
               <span>Scene Cut Zoom Punch &amp; Flash</span>
@@ -2774,7 +2785,7 @@
     (function () {
       "use strict";
 
-      const STUDIO_HUB_VERSION = "v3.2";
+      const STUDIO_HUB_VERSION = "v3.3";
       const LOGICAL_W = 1080;
       const LOGICAL_H = 1920;
       const EXPORT_FPS = 24;
@@ -2851,6 +2862,8 @@
       const loopModeEl = document.getElementById("s3d_loopModeSelect");
       const subCtaEl = document.getElementById("s3d_subCtaSelect");
       const handleInputEl = document.getElementById("s3d_handleInput");
+      const autoTrimSilenceEl = document.getElementById("s3d_autoTrimSilence");
+      const showHookBoostEl = document.getElementById("s3d_hookBoost");
       const showImpactShakeEl = document.getElementById("s3d_showImpactShake");
       const showParticlesEl = document.getElementById("s3d_showParticles");
       const resBadge = document.getElementById("s3d_resBadge");
@@ -2864,6 +2877,7 @@
       const progressBar = document.getElementById("s3d_progressBar");
       const generateVoiceBtn = document.getElementById("s3d_generateVoiceBtn");
       const useScriptBtn = document.getElementById("s3d_useScriptBtn");
+      const viralBurstBtn = document.getElementById("s3d_viralBurstBtn");
       const playPreviewBtn = document.getElementById("s3d_playPreviewBtn");
       const stopPreviewBtn = document.getElementById("s3d_stopPreviewBtn");
       const exportBtn = document.getElementById("s3d_exportBtn");
@@ -2875,6 +2889,8 @@
       let renderScale = 720 / LOGICAL_W;
       let audioCtx = null;
       let decodedAudioBuffer = null;
+      let trimmedAudioBuffer = null;
+      let trimmedLeadSec = 0;
       let mediaElemSource = null;
       let hasAttachedAudio = false;
       let audioBlobUrl = null;
@@ -3023,6 +3039,78 @@
         return await offline.startRendering();
       }
 
+      function trimLeadingSilence(ac, buffer) {
+        try {
+          if (!buffer || buffer.length < buffer.sampleRate * 0.5) {
+            return { buffer, leadSec: 0 };
+          }
+          const sr = buffer.sampleRate;
+          const threshold = 0.014;
+          const maxTrim = Math.min(buffer.length - Math.floor(sr * 0.5), Math.floor(sr * 1.5));
+          let firstLoud = 0;
+          let found = false;
+          const channels = [];
+          for (let ch = 0; ch < buffer.numberOfChannels; ch++) channels.push(buffer.getChannelData(ch));
+
+          for (let i = 0; i < maxTrim; i++) {
+            for (let ch = 0; ch < channels.length; ch++) {
+              if (Math.abs(channels[ch][i]) >= threshold) {
+                firstLoud = i;
+                found = true;
+                break;
+              }
+            }
+            if (found) break;
+          }
+          if (!found) return { buffer, leadSec: 0 };
+
+          // Keep a clean 15ms pre-roll so the first consonant is never clipped
+          const startSample = Math.max(0, firstLoud - Math.floor(sr * 0.015));
+          if (startSample < Math.floor(sr * 0.02)) return { buffer, leadSec: 0 };
+
+          const newLen = buffer.length - startSample;
+          const out = ac.createBuffer(buffer.numberOfChannels, newLen, sr);
+          const fadeSamples = Math.min(Math.floor(sr * 0.005), newLen);
+          for (let ch = 0; ch < buffer.numberOfChannels; ch++) {
+            const srcData = channels[ch].subarray(startSample);
+            const dstData = out.getChannelData(ch);
+            dstData.set(srcData);
+            for (let f = 0; f < fadeSamples; f++) {
+              dstData[f] *= (f / fadeSamples);
+            }
+          }
+          return { buffer: out, leadSec: startSample / sr };
+        } catch (_) {
+          return { buffer, leadSec: 0 };
+        }
+      }
+
+      function getActiveAudioBuffer() {
+        if (autoTrimSilenceEl && autoTrimSilenceEl.checked && trimmedAudioBuffer) {
+          return trimmedAudioBuffer;
+        }
+        return decodedAudioBuffer;
+      }
+
+      function syncAudioDurationAndBadge(prefixLabel) {
+        const activeBuf = getActiveAudioBuffer();
+        if (!activeBuf) return;
+        const sec = Math.min(60, Math.max(4, Math.ceil(activeBuf.duration)));
+        durationInput.value = sec;
+        const isTrimmed = Boolean(autoTrimSilenceEl && autoTrimSilenceEl.checked && trimmedLeadSec >= 0.02);
+        const trimNote = isTrimmed ? ` • -${trimmedLeadSec.toFixed(2)}s gap trimmed` : "";
+        updateAudioBadge(`Voice Ready • ${activeBuf.duration.toFixed(1)}s${isTrimmed ? " (0:00 Hit)" : ""}`, true);
+        if (prefixLabel) {
+          statusText.textContent = `${prefixLabel} (${activeBuf.duration.toFixed(1)}s${trimNote}) — ready to export 3D!`;
+        }
+      }
+
+      if (autoTrimSilenceEl) {
+        autoTrimSilenceEl.addEventListener("change", () => {
+          if (decodedAudioBuffer) syncAudioDurationAndBadge("Voice timing updated");
+        });
+      }
+
       async function loadAudioBlob(blob, label, ext = "mp3") {
         if (audioBlobUrl) URL.revokeObjectURL(audioBlobUrl);
         audioBlobUrl = URL.createObjectURL(blob);
@@ -3035,12 +3123,14 @@
           const ac = getAudioContext();
           const arr = await blob.arrayBuffer();
           decodedAudioBuffer = await ac.decodeAudioData(arr);
-          const sec = Math.min(60, Math.max(4, Math.ceil(decodedAudioBuffer.duration)));
-          durationInput.value = sec;
-          updateAudioBadge(`Voice Ready • ${decodedAudioBuffer.duration.toFixed(1)}s`, true);
-          statusText.textContent = `${label} (${decodedAudioBuffer.duration.toFixed(1)}s) — ready to export 3D!`;
+          const trimmed = trimLeadingSilence(ac, decodedAudioBuffer);
+          trimmedAudioBuffer = trimmed.buffer;
+          trimmedLeadSec = trimmed.leadSec;
+          syncAudioDurationAndBadge(label);
         } catch (err) {
           decodedAudioBuffer = null;
+          trimmedAudioBuffer = null;
+          trimmedLeadSec = 0;
           audioPlayer.onloadedmetadata = () => {
             if (Number.isFinite(audioPlayer.duration) && audioPlayer.duration > 0) {
               durationInput.value = Math.min(60, Math.max(4, Math.ceil(audioPlayer.duration)));
@@ -3162,6 +3252,50 @@
         captionsInput.value = scenes.join("\n");
         statusText.textContent = `Split into ${scenes.length} 3D camera scene${scenes.length > 1 ? "s" : ""}.`;
       });
+
+      function splitIntoViralBursts(raw) {
+        const sentences = splitIntoScenes(raw);
+        if (!sentences.length) return [];
+        const bursts = [];
+        sentences.forEach((sent, sIdx) => {
+          const tone = detect3DTone(sent, sIdx, sentences.length);
+          const clean = stripToneTag(sent);
+          // Split first on strong pauses (commas, em-dashes, colons)
+          const clauses = clean.split(/(?<=[,—–;:])\s+/).map(c => c.trim()).filter(Boolean);
+          clauses.forEach((clause) => {
+            const words = clause.split(/\s+/).filter(Boolean);
+            if (words.length <= 4) {
+              bursts.push(`[${tone}] ${words.join(" ")}`);
+              return;
+            }
+            let i = 0;
+            while (i < words.length) {
+              const rem = words.length - i;
+              let take = 3;
+              if (rem <= 4) take = rem;
+              else if (rem === 5) take = 2; // 2 + 3 beats 3 + 2 or 4 + 1
+              else if (rem === 6) take = 3;
+              else take = 3;
+              bursts.push(`[${tone}] ${words.slice(i, i + take).join(" ")}`);
+              i += take;
+            }
+          });
+        });
+        return bursts;
+      }
+
+      if (viralBurstBtn) {
+        viralBurstBtn.addEventListener("click", () => {
+          const bursts = splitIntoViralBursts(scriptInput.value);
+          if (!bursts.length) {
+            statusText.textContent = "Write or paste a script first.";
+            return;
+          }
+          captionsInput.value = bursts.join("\n");
+          captionStyleEl.value = "viral-burst";
+          statusText.textContent = `Split into ${bursts.length} rapid 2–4 word viral hook bursts!`;
+        });
+      }
 
       function getScenes() {
         const raw = captionsInput.value.trim();
@@ -3792,6 +3926,12 @@
         const selected = worldSelectEl.value;
         if (selected !== "auto-director") return selected;
         if (totalScenes <= 1) return "commander-3d";
+        if (totalScenes >= 6) {
+          if (sceneIdx <= 1) return tone === "red" ? "duel-3d" : "commander-3d";
+          if (sceneIdx >= totalScenes - 2) return tone === "gold" ? "chess-king" : "commander-3d";
+          const cycle = ["duel-3d", "mind-vault", "commander-3d", "chess-king"];
+          return cycle[Math.floor(sceneIdx / 2) % cycle.length];
+        }
         if (sceneIdx === 0) return tone === "red" ? "duel-3d" : "commander-3d";
         if (sceneIdx === totalScenes - 1) return tone === "gold" ? "chess-king" : "commander-3d";
         const cycle = ["commander-3d", "mind-vault", "duel-3d", "chess-king"];
@@ -3983,6 +4123,23 @@
           else if (activeWorld === "duel-3d" && tone === "red") lookX = -0.35;
         }
 
+        // 0:00 Thumb-Stop Hook Zoom & Bright Spotlight Opening
+        const hookActive = Boolean(showHookBoostEl && showHookBoostEl.checked && t < 1.55);
+        if (hookActive) {
+          const hookEase = Math.pow(Math.max(0, 1 - t / 1.55), 2.1);
+          camZ -= hookEase * 1.45;
+          camY -= hookEase * 0.20;
+          keySpot.intensity = 2.5 + hookEase * 1.65;
+          accentLight.intensity = 3.3 + hookEase * 1.95;
+          rimLight.intensity = 4.2 + hookEase * 1.85;
+          renderer.toneMappingExposure = 1.28 + hookEase * 0.24;
+        } else {
+          keySpot.intensity = 2.5;
+          accentLight.intensity = 3.3;
+          rimLight.intensity = 4.2;
+          renderer.toneMappingExposure = 1.28;
+        }
+
         if (showImpactShakeEl.checked && sceneElapsed < 0.22) {
           const punch = 1 - (sceneElapsed / 0.22);
           camZ -= punch * 0.42;
@@ -4032,7 +4189,7 @@
         return lines;
       }
 
-      function drawViralCaptions(rawText, sceneProg, tone) {
+      function drawViralCaptions(rawText, sceneProg, tone, sceneElapsed = 1) {
         const display = stripToneTag(rawText);
         if (!display) return;
         const style = captionStyleEl.value;
@@ -4044,7 +4201,65 @@
         compCtx.save();
         compCtx.textBaseline = "middle";
 
-        if (style === "cinema-card") {
+        if (style === "viral-burst") {
+          const burstText = display.toUpperCase();
+          const burstWords = burstText.split(/\s+/).filter(Boolean);
+          const fontSize = burstText.length <= 16 ? 94 : (burstText.length <= 28 ? 78 : (burstText.length <= 44 ? 66 : 56));
+          const lineH = fontSize * 1.18;
+          compCtx.font = `900 ${fontSize}px ${fontFamily}`;
+          const maxW = LOGICAL_W - 120;
+          const lines = wrapWords(compCtx, burstWords, maxW);
+          const totalH = (lines.length - 1) * lineH;
+          const centerY = 468;
+
+          // Snappy spring pop-in during the first 150ms of each burst
+          let burstScale = 1;
+          if (sceneElapsed < 0.15) {
+            const p = sceneElapsed / 0.15;
+            burstScale = 0.84 + Math.sin(p * Math.PI * 0.72) * 0.22;
+          }
+
+          compCtx.translate(LOGICAL_W * 0.5, centerY);
+          compCtx.scale(burstScale, burstScale);
+          compCtx.translate(-LOGICAL_W * 0.5, -centerY);
+
+          compCtx.textAlign = "left";
+          compCtx.lineJoin = "round";
+          const spaceW = compCtx.measureText(" ").width;
+
+          lines.forEach((lineWords, li) => {
+            const y = centerY - totalH * 0.5 + li * lineH;
+            const widths = lineWords.map(w => compCtx.measureText(w.text).width);
+            const totalLineW = widths.reduce((a, b) => a + b, 0) + spaceW * Math.max(0, lineWords.length - 1);
+            let x = (LOGICAL_W - totalLineW) * 0.5;
+
+            lineWords.forEach((wObj, wi) => {
+              const isActive = (wObj.idx === activeWordIdx);
+              const wW = widths[wi];
+
+              compCtx.save();
+              if (isActive) {
+                compCtx.translate(x + wW * 0.5, y);
+                compCtx.scale(1.11, 1.11);
+                compCtx.translate(-(x + wW * 0.5), -y);
+                compCtx.shadowColor = pal.hex;
+                compCtx.shadowBlur = 24;
+              }
+              compCtx.lineWidth = 18;
+              compCtx.strokeStyle = "rgba(0, 0, 0, 0.96)";
+              compCtx.strokeText(wObj.text, x, y + 6);
+              compCtx.strokeText(wObj.text, x, y);
+
+              compCtx.fillStyle = isActive
+                ? (tone === "red" ? "#ff4d5a" : (tone === "green" ? "#4ade80" : "#facc15"))
+                : "#ffffff";
+              compCtx.fillText(wObj.text, x, y);
+              compCtx.restore();
+
+              x += wW + spaceW;
+            });
+          });
+        } else if (style === "cinema-card") {
           const cardX = 56;
           const cardW = LOGICAL_W - 112;
           const cardY = 290;
@@ -4158,7 +4373,7 @@
         compCtx.restore();
       }
 
-      function drawCinematicVignetteAndBar(overallProgress, sceneElapsed, tone) {
+      function drawCinematicVignetteAndBar(overallProgress, sceneElapsed, tone, wrappedSec = 10) {
         const vig = compCtx.createRadialGradient(
           LOGICAL_W * 0.5, LOGICAL_H * 0.5, 420,
           LOGICAL_W * 0.5, LOGICAL_H * 0.5, 1180
@@ -4168,6 +4383,23 @@
         compCtx.fillStyle = vig;
         compCtx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
 
+        // Bright 0:00 opening spotlight glow so Frame 0 pops brightly in Shorts feed
+        if (showHookBoostEl && showHookBoostEl.checked && wrappedSec < 1.1) {
+          const hp = Math.pow(1 - wrappedSec / 1.1, 2);
+          const pal = PALETTES[tone] || PALETTES.gold;
+          const aura = compCtx.createRadialGradient(
+            LOGICAL_W * 0.5, LOGICAL_H * 0.48, 30,
+            LOGICAL_W * 0.5, LOGICAL_H * 0.48, 620
+          );
+          aura.addColorStop(0, pal.glow);
+          aura.addColorStop(1, "rgba(0,0,0,0)");
+          compCtx.save();
+          compCtx.globalAlpha = hp * 0.55;
+          compCtx.fillStyle = aura;
+          compCtx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+          compCtx.restore();
+        }
+
         // Subtle scene-cut flash glow for viral pacing
         if (showImpactShakeEl.checked && sceneElapsed < 0.14) {
           const alpha = (1 - sceneElapsed / 0.14) * 0.14;
@@ -4176,18 +4408,37 @@
         }
       }
 
-      function drawLoopSafeSubscribe(targetCtx, ctaMode, sceneElapsed, sceneDur, sceneIdx, totalScenes, handleText, yPos) {
+      function drawLoopSafeSubscribe(targetCtx, ctaMode, sceneElapsed, sceneDur, sceneIdx, totalScenes, handleText, yPos, wrappedSec = 0, cycleSec = 0) {
       if (!ctaMode || ctaMode === "off") return;
-      let targetScene = totalScenes > 1 ? 1 : 0;
-      if (ctaMode === "mid-scene") {
-        targetScene = totalScenes >= 3 ? 2 : (totalScenes > 1 ? 1 : 0);
-      }
-      if (sceneIdx !== targetScene) return;
+      let localT = -1;
+      let showDur = 2.4;
 
-      const startDelay = totalScenes > 1 ? 0.16 : Math.min(2.2, sceneDur * 0.32);
-      const showDur = Math.min(2.7, Math.max(1.3, sceneDur - startDelay - 0.12));
-      const localT = sceneElapsed - startDelay;
-      if (localT < 0 || localT > showDur) return;
+      if (totalScenes >= 6 && cycleSec > 0) {
+        // Rapid 2–4 word viral burst mode: anchor smoothly by video timeline so bursts never cut off the pop-up
+        let winStart = Math.min(2.2, cycleSec * 0.20);
+        showDur = Math.min(2.5, cycleSec * 0.24);
+        if (ctaMode === "mid-scene") {
+          winStart = cycleSec * 0.45;
+        } else if (ctaMode === "end-closer") {
+          showDur = Math.min(2.4, cycleSec * 0.26);
+          winStart = Math.max(0.5, cycleSec - showDur - 0.12);
+        }
+        localT = wrappedSec - winStart;
+        if (localT < 0 || localT > showDur) return;
+      } else {
+        let targetScene = totalScenes > 1 ? 1 : 0;
+        if (ctaMode === "mid-scene") {
+          targetScene = totalScenes >= 3 ? 2 : (totalScenes > 1 ? 1 : 0);
+        } else if (ctaMode === "end-closer") {
+          targetScene = Math.max(0, totalScenes - 1);
+        }
+        if (sceneIdx !== targetScene) return;
+
+        const startDelay = totalScenes > 1 ? 0.16 : Math.min(2.2, sceneDur * 0.32);
+        showDur = Math.min(2.7, Math.max(1.1, sceneDur - startDelay - 0.12));
+        localT = sceneElapsed - startDelay;
+        if (localT < 0 || localT > showDur) return;
+      }
 
       const p = localT / showDur;
       let alpha = 1;
@@ -4380,12 +4631,12 @@
         }
 
         compCtx.setTransform(renderScale, 0, 0, renderScale, 0, 0);
-        drawCinematicVignetteAndBar(cycleSec > 0 ? wrapped / cycleSec : 0, sceneElapsed, tone);
+        drawCinematicVignetteAndBar(cycleSec > 0 ? wrapped / cycleSec : 0, sceneElapsed, tone, wrapped);
         draw3DWatermark(watermarkPosEl.value);
-        drawViralCaptions(text, sceneProg, tone);
+        drawViralCaptions(text, sceneProg, tone, sceneElapsed);
         if (subCtaEl) {
-          const subY = captionStyleEl.value === "story-bottom" ? 330 : 635;
-          drawLoopSafeSubscribe(compCtx, subCtaEl.value, sceneElapsed, secPerScene, sceneIdx, count, handleInputEl.value, subY);
+          const subY = captionStyleEl.value === "story-bottom" ? 330 : (captionStyleEl.value === "viral-burst" ? 655 : 635);
+          drawLoopSafeSubscribe(compCtx, subCtaEl.value, sceneElapsed, secPerScene, sceneIdx, count, handleInputEl.value, subY, wrapped, cycleSec);
         }
         compCtx.setTransform(1, 0, 0, 1, 0, 0);
       }
@@ -4412,11 +4663,12 @@
           try { activeAudioSource.stop(); } catch (_) {}
           activeAudioSource = null;
         }
-        if (decodedAudioBuffer) {
+        const activeBuf = getActiveAudioBuffer();
+        if (activeBuf) {
           const src = ac.createBufferSource();
-          src.buffer = decodedAudioBuffer;
+          src.buffer = activeBuf;
           src.connect(ac.destination);
-          src.start(0, 0, Math.min(decodedAudioBuffer.duration, cycleSec));
+          src.start(0, 0, Math.min(activeBuf.duration, cycleSec));
           activeAudioSource = src;
         } else if (hasAttachedAudio && audioPlayer.src) {
           audioPlayer.currentTime = 0;
@@ -4483,10 +4735,13 @@
         exportBtn.disabled = locked;
         playPreviewBtn.disabled = locked;
         useScriptBtn.disabled = locked;
+        if (viralBurstBtn) viralBurstBtn.disabled = locked;
         resSelectEl.disabled = locked;
         engineSelectEl.disabled = locked;
         loopModeEl.disabled = locked;
         if (subCtaEl) subCtaEl.disabled = locked;
+        if (autoTrimSilenceEl) autoTrimSilenceEl.disabled = locked;
+        if (showHookBoostEl) showHookBoostEl.disabled = locked;
         worldSelectEl.disabled = locked;
         cameraSelectEl.disabled = locked;
       }
@@ -4681,9 +4936,10 @@
         }
         if (!videoConfig) throw new Error("No supported H.264 encoder found");
 
+        const activeAudioBuf = getActiveAudioBuffer();
         let audioConfig = null;
         let muxerAudioCodec = null;
-        const wantsAudio = Boolean(decodedAudioBuffer);
+        const wantsAudio = Boolean(activeAudioBuf);
         if (typeof AudioEncoder !== "undefined" && typeof AudioData !== "undefined") {
           const cands = [
             { codec: "mp4a.40.2", muxerCodec: "aac", sampleRate: 48000, numberOfChannels: 2, bitrate: 128000 },
@@ -4769,7 +5025,7 @@
         if (audioEncoder) {
           statusText.textContent = "Encoding 3D audio track...";
           progressBar.style.width = "92%";
-          const rendered = await renderAudio48kStereo(decodedAudioBuffer, cycleSec, repeatCount);
+          const rendered = await renderAudio48kStereo(activeAudioBuf, cycleSec, repeatCount);
           const sampleRate = rendered.sampleRate;
           const ch0 = rendered.getChannelData(0);
           const ch1 = rendered.getChannelData(1);
@@ -4827,7 +5083,8 @@
         let usedAudioMode = "silent";
         let stopExportAudio = () => {};
 
-        if (decodedAudioBuffer) {
+        const activeWebmBuf = getActiveAudioBuffer();
+        if (activeWebmBuf) {
           const gain = ac.createGain();
           gain.gain.value = 1.0;
           gain.connect(dest);
@@ -4836,9 +5093,9 @@
           const baseNow = ac.currentTime + 0.02;
           for (let k = 0; k < repeatCount; k++) {
             const src = ac.createBufferSource();
-            src.buffer = decodedAudioBuffer;
+            src.buffer = activeWebmBuf;
             src.connect(gain);
-            src.start(baseNow + k * cycleSec, 0, Math.min(decodedAudioBuffer.duration, cycleSec));
+            src.start(baseNow + k * cycleSec, 0, Math.min(activeWebmBuf.duration, cycleSec));
             sources.push(src);
           }
           usedAudioMode = "voiceover";
