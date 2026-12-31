@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Quiet Power Studio (v3.3)</title>
+  <title>Quiet Power Studio (v3.4)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&family=Noto+Sans+Devanagari:wght@700;800;900&display=swap" rel="stylesheet" />
@@ -591,7 +591,7 @@
       <div class="brand-dot"></div>
       <div class="brand">Quiet Power Studio</div>
     </div>
-    <div id="versionBadge" class="version-badge">v3.3</div>
+    <div id="versionBadge" class="version-badge">v3.4</div>
   </header>
 
   <nav class="hub-nav-wrap" aria-label="Studio Switcher">
@@ -706,7 +706,7 @@
           </div>
           <div>
             <label for="durationInput">Duration (Seconds)</label>
-            <input id="durationInput" type="number" min="4" max="60" value="16" />
+            <input id="durationInput" type="number" min="2" max="60" step="0.1" value="16" />
           </div>
         </div>
 
@@ -902,7 +902,7 @@
             </div>
             <div>
               <label for="s3d_durationInput">Duration (Seconds)</label>
-              <input id="s3d_durationInput" type="number" min="4" max="60" value="16" />
+              <input id="s3d_durationInput" type="number" min="2" max="60" step="0.1" value="16" />
             </div>
           </div>
 
@@ -1077,6 +1077,610 @@
     </main>
   </div>
 
+  <!-- EXACT AUDIO-VIDEO SYNC ENGINE (v3.4) -->
+  <script id="qpsAudioSyncEngine">
+    (function () {
+      "use strict";
+
+      const envelopeCache = new WeakMap();
+
+      function normalizeWord(w) {
+        const s = (w || "").toLowerCase();
+        try {
+          return s.replace(/[^\p{L}\p{N}]+/gu, "");
+        } catch (_) {
+          return s.replace(/[^a-z0-9\u0900-\u097F]+/g, "");
+        }
+      }
+
+      function isCoreChar(ch) {
+        if (!ch) return false;
+        try {
+          return /[\p{L}\p{N}]/u.test(ch);
+        } catch (_) {
+          return /[a-zA-Z0-9\u0900-\u097F]/.test(ch);
+        }
+      }
+
+      function base64ToUint8(b64) {
+        const binary = atob(b64);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+        return bytes;
+      }
+
+      function parseElevenLabsAlignment(alignment) {
+        if (!alignment || !Array.isArray(alignment.characters)) return [];
+        const chars = alignment.characters;
+        const starts = alignment.character_start_times_seconds || [];
+        const ends = alignment.character_end_times_seconds || [];
+        const words = [];
+
+        let curText = "";
+        let rawStart = -1, rawEnd = -1;
+        let coreStart = -1, coreEnd = -1;
+
+        function flushWord() {
+          if (!curText) return;
+          const st = coreStart >= 0 ? coreStart : rawStart;
+          const en = coreEnd >= 0 ? coreEnd : rawEnd;
+          if (Number.isFinite(st) && Number.isFinite(en)) {
+            words.push({
+              text: curText,
+              norm: normalizeWord(curText),
+              start: Math.max(0, st),
+              end: Math.max(st, en)
+            });
+          }
+          curText = "";
+          rawStart = -1; rawEnd = -1;
+          coreStart = -1; coreEnd = -1;
+        }
+
+        for (let i = 0; i < chars.length; i++) {
+          const ch = chars[i];
+          const s = Number(starts[i]);
+          const e = Number(ends[i]);
+          if (!ch || /\s/.test(ch)) {
+            flushWord();
+            continue;
+          }
+          if (!curText) rawStart = Number.isFinite(s) ? s : rawEnd;
+          if (Number.isFinite(e)) rawEnd = e;
+          else if (Number.isFinite(s)) rawEnd = Math.max(rawEnd, s);
+
+          if (isCoreChar(ch)) {
+            if (coreStart < 0 && Number.isFinite(s)) coreStart = s;
+            if (Number.isFinite(e)) coreEnd = e;
+            else if (Number.isFinite(s)) coreEnd = Math.max(coreEnd, s);
+          }
+          curText += ch;
+        }
+        flushWord();
+        return words;
+      }
+
+      async function fetchElevenLabsWithTimestamps(voiceId, apiKey, text, voiceSettings) {
+        const payload = JSON.stringify({
+          text,
+          model_id: "eleven_multilingual_v2",
+          voice_settings: voiceSettings || { stability: 0.46, similarity_boost: 0.80 }
+        });
+        const headers = { "Content-Type": "application/json", "xi-api-key": apiKey };
+
+        // Primary: /with-timestamps for exact millisecond word alignment
+        try {
+          const tsRes = await fetch(
+            `https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voiceId)}/with-timestamps`,
+            { method: "POST", headers, body: payload }
+          );
+          if (tsRes.ok) {
+            const data = await tsRes.json();
+            if (data && data.audio_base64) {
+              const bytes = base64ToUint8(data.audio_base64);
+              const blob = new Blob([bytes], { type: "audio/mpeg" });
+              const rawAlign = data.alignment || data.normalized_alignment || null;
+              const wordTimings = parseElevenLabsAlignment(rawAlign);
+              return { blob, wordTimings: wordTimings.length ? wordTimings : null, exact: wordTimings.length > 0 };
+            }
+          }
+        } catch (_) {
+          // Graceful fallback to standard endpoint below
+        }
+
+        // Fallback: standard ElevenLabs TTS endpoint
+        const res = await fetch(
+          `https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voiceId)}`,
+          { method: "POST", headers, body: payload }
+        );
+        if (!res.ok) {
+          const errTxt = await res.text();
+          throw new Error(`ElevenLabs ${res.status}: ${errTxt.slice(0, 140)}`);
+        }
+        const blob = await res.blob();
+        return { blob, wordTimings: null, exact: false };
+      }
+
+      function trimAudioSilence(ac, buffer) {
+        try {
+          if (!buffer || buffer.length < buffer.sampleRate * 0.5) {
+            return { buffer, leadSec: 0, trailSec: 0 };
+          }
+          const sr = buffer.sampleRate;
+          const totalLen = buffer.length;
+          const leadThresh = 0.014;
+          const trailThresh = 0.010;
+          const maxLead = Math.min(totalLen - Math.floor(sr * 0.5), Math.floor(sr * 1.5));
+
+          const channels = [];
+          for (let ch = 0; ch < buffer.numberOfChannels; ch++) channels.push(buffer.getChannelData(ch));
+
+          let firstLoud = 0;
+          let foundStart = false;
+          for (let i = 0; i < maxLead; i++) {
+            for (let ch = 0; ch < channels.length; ch++) {
+              if (Math.abs(channels[ch][i]) >= leadThresh) {
+                firstLoud = i;
+                foundStart = true;
+                break;
+              }
+            }
+            if (foundStart) break;
+          }
+
+          let lastLoud = totalLen - 1;
+          let foundEnd = false;
+          const minEndScan = Math.max(firstLoud + Math.floor(sr * 0.4), totalLen - Math.floor(sr * 1.6));
+          for (let i = totalLen - 1; i >= minEndScan; i--) {
+            for (let ch = 0; ch < channels.length; ch++) {
+              if (Math.abs(channels[ch][i]) >= trailThresh) {
+                lastLoud = i;
+                foundEnd = true;
+                break;
+              }
+            }
+            if (foundEnd) break;
+          }
+
+          const startSample = foundStart ? Math.max(0, firstLoud - Math.floor(sr * 0.015)) : 0;
+          const endSample = foundEnd ? Math.min(totalLen, lastLoud + Math.floor(sr * 0.085)) : totalLen;
+
+          const trimmedLead = startSample >= Math.floor(sr * 0.02) ? startSample : 0;
+          const trimmedEnd = (totalLen - endSample) >= Math.floor(sr * 0.05) ? endSample : totalLen;
+
+          if (trimmedLead === 0 && trimmedEnd === totalLen) {
+            return { buffer, leadSec: 0, trailSec: 0 };
+          }
+          const newLen = trimmedEnd - trimmedLead;
+          if (newLen < Math.floor(sr * 0.5)) {
+            return { buffer, leadSec: 0, trailSec: 0 };
+          }
+
+          const out = ac.createBuffer(buffer.numberOfChannels, newLen, sr);
+          const fadeIn = Math.min(Math.floor(sr * 0.005), newLen);
+          const fadeOut = Math.min(Math.floor(sr * 0.012), newLen);
+          for (let ch = 0; ch < buffer.numberOfChannels; ch++) {
+            const srcData = channels[ch].subarray(trimmedLead, trimmedEnd);
+            const dstData = out.getChannelData(ch);
+            dstData.set(srcData);
+            for (let f = 0; f < fadeIn; f++) dstData[f] *= (f / fadeIn);
+            for (let f = 0; f < fadeOut; f++) dstData[newLen - 1 - f] *= (f / fadeOut);
+          }
+          return {
+            buffer: out,
+            leadSec: trimmedLead / sr,
+            trailSec: (totalLen - trimmedEnd) / sr
+          };
+        } catch (_) {
+          return { buffer, leadSec: 0, trailSec: 0 };
+        }
+      }
+
+      function analyzeAudioEnvelope(audioBuffer) {
+        if (!audioBuffer) return null;
+        if (envelopeCache.has(audioBuffer)) return envelopeCache.get(audioBuffer);
+        try {
+          const sr = audioBuffer.sampleRate;
+          const ch0 = audioBuffer.getChannelData(0);
+          const frameSec = 0.02;
+          const frameLen = Math.max(1, Math.floor(sr * frameSec));
+          const numFrames = Math.max(1, Math.floor(ch0.length / frameLen));
+          const rms = new Float32Array(numFrames);
+
+          for (let f = 0; f < numFrames; f++) {
+            let sum = 0;
+            const start = f * frameLen;
+            const end = Math.min(ch0.length, start + frameLen);
+            for (let i = start; i < end; i++) {
+              const v = ch0[i];
+              sum += v * v;
+            }
+            rms[f] = Math.sqrt(sum / Math.max(1, end - start));
+          }
+
+          const sorted = Array.from(rms).sort((a, b) => a - b);
+          const p90 = sorted[Math.floor(sorted.length * 0.90)] || 0.1;
+          const speechThresh = Math.max(0.012, p90 * 0.16);
+
+          const cumSpeech = new Float32Array(numFrames + 1);
+          for (let f = 0; f < numFrames; f++) {
+            cumSpeech[f + 1] = cumSpeech[f] + (rms[f] >= speechThresh ? 1.0 : 0.14);
+          }
+          const totalActivity = cumSpeech[numFrames] || 1;
+          for (let f = 0; f <= numFrames; f++) cumSpeech[f] /= totalActivity;
+
+          // Locate real silence valleys (>= 80ms) for clean scene-cut snapping
+          const valleys = [];
+          let inQuiet = false;
+          let qStart = 0;
+          for (let f = 0; f < numFrames; f++) {
+            const quiet = rms[f] < speechThresh;
+            if (quiet && !inQuiet) {
+              inQuiet = true;
+              qStart = f;
+            } else if (!quiet && inQuiet) {
+              inQuiet = false;
+              const startT = qStart * frameSec;
+              const endT = f * frameSec;
+              if (endT - startT >= 0.08 && startT > 0.20 && endT < audioBuffer.duration - 0.20) {
+                valleys.push({ start: startT, end: endT, dur: endT - startT });
+              }
+            }
+          }
+
+          const info = { frameSec, numFrames, duration: audioBuffer.duration, cumSpeech, valleys };
+          envelopeCache.set(audioBuffer, info);
+          return info;
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function mapFracToEnvelopeTime(env, frac, targetCycleSec) {
+        const clamped = Math.max(0, Math.min(1, frac));
+        const cum = env.cumSpeech;
+        let lo = 0, hi = env.numFrames;
+        while (lo < hi) {
+          const mid = (lo + hi) >> 1;
+          if (cum[mid] < clamped) lo = mid + 1;
+          else hi = mid;
+        }
+        const f = Math.max(1, lo);
+        const prev = cum[f - 1];
+        const curr = cum[f];
+        const alpha = curr > prev ? (clamped - prev) / (curr - prev) : 0;
+        const envTime = (f - 1 + alpha) * env.frameSec;
+        const scale = env.duration > 0 ? (targetCycleSec / env.duration) : 1;
+        return Math.max(0, Math.min(targetCycleSec, envTime * scale));
+      }
+
+      function estimateWordWeight(rawWord) {
+        const clean = normalizeWord(rawWord);
+        let charW = 0;
+        for (let i = 0; i < clean.length; i++) {
+          const code = clean.charCodeAt(i);
+          charW += (code >= 0x0900 && code <= 0x097F) ? 0.65 : 0.45;
+        }
+        const speakWeight = Math.max(1.3, 0.95 + charW);
+        let pauseWeight = 0;
+        if (/[.!?।]+["'”’)\]]*$/.test(rawWord)) pauseWeight = 2.6;
+        else if (/[,;:—–]+["'”’)\]]*$/.test(rawWord)) pauseWeight = 1.25;
+        return { speakWeight, pauseWeight, totalWeight: speakWeight + pauseWeight };
+      }
+
+      function wordSimilarity(a, b) {
+        if (!a || !b) return -0.5;
+        if (a === b) return 4.0;
+        if (a.length >= 2 && b.length >= 2 && (a.startsWith(b) || b.startsWith(a))) return 2.6;
+        if (a.length >= 3 && b.length >= 3 && a.slice(0, 3) === b.slice(0, 3)) return 1.8;
+        return -1.2;
+      }
+
+      function alignCaptionTokensToAudio(capTokens, audWords) {
+        const n = capTokens.length;
+        const m = audWords.length;
+        if (n === 0 || m === 0 || n * m > 120000) return null;
+
+        const cols = m + 1;
+        const dp = new Float32Array((n + 1) * cols);
+        const bt = new Uint8Array((n + 1) * cols); // 1=diag, 2=up(skip cap), 3=left(skip aud)
+        const gap = -0.85;
+
+        for (let i = 1; i <= n; i++) {
+          dp[i * cols] = i * gap;
+          bt[i * cols] = 2;
+        }
+        for (let j = 1; j <= m; j++) {
+          dp[j] = j * gap;
+          bt[j] = 3;
+        }
+
+        for (let i = 1; i <= n; i++) {
+          const cn = capTokens[i - 1].norm;
+          const row = i * cols;
+          const prevRow = (i - 1) * cols;
+          for (let j = 1; j <= m; j++) {
+            const d = dp[prevRow + j - 1] + wordSimilarity(cn, audWords[j - 1].norm);
+            const u = dp[prevRow + j] + gap;
+            const l = dp[row + j - 1] + gap;
+            if (d >= u && d >= l) {
+              dp[row + j] = d; bt[row + j] = 1;
+            } else if (u >= l) {
+              dp[row + j] = u; bt[row + j] = 2;
+            } else {
+              dp[row + j] = l; bt[row + j] = 3;
+            }
+          }
+        }
+
+        const mapping = new Array(n).fill(-1);
+        let i = n, j = m;
+        let matchedCount = 0;
+        while (i > 0 || j > 0) {
+          const move = bt[i * cols + j];
+          if (move === 1) {
+            if (wordSimilarity(capTokens[i - 1].norm, audWords[j - 1].norm) > 0) {
+              mapping[i - 1] = j - 1;
+              matchedCount++;
+            }
+            i--; j--;
+          } else if (move === 2) {
+            i--;
+          } else {
+            j--;
+          }
+        }
+
+        if (matchedCount < Math.max(2, Math.floor(n * 0.35))) return null;
+        return mapping;
+      }
+
+      function buildSyncedTimeline(scenes, cycleSec, activeBuf, wordTimings, leadTrimSec, stripToneTagFn) {
+        const safeCycle = Math.max(0.5, Number(cycleSec) || 16);
+        const count = Math.max(1, scenes.length);
+        const stripFn = stripToneTagFn || ((t) => (t || "").replace(/^\s*\[(green|red|gold|\+|-|right|wrong|do|dont|don't)\]\s*/i, ""));
+
+        const sceneWordLists = scenes.map((raw) => {
+          const display = stripFn(raw).trim();
+          const ws = display ? display.split(/\s+/).filter(Boolean) : [];
+          return ws;
+        });
+
+        // ---- TIER 1: Exact ElevenLabs word-level timestamps ----
+        if (Array.isArray(wordTimings) && wordTimings.length >= 2) {
+          const shift = Math.max(0, Number(leadTrimSec) || 0);
+          const shiftedAud = wordTimings.map((w) => {
+            const s = Math.max(0, Math.min(safeCycle, w.start - shift));
+            const e = Math.max(s, Math.min(safeCycle, w.end - shift));
+            return { text: w.text, norm: w.norm || normalizeWord(w.text), start: s, end: e };
+          });
+
+          const flatTokens = [];
+          sceneWordLists.forEach((ws, sIdx) => {
+            ws.forEach((wText, wIdx) => {
+              flatTokens.push({
+                sceneIdx: sIdx,
+                wordIdx: wIdx,
+                text: wText,
+                norm: normalizeWord(wText),
+                weight: estimateWordWeight(wText).totalWeight,
+                start: -1,
+                end: -1
+              });
+            });
+          });
+
+          const mapping = alignCaptionTokensToAudio(flatTokens, shiftedAud);
+          if (mapping) {
+            const usedAud = new Set();
+            for (let i = 0; i < flatTokens.length; i++) {
+              const aj = mapping[i];
+              if (aj >= 0) {
+                flatTokens[i].start = shiftedAud[aj].start;
+                flatTokens[i].end = shiftedAud[aj].end;
+                usedAud.add(aj);
+              }
+            }
+            // Absorb split contractions (e.g., "that's" matched "that", next audio word "is" unused)
+            for (let i = 0; i < flatTokens.length; i++) {
+              const aj = mapping[i];
+              if (aj >= 0 && aj + 1 < shiftedAud.length && !usedAud.has(aj + 1)) {
+                const nextMapped = (i + 1 < flatTokens.length) ? mapping[i + 1] : shiftedAud.length;
+                if (nextMapped > aj + 1) {
+                  const combined = shiftedAud[aj].norm + shiftedAud[aj + 1].norm;
+                  if (flatTokens[i].norm === combined || flatTokens[i].norm.endsWith(shiftedAud[aj + 1].norm)) {
+                    flatTokens[i].end = Math.max(flatTokens[i].end, shiftedAud[aj + 1].end);
+                    usedAud.add(aj + 1);
+                  }
+                }
+              }
+            }
+
+            // Interpolate any unmatched caption tokens proportionally between matched neighbors
+            let idx = 0;
+            while (idx < flatTokens.length) {
+              if (flatTokens[idx].start >= 0) { idx++; continue; }
+              let endIdx = idx;
+              while (endIdx < flatTokens.length && flatTokens[endIdx].start < 0) endIdx++;
+              const prevEnd = idx > 0 ? flatTokens[idx - 1].end : 0;
+              const nextStart = endIdx < flatTokens.length ? flatTokens[endIdx].start : safeCycle;
+              const span = Math.max(0.05, nextStart - prevEnd);
+              let sumW = 0;
+              for (let k = idx; k < endIdx; k++) sumW += flatTokens[k].weight;
+              let cursor = prevEnd;
+              for (let k = idx; k < endIdx; k++) {
+                const dur = (flatTokens[k].weight / Math.max(0.01, sumW)) * span;
+                flatTokens[k].start = cursor;
+                flatTokens[k].end = Math.min(safeCycle, cursor + dur);
+                cursor += dur;
+              }
+              idx = endIdx;
+            }
+
+            // Group matched tokens back by scene and compute crisp scene cut boundaries
+            const byScene = Array.from({ length: count }, () => []);
+            flatTokens.forEach((tok) => byScene[tok.sceneIdx].push(tok));
+
+            const sceneStarts = new Array(count).fill(0);
+            const minSceneDur = Math.min(0.14, safeCycle / (count * 3));
+            for (let s = 1; s < count; s++) {
+              const prevWords = byScene[s - 1];
+              const curWords = byScene[s];
+              let cut = (s / count) * safeCycle;
+              if (curWords.length > 0) {
+                const curFirst = curWords[0].start;
+                const prevLastEnd = prevWords.length > 0 ? prevWords[prevWords.length - 1].end : sceneStarts[s - 1];
+                // Cut right before the new line's first spoken syllable (35ms perceptual lead inside any breath pause)
+                cut = Math.max(prevLastEnd, curFirst - 0.035);
+              }
+              const minAllowed = sceneStarts[s - 1] + minSceneDur;
+              const maxAllowed = safeCycle - minSceneDur * (count - s);
+              sceneStarts[s] = Math.max(minAllowed, Math.min(maxAllowed, cut));
+            }
+
+            const resultScenes = [];
+            for (let s = 0; s < count; s++) {
+              const st = sceneStarts[s];
+              const en = s + 1 < count ? sceneStarts[s + 1] : safeCycle;
+              const wordsOut = byScene[s].map((tok) => ({
+                text: tok.text,
+                start: Math.max(st, Math.min(en, tok.start)),
+                end: Math.max(st, Math.min(en, tok.end))
+              }));
+              resultScenes.push({ start: st, end: en, dur: Math.max(0.05, en - st), words: wordsOut });
+            }
+            return { mode: "exact", scenes: resultScenes };
+          }
+        }
+
+        // ---- TIER 2 & 3: Audio Waveform Speech-Envelope + Pause Snapping + Syllable/Punctuation Weighting ----
+        const sceneWeights = [];
+        const wordWeightsByScene = [];
+        let grandTotalW = 0;
+        for (let s = 0; s < count; s++) {
+          const ws = sceneWordLists[s];
+          const wList = ws.length
+            ? ws.map((w) => ({ text: w, ...estimateWordWeight(w) }))
+            : [{ text: "", speakWeight: 2.0, pauseWeight: 0, totalWeight: 2.0 }];
+          const sceneW = wList.reduce((acc, item) => acc + item.totalWeight, 0);
+          wordWeightsByScene.push(wList);
+          sceneWeights.push(sceneW);
+          grandTotalW += sceneW;
+        }
+        grandTotalW = Math.max(0.01, grandTotalW);
+
+        const env = activeBuf ? analyzeAudioEnvelope(activeBuf) : null;
+        const sceneStarts = new Array(count).fill(0);
+        const minSceneDur = Math.min(0.16, safeCycle / (count * 3));
+        const usedValleys = new Set();
+        let cumW = 0;
+
+        for (let s = 1; s < count; s++) {
+          cumW += sceneWeights[s - 1];
+          const frac = cumW / grandTotalW;
+          let estTime = env ? mapFracToEnvelopeTime(env, frac, safeCycle) : (frac * safeCycle);
+
+          // Snap scene cut to a real audio silence valley if one is nearby
+          if (env && env.valleys.length > 0) {
+            const prevText = stripFn(scenes[s - 1]).trim();
+            const hasPunct = /[.!?।,;:\-—–]["'”’)\]]*$/.test(prevText);
+            const snapRadius = hasPunct ? 0.52 : 0.30;
+            const scale = env.duration > 0 ? (safeCycle / env.duration) : 1;
+            let bestValleyIdx = -1;
+            let bestScore = Infinity;
+            for (let vi = 0; vi < env.valleys.length; vi++) {
+              if (usedValleys.has(vi)) continue;
+              const v = env.valleys[vi];
+              const vCut = Math.max(0, v.end * scale - 0.035);
+              const dist = Math.abs(vCut - estTime);
+              if (dist <= snapRadius) {
+                const score = dist - Math.min(0.12, v.dur * 0.25);
+                if (score < bestScore) {
+                  bestScore = score;
+                  bestValleyIdx = vi;
+                }
+              }
+            }
+            if (bestValleyIdx >= 0) {
+              usedValleys.add(bestValleyIdx);
+              estTime = Math.max(0, env.valleys[bestValleyIdx].end * scale - 0.035);
+            }
+          }
+
+          const minAllowed = sceneStarts[s - 1] + minSceneDur;
+          const maxAllowed = safeCycle - minSceneDur * (count - s);
+          sceneStarts[s] = Math.max(minAllowed, Math.min(maxAllowed, estTime));
+        }
+
+        const resultScenes = [];
+        for (let s = 0; s < count; s++) {
+          const st = sceneStarts[s];
+          const en = s + 1 < count ? sceneStarts[s + 1] : safeCycle;
+          const dur = Math.max(0.05, en - st);
+          const wList = wordWeightsByScene[s];
+          const sTotal = Math.max(0.01, sceneWeights[s]);
+          let cursor = st;
+          const wordsOut = wList.map((item) => {
+            const wDur = (item.totalWeight / sTotal) * dur;
+            const speakDur = (item.speakWeight / Math.max(0.01, item.totalWeight)) * wDur;
+            const wStart = cursor;
+            const wEnd = Math.min(en, cursor + speakDur);
+            cursor += wDur;
+            return { text: item.text, start: wStart, end: wEnd };
+          });
+          resultScenes.push({ start: st, end: en, dur, words: wordsOut });
+        }
+
+        return { mode: env ? "waveform" : "weighted", scenes: resultScenes };
+      }
+
+      function lookupTimelineAt(timeline, wrappedSec) {
+        const scs = timeline && timeline.scenes && timeline.scenes.length
+          ? timeline.scenes
+          : [{ start: 0, end: 16, dur: 16, words: [] }];
+        let sceneIdx = scs.length - 1;
+        for (let i = 0; i < scs.length; i++) {
+          if (wrappedSec < scs[i].end) {
+            sceneIdx = i;
+            break;
+          }
+        }
+        const sc = scs[sceneIdx];
+        const sceneElapsed = Math.max(0, wrappedSec - sc.start);
+        const sceneDur = Math.max(0.05, sc.dur);
+        const sceneProg = Math.max(0, Math.min(1, sceneElapsed / sceneDur));
+
+        let activeWordIdx = 0;
+        if (sc.words && sc.words.length > 0) {
+          for (let w = 0; w < sc.words.length; w++) {
+            if (wrappedSec >= sc.words[w].start - 0.015) {
+              activeWordIdx = w;
+            } else {
+              break;
+            }
+          }
+        }
+
+        return {
+          sceneIdx,
+          sceneStart: sc.start,
+          sceneEnd: sc.end,
+          sceneDur,
+          sceneElapsed,
+          sceneProg,
+          activeWordIdx
+        };
+      }
+
+      window.QPSAudioSync = {
+        fetchElevenLabsWithTimestamps,
+        trimAudioSilence,
+        buildSyncedTimeline,
+        lookupTimelineAt
+      };
+    })();
+  </script>
+
   <!-- UNTOUCHED DARK DOODLE SCRIPT (BYTE-FOR-BYTE v2.5) -->
   <script>
     const APP_VERSION = "v2.5";
@@ -1132,6 +1736,14 @@
     let renderScale = 720 / LOGICAL_W;
     let audioCtx = null;
     let decodedAudioBuffer = null;
+    let trimmedAudioBuffer = null;
+    let trimmedLeadSec = 0;
+    let syncedWordTimings = null;
+    let audioSyncId = 0;
+    let autoDurationDisplay = null;
+    let playAudioStartAcTime = -1;
+    let cachedTimelineKey = "";
+    let cachedTimeline = null;
     let mediaElemSource = null;
     let hasAttachedAudio = false;
     let audioBlobUrl = null;
@@ -1421,11 +2033,38 @@
       }
     }
 
-    async function loadAudioBlob(blob, label, ext = "wav") {
+    function getActiveAudioBuffer() {
+      return trimmedAudioBuffer || decodedAudioBuffer;
+    }
+
+    function getEffectiveCycleSec() {
+      const activeBuf = getActiveAudioBuffer();
+      const rawVal = Number(durationInput.value);
+      if (activeBuf && autoDurationDisplay !== null && Number.isFinite(rawVal) && Math.abs(rawVal - autoDurationDisplay) < 0.06) {
+        return Math.max(1, Math.min(60, activeBuf.duration));
+      }
+      return Math.max(2, Math.min(60, Number.isFinite(rawVal) && rawVal > 0 ? rawVal : 16));
+    }
+
+    function getSyncedTimeline(scenes, cycleSec) {
+      const activeBuf = getActiveAudioBuffer();
+      const key = `${captionsInput.value}|${cycleSec.toFixed(3)}|${audioSyncId}|${trimmedLeadSec.toFixed(4)}`;
+      if (cachedTimeline && cachedTimelineKey === key) return cachedTimeline;
+      cachedTimelineKey = key;
+      cachedTimeline = window.QPSAudioSync.buildSyncedTimeline(
+        scenes, cycleSec, activeBuf, syncedWordTimings, trimmedLeadSec, stripToneTag
+      );
+      return cachedTimeline;
+    }
+
+    async function loadAudioBlob(blob, label, ext = "wav", wordTimings = null) {
       if (audioBlobUrl) URL.revokeObjectURL(audioBlobUrl);
       audioBlobUrl = URL.createObjectURL(blob);
       audioExt = ext;
       hasAttachedAudio = true;
+      syncedWordTimings = Array.isArray(wordTimings) && wordTimings.length ? wordTimings : null;
+      audioSyncId++;
+      cachedTimeline = null;
       audioPlayer.src = audioBlobUrl;
       audioPlayer.style.display = "block";
       downloadAudioBtn.style.display = "block";
@@ -1433,15 +2072,25 @@
         const ac = getAudioContext();
         const arr = await blob.arrayBuffer();
         decodedAudioBuffer = await ac.decodeAudioData(arr);
-        const sec = Math.min(60, Math.max(4, Math.ceil(decodedAudioBuffer.duration)));
-        durationInput.value = sec;
-        updateAudioBadge(`Voice Ready • ${decodedAudioBuffer.duration.toFixed(1)}s`, true);
-        statusText.textContent = `${label} (${decodedAudioBuffer.duration.toFixed(1)}s) — ready to export!`;
+        const trimmed = window.QPSAudioSync.trimAudioSilence(ac, decodedAudioBuffer);
+        trimmedAudioBuffer = trimmed.buffer;
+        trimmedLeadSec = trimmed.leadSec;
+        const activeBuf = getActiveAudioBuffer();
+        const exactDisplay = Number(Math.min(60, Math.max(1, activeBuf.duration)).toFixed(2));
+        autoDurationDisplay = exactDisplay;
+        durationInput.value = exactDisplay;
+        const syncTag = syncedWordTimings ? "Exact Sync" : "Waveform Sync";
+        updateAudioBadge(`Voice Ready • ${activeBuf.duration.toFixed(2)}s (${syncTag})`, true);
+        statusText.textContent = `${label} (${activeBuf.duration.toFixed(2)}s • ${syncTag}) — ready to export!`;
       } catch (err) {
         decodedAudioBuffer = null;
+        trimmedAudioBuffer = null;
+        trimmedLeadSec = 0;
+        autoDurationDisplay = null;
         audioPlayer.onloadedmetadata = () => {
           if (Number.isFinite(audioPlayer.duration) && audioPlayer.duration > 0) {
-            durationInput.value = Math.min(60, Math.max(4, Math.ceil(audioPlayer.duration)));
+            const d = Number(Math.min(60, Math.max(1, audioPlayer.duration)).toFixed(2));
+            durationInput.value = d;
             updateAudioBadge(`Voice Attached • ${audioPlayer.duration.toFixed(1)}s`, true);
           } else {
             updateAudioBadge("Voice Attached (Fallback)", true);
@@ -1483,21 +2132,10 @@
       try {
         if (provider === "elevenlabs") {
           const voiceId = (elevenVoiceIdEl.value || "pNInz6obpgDQGcFmaJgB").trim();
-          const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voiceId)}`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json", "xi-api-key": key },
-            body: JSON.stringify({
-              text,
-              model_id: "eleven_multilingual_v2",
-              voice_settings: { stability: 0.48, similarity_boost: 0.78 }
-            })
-          });
-          if (!res.ok) {
-            const errTxt = await res.text();
-            throw new Error(`ElevenLabs ${res.status}: ${errTxt.slice(0, 140)}`);
-          }
-          const blob = await res.blob();
-          await loadAudioBlob(blob, "ElevenLabs voice generated", "mp3");
+          const elRes = await window.QPSAudioSync.fetchElevenLabsWithTimestamps(
+            voiceId, key, text, { stability: 0.48, similarity_boost: 0.78 }
+          );
+          await loadAudioBlob(elRes.blob, "ElevenLabs voice generated", "mp3", elRes.wordTimings);
           audioPlayer.play().catch(() => {});
         } else {
           const voiceName = voicePresetEl.value || "Charon";
@@ -2273,10 +2911,9 @@
       const scenes = getScenes();
       const count = Math.max(1, scenes.length);
       const wrapped = cycleSec > 0 ? ((elapsedSec % cycleSec) + cycleSec) % cycleSec : 0;
-      const secPerScene = cycleSec / count;
-      const sceneIdx = Math.min(count - 1, Math.floor(wrapped / secPerScene));
-      const sceneElapsed = wrapped - sceneIdx * secPerScene;
-      drawSceneFrame(wrapped, sceneElapsed, sceneIdx, count, seamless ? cycleSec : 0, secPerScene);
+      const timeline = getSyncedTimeline(scenes, cycleSec);
+      const hit = window.QPSAudioSync.lookupTimelineAt(timeline, wrapped);
+      drawSceneFrame(wrapped, hit.sceneElapsed, hit.sceneIdx, count, seamless ? cycleSec : 0, hit.sceneDur);
     }
 
     function setControlsLocked(locked) {
@@ -2291,6 +2928,7 @@
 
     function stopPlayback() {
       isPlaying = false;
+      playAudioStartAcTime = -1;
       if (activeAudioSource) {
         try { activeAudioSource.stop(); } catch (_) {}
         activeAudioSource = null;
@@ -2303,11 +2941,15 @@
         try { activeAudioSource.stop(); } catch (_) {}
         activeAudioSource = null;
       }
-      if (decodedAudioBuffer) {
+      playAudioStartAcTime = -1;
+      const activeBuf = getActiveAudioBuffer();
+      if (activeBuf) {
         const src = ac.createBufferSource();
-        src.buffer = decodedAudioBuffer;
+        src.buffer = activeBuf;
         src.connect(ac.destination);
-        src.start(0, 0, Math.min(decodedAudioBuffer.duration, cycleSec));
+        const startAt = ac.currentTime + 0.015;
+        src.start(startAt, 0, Math.min(activeBuf.duration, cycleSec));
+        playAudioStartAcTime = startAt;
         activeAudioSource = src;
       } else if (hasAttachedAudio && audioPlayer.src) {
         audioPlayer.currentTime = 0;
@@ -2319,10 +2961,15 @@
       if (animId) cancelAnimationFrame(animId);
       const loop = (now) => {
         if (!isExporting) {
-          const cycleSec = Math.max(4, Math.min(60, Number(durationInput.value) || 16));
+          const cycleSec = getEffectiveCycleSec();
           const loopCfg = getLoopConfig();
           if (isPlaying) {
-            const elapsed = (now - playStartMs) * 0.001;
+            let elapsed = (now - playStartMs) * 0.001;
+            if (activeAudioSource && audioCtx && playAudioStartAcTime >= 0) {
+              elapsed = Math.max(0, audioCtx.currentTime - playAudioStartAcTime);
+            } else if (hasAttachedAudio && audioPlayer.src && !audioPlayer.paused) {
+              elapsed = audioPlayer.currentTime;
+            }
             if (elapsed >= cycleSec) {
               if (loopCfg.previewLoop) {
                 playStartMs = now;
@@ -2353,13 +3000,13 @@
       if (ac.state === "suspended") {
         try { await ac.resume(); } catch (_) {}
       }
-      const cycleSec = Math.max(4, Math.min(60, Number(durationInput.value) || 16));
+      const cycleSec = getEffectiveCycleSec();
       const loopCfg = getLoopConfig();
       isPlaying = true;
       playStartMs = performance.now();
       triggerPreviewAudio(ac, cycleSec);
       const loopTag = loopCfg.previewLoop ? " (looping — tap Stop anytime)" : "";
-      if (decodedAudioBuffer) {
+      if (getActiveAudioBuffer()) {
         statusText.textContent = `Playing preview with voiceover${loopTag}...`;
       } else if (hasAttachedAudio && audioPlayer.src) {
         statusText.textContent = `Playing preview with uploaded audio${loopTag}...`;
@@ -2442,9 +3089,10 @@
       }
 
       // Check WebCodecs AudioEncoder support (AAC preferred, Opus fallback)
+      const activeAudioBuf = getActiveAudioBuffer();
       let audioConfig = null;
       let muxerAudioCodec = null;
-      const wantsAudio = Boolean(decodedAudioBuffer);
+      const wantsAudio = Boolean(activeAudioBuf);
       if (typeof AudioEncoder !== "undefined" && typeof AudioData !== "undefined") {
         const audioCandidates = [
           { codec: "mp4a.40.2", muxerCodec: "aac", sampleRate: 48000, numberOfChannels: 2, bitrate: 128000 },
@@ -2510,7 +3158,7 @@
       }
 
       // 1. Render & encode all video frames deterministically (faster than real-time, exact timestamps)
-      const totalFrames = Math.max(EXPORT_FPS * 4, Math.round(totalSec * EXPORT_FPS));
+      const totalFrames = Math.max(EXPORT_FPS, Math.round(totalSec * EXPORT_FPS));
       const frameDurationUs = Math.round(1000000 / EXPORT_FPS);
 
       for (let i = 0; i < totalFrames; i++) {
@@ -2545,7 +3193,7 @@
       if (audioEncoder) {
         statusText.textContent = "Encoding audio track...";
         progressBar.style.width = "92%";
-        const rendered = await renderAudio48kStereo(decodedAudioBuffer, cycleSec, repeatCount);
+        const rendered = await renderAudio48kStereo(activeAudioBuf, cycleSec, repeatCount);
         const sampleRate = rendered.sampleRate;
         const ch0 = rendered.getChannelData(0);
         const ch1 = rendered.getChannelData(1);
@@ -2608,35 +3256,25 @@
       const videoTrack = videoStream.getVideoTracks()[0];
       const dest = ac.createMediaStreamDestination();
 
+      const activeWebmBuf = getActiveAudioBuffer();
       let usedAudioMode = "silent";
       let stopExportAudio = () => {};
+      let webmAudioGain = null;
+      let audioBaseAcTime = -1;
 
-      if (decodedAudioBuffer) {
-        const gain = ac.createGain();
-        gain.gain.value = 1.0;
-        gain.connect(dest);
-        gain.connect(ac.destination);
-        const sources = [];
-        const baseNow = ac.currentTime + 0.02;
-        for (let k = 0; k < repeatCount; k++) {
-          const src = ac.createBufferSource();
-          src.buffer = decodedAudioBuffer;
-          src.connect(gain);
-          src.start(baseNow + k * cycleSec, 0, Math.min(decodedAudioBuffer.duration, cycleSec));
-          sources.push(src);
-        }
+      if (activeWebmBuf) {
+        webmAudioGain = ac.createGain();
+        webmAudioGain.gain.value = 1.0;
+        webmAudioGain.connect(dest);
+        webmAudioGain.connect(ac.destination);
         usedAudioMode = "voiceover";
-        stopExportAudio = () => { sources.forEach(s => { try { s.stop(); } catch (_) {} }); };
       } else if (hasAttachedAudio && audioPlayer.src) {
         try {
           if (!mediaElemSource) mediaElemSource = ac.createMediaElementSource(audioPlayer);
           mediaElemSource.disconnect();
           mediaElemSource.connect(dest);
           mediaElemSource.connect(ac.destination);
-          audioPlayer.currentTime = 0;
-          await audioPlayer.play().catch(() => {});
           usedAudioMode = "voiceover-fallback";
-          stopExportAudio = () => { try { audioPlayer.pause(); } catch (_) {} };
         } catch (_) {
           usedAudioMode = "silent";
         }
@@ -2671,7 +3309,6 @@
         let lastDrawTime = 0;
         let lastLoopIdx = 0;
         const frameIntervalMs = 1000 / EXPORT_FPS;
-        const startMs = performance.now();
 
         recorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
         recorder.onerror = (e) => {
@@ -2697,12 +3334,32 @@
           resolve({ blob, ext: "webm", engineLabel, frameCount, audioLabel });
         };
 
-        statusText.textContent = `Recording ${totalSec}s WebM (${canvas.width}×${canvas.height})... Keep screen open.`;
+        statusText.textContent = `Recording ${totalSec.toFixed(1)}s WebM (${canvas.width}×${canvas.height})... Keep screen open.`;
         recorder.start(500);
+        const startMs = performance.now();
+
+        if (usedAudioMode === "voiceover" && activeWebmBuf && webmAudioGain) {
+          const sources = [];
+          audioBaseAcTime = ac.currentTime + 0.02;
+          for (let k = 0; k < repeatCount; k++) {
+            const src = ac.createBufferSource();
+            src.buffer = activeWebmBuf;
+            src.connect(webmAudioGain);
+            src.start(audioBaseAcTime + k * cycleSec, 0, Math.min(activeWebmBuf.duration, cycleSec));
+            sources.push(src);
+          }
+          stopExportAudio = () => { sources.forEach(s => { try { s.stop(); } catch (_) {} }); };
+        } else if (usedAudioMode === "voiceover-fallback") {
+          audioPlayer.currentTime = 0;
+          audioPlayer.play().catch(() => {});
+          stopExportAudio = () => { try { audioPlayer.pause(); } catch (_) {} };
+        }
 
         const tick = (now) => {
           if (!isExporting) return;
-          const elapsedSec = (now - startMs) * 0.001;
+          const elapsedSec = (usedAudioMode === "voiceover" && audioBaseAcTime >= 0)
+            ? Math.max(0, ac.currentTime - audioBaseAcTime)
+            : (now - startMs) * 0.001;
           if (elapsedSec >= totalSec) {
             renderAtElapsed(cycleSec - 0.001, cycleSec, seamless);
             progressBar.style.width = "100%";
@@ -2744,7 +3401,7 @@
         try { await ac.resume(); } catch (_) {}
       }
 
-      const totalSec = Math.max(4, Math.min(60, Number(durationInput.value) || 16));
+      const totalSec = getEffectiveCycleSec();
       const mode = engineSelectEl.value;
       const loopCfg = getLoopConfig();
 
@@ -2785,7 +3442,7 @@
     (function () {
       "use strict";
 
-      const STUDIO_HUB_VERSION = "v3.3";
+      const STUDIO_HUB_VERSION = "v3.4";
       const LOGICAL_W = 1080;
       const LOGICAL_H = 1920;
       const EXPORT_FPS = 24;
@@ -2891,6 +3548,12 @@
       let decodedAudioBuffer = null;
       let trimmedAudioBuffer = null;
       let trimmedLeadSec = 0;
+      let syncedWordTimings = null;
+      let audioSyncId = 0;
+      let autoDurationDisplay = null;
+      let playAudioStartAcTime = -1;
+      let cachedTimelineKey = "";
+      let cachedTimeline = null;
       let mediaElemSource = null;
       let hasAttachedAudio = false;
       let audioBlobUrl = null;
@@ -3039,52 +3702,6 @@
         return await offline.startRendering();
       }
 
-      function trimLeadingSilence(ac, buffer) {
-        try {
-          if (!buffer || buffer.length < buffer.sampleRate * 0.5) {
-            return { buffer, leadSec: 0 };
-          }
-          const sr = buffer.sampleRate;
-          const threshold = 0.014;
-          const maxTrim = Math.min(buffer.length - Math.floor(sr * 0.5), Math.floor(sr * 1.5));
-          let firstLoud = 0;
-          let found = false;
-          const channels = [];
-          for (let ch = 0; ch < buffer.numberOfChannels; ch++) channels.push(buffer.getChannelData(ch));
-
-          for (let i = 0; i < maxTrim; i++) {
-            for (let ch = 0; ch < channels.length; ch++) {
-              if (Math.abs(channels[ch][i]) >= threshold) {
-                firstLoud = i;
-                found = true;
-                break;
-              }
-            }
-            if (found) break;
-          }
-          if (!found) return { buffer, leadSec: 0 };
-
-          // Keep a clean 15ms pre-roll so the first consonant is never clipped
-          const startSample = Math.max(0, firstLoud - Math.floor(sr * 0.015));
-          if (startSample < Math.floor(sr * 0.02)) return { buffer, leadSec: 0 };
-
-          const newLen = buffer.length - startSample;
-          const out = ac.createBuffer(buffer.numberOfChannels, newLen, sr);
-          const fadeSamples = Math.min(Math.floor(sr * 0.005), newLen);
-          for (let ch = 0; ch < buffer.numberOfChannels; ch++) {
-            const srcData = channels[ch].subarray(startSample);
-            const dstData = out.getChannelData(ch);
-            dstData.set(srcData);
-            for (let f = 0; f < fadeSamples; f++) {
-              dstData[f] *= (f / fadeSamples);
-            }
-          }
-          return { buffer: out, leadSec: startSample / sr };
-        } catch (_) {
-          return { buffer, leadSec: 0 };
-        }
-      }
-
       function getActiveAudioBuffer() {
         if (autoTrimSilenceEl && autoTrimSilenceEl.checked && trimmedAudioBuffer) {
           return trimmedAudioBuffer;
@@ -3092,16 +3709,44 @@
         return decodedAudioBuffer;
       }
 
+      function getActiveLeadTrimSec() {
+        return (autoTrimSilenceEl && autoTrimSilenceEl.checked && trimmedAudioBuffer) ? trimmedLeadSec : 0;
+      }
+
+      function getEffectiveCycleSec() {
+        const activeBuf = getActiveAudioBuffer();
+        const rawVal = Number(durationInput.value);
+        if (activeBuf && autoDurationDisplay !== null && Number.isFinite(rawVal) && Math.abs(rawVal - autoDurationDisplay) < 0.06) {
+          return Math.max(1, Math.min(60, activeBuf.duration));
+        }
+        return Math.max(2, Math.min(60, Number.isFinite(rawVal) && rawVal > 0 ? rawVal : 16));
+      }
+
+      function getSyncedTimeline(scenes, cycleSec) {
+        const activeBuf = getActiveAudioBuffer();
+        const leadShift = getActiveLeadTrimSec();
+        const key = `${captionsInput.value}|${cycleSec.toFixed(3)}|${audioSyncId}|${leadShift.toFixed(4)}|${Boolean(autoTrimSilenceEl && autoTrimSilenceEl.checked)}`;
+        if (cachedTimeline && cachedTimelineKey === key) return cachedTimeline;
+        cachedTimelineKey = key;
+        cachedTimeline = window.QPSAudioSync.buildSyncedTimeline(
+          scenes, cycleSec, activeBuf, syncedWordTimings, leadShift, stripToneTag
+        );
+        return cachedTimeline;
+      }
+
       function syncAudioDurationAndBadge(prefixLabel) {
         const activeBuf = getActiveAudioBuffer();
         if (!activeBuf) return;
-        const sec = Math.min(60, Math.max(4, Math.ceil(activeBuf.duration)));
-        durationInput.value = sec;
+        const exactDisplay = Number(Math.min(60, Math.max(1, activeBuf.duration)).toFixed(2));
+        autoDurationDisplay = exactDisplay;
+        durationInput.value = exactDisplay;
+        cachedTimeline = null;
         const isTrimmed = Boolean(autoTrimSilenceEl && autoTrimSilenceEl.checked && trimmedLeadSec >= 0.02);
         const trimNote = isTrimmed ? ` • -${trimmedLeadSec.toFixed(2)}s gap trimmed` : "";
-        updateAudioBadge(`Voice Ready • ${activeBuf.duration.toFixed(1)}s${isTrimmed ? " (0:00 Hit)" : ""}`, true);
+        const syncTag = syncedWordTimings ? "Exact Sync" : "Waveform Sync";
+        updateAudioBadge(`Voice Ready • ${activeBuf.duration.toFixed(2)}s • ${syncTag}`, true);
         if (prefixLabel) {
-          statusText.textContent = `${prefixLabel} (${activeBuf.duration.toFixed(1)}s${trimNote}) — ready to export 3D!`;
+          statusText.textContent = `${prefixLabel} (${activeBuf.duration.toFixed(2)}s${trimNote} • ${syncTag}) — ready to export 3D!`;
         }
       }
 
@@ -3111,11 +3756,14 @@
         });
       }
 
-      async function loadAudioBlob(blob, label, ext = "mp3") {
+      async function loadAudioBlob(blob, label, ext = "mp3", wordTimings = null) {
         if (audioBlobUrl) URL.revokeObjectURL(audioBlobUrl);
         audioBlobUrl = URL.createObjectURL(blob);
         audioExt = ext;
         hasAttachedAudio = true;
+        syncedWordTimings = Array.isArray(wordTimings) && wordTimings.length ? wordTimings : null;
+        audioSyncId++;
+        cachedTimeline = null;
         audioPlayer.src = audioBlobUrl;
         audioPlayer.style.display = "block";
         downloadAudioBtn.style.display = "block";
@@ -3123,7 +3771,7 @@
           const ac = getAudioContext();
           const arr = await blob.arrayBuffer();
           decodedAudioBuffer = await ac.decodeAudioData(arr);
-          const trimmed = trimLeadingSilence(ac, decodedAudioBuffer);
+          const trimmed = window.QPSAudioSync.trimAudioSilence(ac, decodedAudioBuffer);
           trimmedAudioBuffer = trimmed.buffer;
           trimmedLeadSec = trimmed.leadSec;
           syncAudioDurationAndBadge(label);
@@ -3131,9 +3779,10 @@
           decodedAudioBuffer = null;
           trimmedAudioBuffer = null;
           trimmedLeadSec = 0;
+          autoDurationDisplay = null;
           audioPlayer.onloadedmetadata = () => {
             if (Number.isFinite(audioPlayer.duration) && audioPlayer.duration > 0) {
-              durationInput.value = Math.min(60, Math.max(4, Math.ceil(audioPlayer.duration)));
+              durationInput.value = Number(Math.min(60, Math.max(1, audioPlayer.duration)).toFixed(2));
               updateAudioBadge(`Voice Attached • ${audioPlayer.duration.toFixed(1)}s`, true);
             } else {
               updateAudioBadge("Voice Attached (Fallback)", true);
@@ -3175,21 +3824,10 @@
         try {
           if (provider === "elevenlabs") {
             const voiceId = (elevenVoiceIdEl.value || "onwK4e9ZLuTAKqWW03F9").trim();
-            const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voiceId)}`, {
-              method: "POST",
-              headers: { "Content-Type": "application/json", "xi-api-key": key },
-              body: JSON.stringify({
-                text,
-                model_id: "eleven_multilingual_v2",
-                voice_settings: { stability: 0.46, similarity_boost: 0.80 }
-              })
-            });
-            if (!res.ok) {
-              const errTxt = await res.text();
-              throw new Error(`ElevenLabs ${res.status}: ${errTxt.slice(0, 140)}`);
-            }
-            const blob = await res.blob();
-            await loadAudioBlob(blob, "ElevenLabs voice generated", "mp3");
+            const elRes = await window.QPSAudioSync.fetchElevenLabsWithTimestamps(
+              voiceId, key, text, { stability: 0.46, similarity_boost: 0.80 }
+            );
+            await loadAudioBlob(elRes.blob, "ElevenLabs voice generated", "mp3", elRes.wordTimings);
             audioPlayer.play().catch(() => {});
           } else {
             const voiceName = voicePresetEl.value || "Charon";
@@ -3919,7 +4557,7 @@
       resSelectEl.addEventListener("change", () => {
         if (isExporting) return;
         apply3DResolution();
-        if (threeReady) render3DAtElapsed(0, Number(durationInput.value) || 16, true);
+        if (threeReady) render3DAtElapsed(0, getEffectiveCycleSec(), true);
       });
 
       function resolveActiveWorld(sceneIdx, tone, totalScenes) {
@@ -4189,14 +4827,16 @@
         return lines;
       }
 
-      function drawViralCaptions(rawText, sceneProg, tone, sceneElapsed = 1) {
+      function drawViralCaptions(rawText, sceneProg, tone, sceneElapsed = 1, syncedWordIdx = -1) {
         const display = stripToneTag(rawText);
         if (!display) return;
         const style = captionStyleEl.value;
         const pal = PALETTES[tone] || PALETTES.gold;
         const fontFamily = '"Montserrat", "Noto Sans Devanagari", "Arial Black", system-ui, sans-serif';
         const words = display.split(/\s+/).filter(Boolean);
-        const activeWordIdx = Math.min(words.length - 1, Math.floor(sceneProg * words.length));
+        const activeWordIdx = (syncedWordIdx >= 0 && syncedWordIdx < words.length)
+          ? syncedWordIdx
+          : Math.min(words.length - 1, Math.floor(sceneProg * words.length));
 
         compCtx.save();
         compCtx.textBaseline = "middle";
@@ -4610,10 +5250,12 @@
         const scenes = getScenes();
         const count = Math.max(1, scenes.length);
         const wrapped = cycleSec > 0 ? ((elapsedSec % cycleSec) + cycleSec) % cycleSec : 0;
-        const secPerScene = cycleSec / count;
-        const sceneIdx = Math.min(count - 1, Math.floor(wrapped / secPerScene));
-        const sceneElapsed = wrapped - sceneIdx * secPerScene;
-        const sceneProg = Math.min(1, sceneElapsed / Math.max(0.2, secPerScene));
+        const timeline = getSyncedTimeline(scenes, cycleSec);
+        const hit = window.QPSAudioSync.lookupTimelineAt(timeline, wrapped);
+        const sceneIdx = hit.sceneIdx;
+        const sceneElapsed = hit.sceneElapsed;
+        const sceneDur = hit.sceneDur;
+        const sceneProg = hit.sceneProg;
         const text = scenes[sceneIdx] || "";
         const tone = detect3DTone(text, sceneIdx, count);
 
@@ -4621,7 +5263,7 @@
         sceneBadge.classList.toggle("ok", tone === "green");
 
         if (threeReady && webglCanvas) {
-          updateThreeScene(wrapped, sceneElapsed, secPerScene, sceneIdx, count, tone, seamless ? cycleSec : 0);
+          updateThreeScene(wrapped, sceneElapsed, sceneDur, sceneIdx, count, tone, seamless ? cycleSec : 0);
           compCtx.setTransform(1, 0, 0, 1, 0, 0);
           compCtx.drawImage(webglCanvas, 0, 0, compCanvas.width, compCanvas.height);
         } else {
@@ -4633,10 +5275,10 @@
         compCtx.setTransform(renderScale, 0, 0, renderScale, 0, 0);
         drawCinematicVignetteAndBar(cycleSec > 0 ? wrapped / cycleSec : 0, sceneElapsed, tone, wrapped);
         draw3DWatermark(watermarkPosEl.value);
-        drawViralCaptions(text, sceneProg, tone, sceneElapsed);
+        drawViralCaptions(text, sceneProg, tone, sceneElapsed, hit.activeWordIdx);
         if (subCtaEl) {
           const subY = captionStyleEl.value === "story-bottom" ? 330 : (captionStyleEl.value === "viral-burst" ? 655 : 635);
-          drawLoopSafeSubscribe(compCtx, subCtaEl.value, sceneElapsed, secPerScene, sceneIdx, count, handleInputEl.value, subY, wrapped, cycleSec);
+          drawLoopSafeSubscribe(compCtx, subCtaEl.value, sceneElapsed, sceneDur, sceneIdx, count, handleInputEl.value, subY, wrapped, cycleSec);
         }
         compCtx.setTransform(1, 0, 0, 1, 0, 0);
       }
@@ -4644,6 +5286,7 @@
       // ---- PLAYBACK & PREVIEW LOOP ----
       function stop3DPlayback() {
         isPlaying = false;
+        playAudioStartAcTime = -1;
         if (activeAudioSource) {
           try { activeAudioSource.stop(); } catch (_) {}
           activeAudioSource = null;
@@ -4663,12 +5306,15 @@
           try { activeAudioSource.stop(); } catch (_) {}
           activeAudioSource = null;
         }
+        playAudioStartAcTime = -1;
         const activeBuf = getActiveAudioBuffer();
         if (activeBuf) {
           const src = ac.createBufferSource();
           src.buffer = activeBuf;
           src.connect(ac.destination);
-          src.start(0, 0, Math.min(activeBuf.duration, cycleSec));
+          const startAt = ac.currentTime + 0.015;
+          src.start(startAt, 0, Math.min(activeBuf.duration, cycleSec));
+          playAudioStartAcTime = startAt;
           activeAudioSource = src;
         } else if (hasAttachedAudio && audioPlayer.src) {
           audioPlayer.currentTime = 0;
@@ -4681,10 +5327,15 @@
         const loop = (now) => {
           if (activeSection !== "3d") { animId = null; return; }
           if (!isExporting && threeReady) {
-            const cycleSec = Math.max(4, Math.min(60, Number(durationInput.value) || 16));
+            const cycleSec = getEffectiveCycleSec();
             const loopCfg = getLoopConfig();
             if (isPlaying) {
-              const elapsed = (now - playStartMs) * 0.001;
+              let elapsed = (now - playStartMs) * 0.001;
+              if (activeAudioSource && audioCtx && playAudioStartAcTime >= 0) {
+                elapsed = Math.max(0, audioCtx.currentTime - playAudioStartAcTime);
+              } else if (hasAttachedAudio && audioPlayer.src && !audioPlayer.paused) {
+                elapsed = audioPlayer.currentTime;
+              }
               if (elapsed >= cycleSec) {
                 if (loopCfg.previewLoop) {
                   playStartMs = now;
@@ -4714,7 +5365,7 @@
         if (ac.state === "suspended") {
           try { await ac.resume(); } catch (_) {}
         }
-        const cycleSec = Math.max(4, Math.min(60, Number(durationInput.value) || 16));
+        const cycleSec = getEffectiveCycleSec();
         const loopCfg = getLoopConfig();
         isPlaying = true;
         playStartMs = performance.now();
@@ -4991,7 +5642,7 @@
           audioEncoder.configure(audioConfig);
         }
 
-        const totalFrames = Math.max(EXPORT_FPS * 4, Math.round(totalSec * EXPORT_FPS));
+        const totalFrames = Math.max(EXPORT_FPS, Math.round(totalSec * EXPORT_FPS));
         const frameDurationUs = Math.round(1000000 / EXPORT_FPS);
 
         for (let i = 0; i < totalFrames; i++) {
@@ -5082,34 +5733,23 @@
 
         let usedAudioMode = "silent";
         let stopExportAudio = () => {};
+        let webmAudioGain = null;
+        let audioBaseAcTime = -1;
 
         const activeWebmBuf = getActiveAudioBuffer();
         if (activeWebmBuf) {
-          const gain = ac.createGain();
-          gain.gain.value = 1.0;
-          gain.connect(dest);
-          gain.connect(ac.destination);
-          const sources = [];
-          const baseNow = ac.currentTime + 0.02;
-          for (let k = 0; k < repeatCount; k++) {
-            const src = ac.createBufferSource();
-            src.buffer = activeWebmBuf;
-            src.connect(gain);
-            src.start(baseNow + k * cycleSec, 0, Math.min(activeWebmBuf.duration, cycleSec));
-            sources.push(src);
-          }
+          webmAudioGain = ac.createGain();
+          webmAudioGain.gain.value = 1.0;
+          webmAudioGain.connect(dest);
+          webmAudioGain.connect(ac.destination);
           usedAudioMode = "voiceover";
-          stopExportAudio = () => { sources.forEach(s => { try { s.stop(); } catch (_) {} }); };
         } else if (hasAttachedAudio && audioPlayer.src) {
           try {
             if (!mediaElemSource) mediaElemSource = ac.createMediaElementSource(audioPlayer);
             mediaElemSource.disconnect();
             mediaElemSource.connect(dest);
             mediaElemSource.connect(ac.destination);
-            audioPlayer.currentTime = 0;
-            await audioPlayer.play().catch(() => {});
             usedAudioMode = "voiceover-fallback";
-            stopExportAudio = () => { try { audioPlayer.pause(); } catch (_) {} };
           } catch (_) { usedAudioMode = "silent"; }
         }
 
@@ -5140,7 +5780,6 @@
           let lastDrawTime = 0;
           let lastLoopIdx = 0;
           const frameIntervalMs = 1000 / EXPORT_FPS;
-          const startMs = performance.now();
 
           recorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
           recorder.onerror = (e) => {
@@ -5163,12 +5802,32 @@
             resolve({ blob, ext: "webm", engineLabel, frameCount, audioLabel });
           };
 
-          statusText.textContent = `Recording ${totalSec}s 3D WebM... Keep screen open.`;
+          statusText.textContent = `Recording ${totalSec.toFixed(1)}s 3D WebM... Keep screen open.`;
           recorder.start(500);
+          const startMs = performance.now();
+
+          if (usedAudioMode === "voiceover" && activeWebmBuf && webmAudioGain) {
+            const sources = [];
+            audioBaseAcTime = ac.currentTime + 0.02;
+            for (let k = 0; k < repeatCount; k++) {
+              const src = ac.createBufferSource();
+              src.buffer = activeWebmBuf;
+              src.connect(webmAudioGain);
+              src.start(audioBaseAcTime + k * cycleSec, 0, Math.min(activeWebmBuf.duration, cycleSec));
+              sources.push(src);
+            }
+            stopExportAudio = () => { sources.forEach(s => { try { s.stop(); } catch (_) {} }); };
+          } else if (usedAudioMode === "voiceover-fallback") {
+            audioPlayer.currentTime = 0;
+            audioPlayer.play().catch(() => {});
+            stopExportAudio = () => { try { audioPlayer.pause(); } catch (_) {} };
+          }
 
           const tick = (now) => {
             if (!isExporting) return;
-            const elapsedSec = (now - startMs) * 0.001;
+            const elapsedSec = (usedAudioMode === "voiceover" && audioBaseAcTime >= 0)
+              ? Math.max(0, ac.currentTime - audioBaseAcTime)
+              : (now - startMs) * 0.001;
             if (elapsedSec >= totalSec) {
               render3DAtElapsed(cycleSec - 0.001, cycleSec, seamless);
               progressBar.style.width = "100%";
@@ -5209,7 +5868,7 @@
           try { await ac.resume(); } catch (_) {}
         }
 
-        const totalSec = Math.max(4, Math.min(60, Number(durationInput.value) || 16));
+        const totalSec = getEffectiveCycleSec();
         const mode = engineSelectEl.value;
         const loopCfg = getLoopConfig();
 
