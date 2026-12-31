@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Quiet Power Studio (v3.1)</title>
+  <title>Quiet Power Studio (v3.2)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&family=Noto+Sans+Devanagari:wght@700;800;900&display=swap" rel="stylesheet" />
@@ -591,7 +591,7 @@
       <div class="brand-dot"></div>
       <div class="brand">Quiet Power Studio</div>
     </div>
-    <div id="versionBadge" class="version-badge">v3.1</div>
+    <div id="versionBadge" class="version-badge">v3.2</div>
   </header>
 
   <nav class="hub-nav-wrap" aria-label="Studio Switcher">
@@ -776,6 +776,14 @@
               <option value="repeat2">Loop Video 2× (Repeat Inside File)</option>
               <option value="repeat3">Loop Video 3× (Repeat Inside File)</option>
               <option value="off">Off (Play Once)</option>
+            </select>
+          </div>
+          <div>
+            <label for="subCtaSelect">Subscribe Pop-Up (Loop-Safe)</label>
+            <select id="subCtaSelect">
+              <option value="after-hook">After Loop Connects (Scene 2 — Best)</option>
+              <option value="mid-scene">Mid-Video (Scene 3)</option>
+              <option value="off">Off</option>
             </select>
           </div>
           <div>
@@ -990,6 +998,14 @@
               </select>
             </div>
             <div>
+              <label for="s3d_subCtaSelect">Subscribe Pop-Up (Loop-Safe)</label>
+              <select id="s3d_subCtaSelect">
+                <option value="after-hook">After Loop Connects (Scene 2 — Best)</option>
+                <option value="mid-scene">Mid-Video (Scene 3)</option>
+                <option value="off">Off</option>
+              </select>
+            </div>
+            <div>
               <label for="s3d_handleInput">Watermark Handle</label>
               <input id="s3d_handleInput" value="@quietpowerdaily022" />
             </div>
@@ -1082,6 +1098,7 @@
     const resSelectEl = document.getElementById("resSelect");
     const engineSelectEl = document.getElementById("engineSelect");
     const loopModeEl = document.getElementById("loopModeSelect");
+    const subCtaEl = document.getElementById("subCtaSelect");
     const resBadge = document.getElementById("resBadge");
     const handleInputEl = document.getElementById("handleInput");
     const audioUpload = document.getElementById("audioUpload");
@@ -2037,7 +2054,186 @@
       return mode;
     }
 
-    function drawSceneFrame(t, sceneElapsed, sceneIdx, totalScenes, loopCycleSec = 0) {
+    function drawLoopSafeSubscribe(targetCtx, ctaMode, sceneElapsed, sceneDur, sceneIdx, totalScenes, handleText, yPos) {
+      if (!ctaMode || ctaMode === "off") return;
+      let targetScene = totalScenes > 1 ? 1 : 0;
+      if (ctaMode === "mid-scene") {
+        targetScene = totalScenes >= 3 ? 2 : (totalScenes > 1 ? 1 : 0);
+      }
+      if (sceneIdx !== targetScene) return;
+
+      const startDelay = totalScenes > 1 ? 0.16 : Math.min(2.2, sceneDur * 0.32);
+      const showDur = Math.min(2.7, Math.max(1.3, sceneDur - startDelay - 0.12));
+      const localT = sceneElapsed - startDelay;
+      if (localT < 0 || localT > showDur) return;
+
+      const p = localT / showDur;
+      let alpha = 1;
+      let slideY = 0;
+      let scale = 1;
+
+      if (p < 0.14) {
+        const k = 1 - Math.pow(1 - p / 0.14, 3);
+        alpha = k;
+        slideY = (1 - k) * 30;
+        scale = 0.90 + 0.10 * k;
+      } else if (p > 0.84) {
+        const k = (p - 0.84) / 0.16;
+        alpha = 1 - k * k;
+        slideY = -k * 20;
+        scale = 1 - k * 0.05;
+      }
+
+      const clicked = p >= 0.46;
+      const clickDip = (p >= 0.42 && p < 0.50) ? (1 - Math.sin(((p - 0.42) / 0.08) * Math.PI) * 0.07) : 1;
+
+      const pillW = 650;
+      const pillH = 98;
+      const cx = LOGICAL_W * 0.5;
+      const cy = yPos + pillH * 0.5 + slideY;
+      const px = -pillW * 0.5;
+      const py = -pillH * 0.5;
+
+      targetCtx.save();
+      targetCtx.globalAlpha = Math.max(0, Math.min(1, alpha));
+      targetCtx.translate(cx, cy);
+      targetCtx.scale(scale, scale);
+
+      // Soft shadow
+      roundRectPath(targetCtx, px, py + 10, pillW, pillH, 49);
+      targetCtx.fillStyle = "rgba(0, 0, 0, 0.58)";
+      targetCtx.fill();
+
+      // Main frosted dark pill
+      roundRectPath(targetCtx, px, py, pillW, pillH, 49);
+      targetCtx.fillStyle = "rgba(12, 14, 22, 0.94)";
+      targetCtx.fill();
+      targetCtx.lineWidth = 3;
+      targetCtx.strokeStyle = clicked ? "rgba(74, 222, 128, 0.55)" : "rgba(255, 255, 255, 0.24)";
+      targetCtx.stroke();
+
+      // Left avatar badge ("QP")
+      const avX = px + 52;
+      targetCtx.beginPath();
+      targetCtx.arc(avX, 0, 32, 0, Math.PI * 2);
+      targetCtx.fillStyle = "#f8fafc";
+      targetCtx.fill();
+      targetCtx.fillStyle = "#090a0f";
+      targetCtx.font = `900 26px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+      targetCtx.textAlign = "center";
+      targetCtx.textBaseline = "middle";
+      targetCtx.fillText("QP", avX, 1);
+
+      // Channel name + subtext
+      const cleanHandle = (handleText || "@quietpowerdaily022").trim();
+      const shortHandle = cleanHandle.length > 20 ? cleanHandle.slice(0, 19) + "…" : cleanHandle;
+      targetCtx.textAlign = "left";
+      targetCtx.fillStyle = "#ffffff";
+      targetCtx.font = `800 24px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+      targetCtx.fillText(shortHandle, px + 98, -12);
+      targetCtx.fillStyle = "#94a3b8";
+      targetCtx.font = `700 18px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+      targetCtx.fillText(clicked ? "Thanks for joining!" : "Daily Quiet Power", px + 98, 16);
+
+      // Right Subscribe / Subscribed button
+      const btnW = 216;
+      const btnH = 62;
+      const btnCx = px + pillW - btnW * 0.5 - 20;
+      const btnCy = 0;
+
+      // Click ripple ring
+      if (p >= 0.45 && p < 0.72) {
+        const rp = (p - 0.45) / 0.27;
+        targetCtx.save();
+        targetCtx.strokeStyle = `rgba(255, 255, 255, ${(1 - rp) * 0.75})`;
+        targetCtx.lineWidth = 4;
+        roundRectPath(targetCtx, btnCx - btnW * 0.5 - rp * 18, btnCy - btnH * 0.5 - rp * 14, btnW + rp * 36, btnH + rp * 28, 36);
+        targetCtx.stroke();
+        targetCtx.restore();
+      }
+
+      targetCtx.save();
+      targetCtx.translate(btnCx, btnCy);
+      targetCtx.scale(clickDip, clickDip);
+      roundRectPath(targetCtx, -btnW * 0.5, -btnH * 0.5, btnW, btnH, 31);
+      targetCtx.fillStyle = clicked ? "#1f2937" : "#ff0033";
+      targetCtx.fill();
+      if (clicked) {
+        targetCtx.lineWidth = 2.5;
+        targetCtx.strokeStyle = "#4ade80";
+        targetCtx.stroke();
+      }
+
+      targetCtx.textAlign = "center";
+      targetCtx.textBaseline = "middle";
+      if (!clicked) {
+        targetCtx.fillStyle = "#ffffff";
+        targetCtx.font = `900 23px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+        targetCtx.fillText("SUBSCRIBE", 0, 1);
+      } else {
+        targetCtx.fillStyle = "#f8fafc";
+        targetCtx.font = `800 20px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+        targetCtx.fillText("SUBSCRIBED", -16, 1);
+
+        // Animated ringing bell icon
+        const bellT = Math.max(0, p - 0.46);
+        const swing = Math.sin(bellT * 65) * Math.exp(-bellT * 7) * 0.42;
+        targetCtx.save();
+        targetCtx.translate(76, 0);
+        targetCtx.rotate(swing);
+        targetCtx.fillStyle = "#facc15";
+        targetCtx.beginPath();
+        targetCtx.arc(0, -5, 9, Math.PI, 0);
+        targetCtx.lineTo(11, 7);
+        targetCtx.lineTo(-11, 7);
+        targetCtx.closePath();
+        targetCtx.fill();
+        targetCtx.beginPath();
+        targetCtx.arc(0, 10, 3.2, 0, Math.PI * 2);
+        targetCtx.fill();
+        targetCtx.restore();
+      }
+      targetCtx.restore();
+
+      // Animated pointer cursor gliding in and tapping
+      if (p >= 0.22 && p < 0.62) {
+        let curAlpha = 1;
+        let curX = btnCx + 24;
+        let curY = btnCy + 14;
+        if (p < 0.42) {
+          const m = 1 - Math.pow(1 - (p - 0.22) / 0.20, 3);
+          curX = btnCx + 95 - m * 71;
+          curY = btnCy + 64 - m * 50;
+          curAlpha = Math.min(1, m * 1.4);
+        } else if (p >= 0.52) {
+          curAlpha = Math.max(0, 1 - (p - 0.52) / 0.10);
+        }
+        const tapScale = (p >= 0.42 && p < 0.49) ? 0.85 : 1;
+        targetCtx.save();
+        targetCtx.globalAlpha *= curAlpha;
+        targetCtx.translate(curX, curY);
+        targetCtx.scale(tapScale, tapScale);
+        targetCtx.beginPath();
+        targetCtx.moveTo(0, 0);
+        targetCtx.lineTo(0, 30);
+        targetCtx.lineTo(9, 23);
+        targetCtx.lineTo(16, 35);
+        targetCtx.lineTo(22, 32);
+        targetCtx.lineTo(15, 20);
+        targetCtx.lineTo(25, 19);
+        targetCtx.closePath();
+        targetCtx.fillStyle = "#ffffff";
+        targetCtx.fill();
+        targetCtx.lineWidth = 3;
+        targetCtx.strokeStyle = "#090a0f";
+        targetCtx.stroke();
+        targetCtx.restore();
+      }
+
+      targetCtx.restore();
+    }
+
+    function drawSceneFrame(t, sceneElapsed, sceneIdx, totalScenes, loopCycleSec = 0, sceneDur = 0) {
       const scenes = getScenes();
       const text = scenes[Math.min(sceneIdx, scenes.length - 1)] || "";
       const iconMode = bubbleIconEl.value;
@@ -2055,6 +2251,10 @@
       drawSafeWatermark(handleInputEl.value, watermarkPosEl.value, cardBottomY);
       drawDarkDoodleCharacter(t, isGreen, loopCycleSec);
       drawReactionBubble(resolveIcon(iconMode, sceneIdx, isGreen), t, sceneElapsed, isGreen, loopCycleSec);
+      if (sceneDur > 0 && subCtaEl) {
+        const subY = watermarkPosEl.value === "under-card" ? Math.max(635, cardBottomY + 78) : Math.max(605, cardBottomY + 26);
+        drawLoopSafeSubscribe(ctx, subCtaEl.value, sceneElapsed, sceneDur, sceneIdx, totalScenes, handleInputEl.value, subY);
+      }
       ctx.setTransform(1, 0, 0, 1, 0, 0);
     }
 
@@ -2065,7 +2265,7 @@
       const secPerScene = cycleSec / count;
       const sceneIdx = Math.min(count - 1, Math.floor(wrapped / secPerScene));
       const sceneElapsed = wrapped - sceneIdx * secPerScene;
-      drawSceneFrame(wrapped, sceneElapsed, sceneIdx, count, seamless ? cycleSec : 0);
+      drawSceneFrame(wrapped, sceneElapsed, sceneIdx, count, seamless ? cycleSec : 0, secPerScene);
     }
 
     function setControlsLocked(locked) {
@@ -2075,6 +2275,7 @@
       resSelectEl.disabled = locked;
       engineSelectEl.disabled = locked;
       loopModeEl.disabled = locked;
+      if (subCtaEl) subCtaEl.disabled = locked;
     }
 
     function stopPlayback() {
@@ -2573,7 +2774,7 @@
     (function () {
       "use strict";
 
-      const STUDIO_HUB_VERSION = "v3.1";
+      const STUDIO_HUB_VERSION = "v3.2";
       const LOGICAL_W = 1080;
       const LOGICAL_H = 1920;
       const EXPORT_FPS = 24;
@@ -2648,6 +2849,7 @@
       const resSelectEl = document.getElementById("s3d_resSelect");
       const engineSelectEl = document.getElementById("s3d_engineSelect");
       const loopModeEl = document.getElementById("s3d_loopModeSelect");
+      const subCtaEl = document.getElementById("s3d_subCtaSelect");
       const handleInputEl = document.getElementById("s3d_handleInput");
       const showImpactShakeEl = document.getElementById("s3d_showImpactShake");
       const showParticlesEl = document.getElementById("s3d_showParticles");
@@ -3974,6 +4176,185 @@
         }
       }
 
+      function drawLoopSafeSubscribe(targetCtx, ctaMode, sceneElapsed, sceneDur, sceneIdx, totalScenes, handleText, yPos) {
+      if (!ctaMode || ctaMode === "off") return;
+      let targetScene = totalScenes > 1 ? 1 : 0;
+      if (ctaMode === "mid-scene") {
+        targetScene = totalScenes >= 3 ? 2 : (totalScenes > 1 ? 1 : 0);
+      }
+      if (sceneIdx !== targetScene) return;
+
+      const startDelay = totalScenes > 1 ? 0.16 : Math.min(2.2, sceneDur * 0.32);
+      const showDur = Math.min(2.7, Math.max(1.3, sceneDur - startDelay - 0.12));
+      const localT = sceneElapsed - startDelay;
+      if (localT < 0 || localT > showDur) return;
+
+      const p = localT / showDur;
+      let alpha = 1;
+      let slideY = 0;
+      let scale = 1;
+
+      if (p < 0.14) {
+        const k = 1 - Math.pow(1 - p / 0.14, 3);
+        alpha = k;
+        slideY = (1 - k) * 30;
+        scale = 0.90 + 0.10 * k;
+      } else if (p > 0.84) {
+        const k = (p - 0.84) / 0.16;
+        alpha = 1 - k * k;
+        slideY = -k * 20;
+        scale = 1 - k * 0.05;
+      }
+
+      const clicked = p >= 0.46;
+      const clickDip = (p >= 0.42 && p < 0.50) ? (1 - Math.sin(((p - 0.42) / 0.08) * Math.PI) * 0.07) : 1;
+
+      const pillW = 650;
+      const pillH = 98;
+      const cx = LOGICAL_W * 0.5;
+      const cy = yPos + pillH * 0.5 + slideY;
+      const px = -pillW * 0.5;
+      const py = -pillH * 0.5;
+
+      targetCtx.save();
+      targetCtx.globalAlpha = Math.max(0, Math.min(1, alpha));
+      targetCtx.translate(cx, cy);
+      targetCtx.scale(scale, scale);
+
+      // Soft shadow
+      roundRectPath(targetCtx, px, py + 10, pillW, pillH, 49);
+      targetCtx.fillStyle = "rgba(0, 0, 0, 0.58)";
+      targetCtx.fill();
+
+      // Main frosted dark pill
+      roundRectPath(targetCtx, px, py, pillW, pillH, 49);
+      targetCtx.fillStyle = "rgba(12, 14, 22, 0.94)";
+      targetCtx.fill();
+      targetCtx.lineWidth = 3;
+      targetCtx.strokeStyle = clicked ? "rgba(74, 222, 128, 0.55)" : "rgba(255, 255, 255, 0.24)";
+      targetCtx.stroke();
+
+      // Left avatar badge ("QP")
+      const avX = px + 52;
+      targetCtx.beginPath();
+      targetCtx.arc(avX, 0, 32, 0, Math.PI * 2);
+      targetCtx.fillStyle = "#f8fafc";
+      targetCtx.fill();
+      targetCtx.fillStyle = "#090a0f";
+      targetCtx.font = `900 26px "Montserrat", "Noto Sans Devanagari", system-ui, sans-serif`;
+      targetCtx.textAlign = "center";
+      targetCtx.textBaseline = "middle";
+      targetCtx.fillText("QP", avX, 1);
+
+      // Channel name + subtext
+      const cleanHandle = (handleText || "@quietpowerdaily022").trim();
+      const shortHandle = cleanHandle.length > 20 ? cleanHandle.slice(0, 19) + "…" : cleanHandle;
+      targetCtx.textAlign = "left";
+      targetCtx.fillStyle = "#ffffff";
+      targetCtx.font = `800 24px "Montserrat", "Noto Sans Devanagari", system-ui, sans-serif`;
+      targetCtx.fillText(shortHandle, px + 98, -12);
+      targetCtx.fillStyle = "#94a3b8";
+      targetCtx.font = `700 18px "Montserrat", "Noto Sans Devanagari", system-ui, sans-serif`;
+      targetCtx.fillText(clicked ? "Thanks for joining!" : "Daily Quiet Power", px + 98, 16);
+
+      // Right Subscribe / Subscribed button
+      const btnW = 216;
+      const btnH = 62;
+      const btnCx = px + pillW - btnW * 0.5 - 20;
+      const btnCy = 0;
+
+      // Click ripple ring
+      if (p >= 0.45 && p < 0.72) {
+        const rp = (p - 0.45) / 0.27;
+        targetCtx.save();
+        targetCtx.strokeStyle = `rgba(255, 255, 255, ${(1 - rp) * 0.75})`;
+        targetCtx.lineWidth = 4;
+        roundRectPath(targetCtx, btnCx - btnW * 0.5 - rp * 18, btnCy - btnH * 0.5 - rp * 14, btnW + rp * 36, btnH + rp * 28, 36);
+        targetCtx.stroke();
+        targetCtx.restore();
+      }
+
+      targetCtx.save();
+      targetCtx.translate(btnCx, btnCy);
+      targetCtx.scale(clickDip, clickDip);
+      roundRectPath(targetCtx, -btnW * 0.5, -btnH * 0.5, btnW, btnH, 31);
+      targetCtx.fillStyle = clicked ? "#1f2937" : "#ff0033";
+      targetCtx.fill();
+      if (clicked) {
+        targetCtx.lineWidth = 2.5;
+        targetCtx.strokeStyle = "#4ade80";
+        targetCtx.stroke();
+      }
+
+      targetCtx.textAlign = "center";
+      targetCtx.textBaseline = "middle";
+      if (!clicked) {
+        targetCtx.fillStyle = "#ffffff";
+        targetCtx.font = `900 23px "Montserrat", "Noto Sans Devanagari", system-ui, sans-serif`;
+        targetCtx.fillText("SUBSCRIBE", 0, 1);
+      } else {
+        targetCtx.fillStyle = "#f8fafc";
+        targetCtx.font = `800 20px "Montserrat", "Noto Sans Devanagari", system-ui, sans-serif`;
+        targetCtx.fillText("SUBSCRIBED", -16, 1);
+
+        // Animated ringing bell icon
+        const bellT = Math.max(0, p - 0.46);
+        const swing = Math.sin(bellT * 65) * Math.exp(-bellT * 7) * 0.42;
+        targetCtx.save();
+        targetCtx.translate(76, 0);
+        targetCtx.rotate(swing);
+        targetCtx.fillStyle = "#facc15";
+        targetCtx.beginPath();
+        targetCtx.arc(0, -5, 9, Math.PI, 0);
+        targetCtx.lineTo(11, 7);
+        targetCtx.lineTo(-11, 7);
+        targetCtx.closePath();
+        targetCtx.fill();
+        targetCtx.beginPath();
+        targetCtx.arc(0, 10, 3.2, 0, Math.PI * 2);
+        targetCtx.fill();
+        targetCtx.restore();
+      }
+      targetCtx.restore();
+
+      // Animated pointer cursor gliding in and tapping
+      if (p >= 0.22 && p < 0.62) {
+        let curAlpha = 1;
+        let curX = btnCx + 24;
+        let curY = btnCy + 14;
+        if (p < 0.42) {
+          const m = 1 - Math.pow(1 - (p - 0.22) / 0.20, 3);
+          curX = btnCx + 95 - m * 71;
+          curY = btnCy + 64 - m * 50;
+          curAlpha = Math.min(1, m * 1.4);
+        } else if (p >= 0.52) {
+          curAlpha = Math.max(0, 1 - (p - 0.52) / 0.10);
+        }
+        const tapScale = (p >= 0.42 && p < 0.49) ? 0.85 : 1;
+        targetCtx.save();
+        targetCtx.globalAlpha *= curAlpha;
+        targetCtx.translate(curX, curY);
+        targetCtx.scale(tapScale, tapScale);
+        targetCtx.beginPath();
+        targetCtx.moveTo(0, 0);
+        targetCtx.lineTo(0, 30);
+        targetCtx.lineTo(9, 23);
+        targetCtx.lineTo(16, 35);
+        targetCtx.lineTo(22, 32);
+        targetCtx.lineTo(15, 20);
+        targetCtx.lineTo(25, 19);
+        targetCtx.closePath();
+        targetCtx.fillStyle = "#ffffff";
+        targetCtx.fill();
+        targetCtx.lineWidth = 3;
+        targetCtx.strokeStyle = "#090a0f";
+        targetCtx.stroke();
+        targetCtx.restore();
+      }
+
+      targetCtx.restore();
+    }
+
       function render3DAtElapsed(elapsedSec, cycleSec, seamless = true) {
         const scenes = getScenes();
         const count = Math.max(1, scenes.length);
@@ -4002,6 +4383,10 @@
         drawCinematicVignetteAndBar(cycleSec > 0 ? wrapped / cycleSec : 0, sceneElapsed, tone);
         draw3DWatermark(watermarkPosEl.value);
         drawViralCaptions(text, sceneProg, tone);
+        if (subCtaEl) {
+          const subY = captionStyleEl.value === "story-bottom" ? 330 : 635;
+          drawLoopSafeSubscribe(compCtx, subCtaEl.value, sceneElapsed, secPerScene, sceneIdx, count, handleInputEl.value, subY);
+        }
         compCtx.setTransform(1, 0, 0, 1, 0, 0);
       }
 
@@ -4101,6 +4486,7 @@
         resSelectEl.disabled = locked;
         engineSelectEl.disabled = locked;
         loopModeEl.disabled = locked;
+        if (subCtaEl) subCtaEl.disabled = locked;
         worldSelectEl.disabled = locked;
         cameraSelectEl.disabled = locked;
       }
