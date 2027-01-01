@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Quiet Power Studio (v5.2)</title>
+  <title>Quiet Power Studio (v5.3)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&family=Noto+Sans+Devanagari:wght@700;800;900&display=swap" rel="stylesheet" />
@@ -661,7 +661,7 @@
       <div class="brand-dot"></div>
       <div class="brand">Quiet Power Studio</div>
     </div>
-    <div id="versionBadge" class="version-badge">v5.2</div>
+    <div id="versionBadge" class="version-badge">v5.3</div>
   </header>
 
   <nav class="hub-nav-wrap" aria-label="Studio Switcher">
@@ -3693,7 +3693,7 @@
     (function () {
       "use strict";
 
-      const STUDIO_HUB_VERSION = "v5.2";
+      const STUDIO_HUB_VERSION = "v5.3";
       const LOGICAL_W = 1080;
       const LOGICAL_H = 1920;
       const EXPORT_FPS = 24;
@@ -6285,7 +6285,7 @@
     (function () {
       "use strict";
 
-      const RACE_VERSION = "v5.2";
+      const RACE_VERSION = "v5.3";
       const LOGICAL_W = 1080;
       const LOGICAL_H = 1920;
       const EXPORT_FPS = 24;
@@ -7555,30 +7555,69 @@ Make scene 1 an explosive 0:00 hook, build tension through the middle, and end t
         draw25DBox(-60, floorY, 1200, 720, 44, "#2c3240", "#141822", "#07090d");
 
         const loudX = 240;
-        const heroX = flipped ? lerp(790, 560, easeOutCubic((localS - 0.65) / 0.35)) : 790;
-        const shieldX = heroX - 115;
+        // Physical wave-impact recoil: hero & shield absorb slight push-back force then spring right back forward!
+        let impactRecoil = 0;
+        if (!flipped) {
+          for (let w = 0; w < 4; w++) {
+            const cyc = (localS * 2.8 + w * 0.25) % 1;
+            if (cyc >= 0.68 && cyc <= 0.96) {
+              const hitP = (cyc - 0.68) / 0.28;
+              impactRecoil = Math.max(impactRecoil, Math.sin(hitP * Math.PI) * (1 - hitP * 0.35));
+            }
+          }
+        }
+        const baseHeroX = 780;
+        const heroX = flipped
+          ? lerp(baseHeroX, 555, easeOutCubic((localS - 0.65) / 0.35))
+          : (baseHeroX + impactRecoil * 24);
+        const shieldX = heroX - 115 + impactRecoil * 6;
 
         if (!flipped) {
-          for (let w = 0; w < 5; w++) {
-            const wp = ((localS * 3.8 + w * 0.22) % 1);
-            const wx = lerp(loudX + 65, shieldX - 12, wp);
-            const wy = floorY - 125 + Math.sin(wp * 14 + w) * 14;
-            const rad = 28 + wp * 54;
-            ctx.save();
-            ctx.strokeStyle = `rgba(239, 68, 68, ${(1 - wp * 0.35).toFixed(3)})`;
-            ctx.lineWidth = 7;
-            ctx.beginPath(); ctx.arc(wx, wy, rad, -0.75, 0.75); ctx.stroke();
-            ctx.restore();
+          for (let w = 0; w < 4; w++) {
+            const cyc = (localS * 2.8 + w * 0.25) % 1;
+            if (cyc < 0.70) {
+              // Forward incoming distraction wave (smooth fade-in from opponent, slams into shield)
+              const f = cyc / 0.70;
+              const fadeIn = clamp01(f / 0.16);
+              const wx = lerp(loudX + 75, shieldX - 10, easeInCubic(f * 0.45 + 0.55 * f));
+              const wy = floorY - 125 + Math.sin(f * 10 + w * 1.7) * 10;
+              const rad = 26 + f * 52;
+              ctx.save();
+              ctx.strokeStyle = `rgba(239, 68, 68, ${(fadeIn * (0.95 - f * 0.18)).toFixed(3)})`;
+              ctx.lineWidth = 7;
+              ctx.beginPath(); ctx.arc(wx, wy, rad, -0.75, 0.75); ctx.stroke();
+              ctx.restore();
+            } else {
+              // Deflected / bounced slightly backward off the shield & dissolves cleanly!
+              const b = (cyc - 0.70) / 0.30;
+              const bounceX = lerp(shieldX - 10, shieldX - 105, easeOutCubic(b));
+              const wy = floorY - 125 + Math.sin(w * 2.1) * 12;
+              const alpha = Math.pow(1 - b, 1.5) * 0.85;
+              ctx.save();
+              ctx.strokeStyle = `rgba(253, 224, 71, ${alpha.toFixed(3)})`;
+              ctx.lineWidth = 5 * (1 - b * 0.5);
+              ctx.beginPath(); ctx.arc(bounceX, wy, 56 + b * 36, Math.PI - 0.65, Math.PI + 0.65); ctx.stroke();
+              // Shattered red sparks flying back
+              for (let sp = 0; sp < 4; sp++) {
+                const ang = Math.PI + (sp - 1.5) * 0.42;
+                const sx = shieldX - 8 + Math.cos(ang) * (24 + b * 95);
+                const sy = wy + Math.sin(ang) * (18 + b * 75);
+                ctx.fillStyle = `rgba(252, 165, 165, ${alpha.toFixed(3)})`;
+                ctx.beginPath(); ctx.arc(sx, sy, 4.5 * (1 - b * 0.5), 0, Math.PI * 2); ctx.fill();
+              }
+              ctx.restore();
+            }
           }
 
           ctx.save();
-          ctx.shadowColor = QP.goldBright; ctx.shadowBlur = 32 + beatPulse * 18;
-          ctx.strokeStyle = QP.goldBright; ctx.lineWidth = 8;
-          ctx.beginPath(); ctx.arc(heroX, floorY - 115, 132, Math.PI * 0.62, Math.PI * 1.38); ctx.stroke();
-          const hitPulse = (localS * 6) % 1;
-          ctx.strokeStyle = `rgba(253, 224, 71, ${(1 - hitPulse).toFixed(3)})`;
-          ctx.lineWidth = 4;
-          ctx.beginPath(); ctx.arc(shieldX, floorY - 120, 18 + hitPulse * 62, 0, Math.PI * 2); ctx.stroke();
+          ctx.shadowColor = QP.goldBright; ctx.shadowBlur = 32 + beatPulse * 18 + impactRecoil * 22;
+          ctx.strokeStyle = QP.goldBright; ctx.lineWidth = 8 + impactRecoil * 3;
+          ctx.beginPath(); ctx.arc(heroX, floorY - 115, 132 - impactRecoil * 8, Math.PI * 0.62, Math.PI * 1.38); ctx.stroke();
+          if (impactRecoil > 0.05) {
+            ctx.strokeStyle = `rgba(253, 224, 71, ${(impactRecoil * 0.85).toFixed(3)})`;
+            ctx.lineWidth = 4;
+            ctx.beginPath(); ctx.arc(shieldX, floorY - 120, 22 + (1 - impactRecoil) * 58, 0, Math.PI * 2); ctx.stroke();
+          }
           ctx.restore();
         } else {
           const sweepU = clamp01((localS - 0.65) / 0.35);
@@ -7589,7 +7628,7 @@ Make scene 1 an explosive 0:00 hook, build tension through the middle, and end t
           facing: 1, scale: 1.52, isLoud: true, label: sc.loudLabel, labelColor: "#fca5a5", labelAlpha: flipped ? 0.45 : 1
         });
         drawStickman(heroX, floorY, flipped ? "walk" : "calm-stand", elapsedSec * 7, {
-          facing: -1, scale: 1.56, aura: flipped ? 1.0 : (0.50 + beatPulse * 0.2), label: sc.calmLabel, labelColor: QP.goldBright
+          facing: -1, scale: 1.56, aura: flipped ? 1.0 : (0.50 + beatPulse * 0.2 + impactRecoil * 0.3), label: sc.calmLabel, labelColor: QP.goldBright
         });
         ctx.restore();
 
@@ -8000,16 +8039,19 @@ Make scene 1 an explosive 0:00 hook, build tension through the middle, and end t
         ctx.restore();
       }
 
-      function renderGauntletScene(sc, localS, elapsedSec, beatPulse, isHookOpen) {
+      function renderGauntletScene(sc, localS, elapsedSec, beatPulse, isHookOpen, prevWasGauntlet) {
         const scrollSteps = elapsedSec * 1.65;
         const isVictory = sc.trap === "victory";
         drawQuietPowerBackdrop(scrollSteps * 22, isVictory ? "gold" : "dark", beatPulse);
         drawFloatingEmbers(elapsedSec, isVictory ? "gold" : "red", beatPulse);
 
-        beginSmoothCamera(localS, elapsedSec, beatPulse, isHookOpen, sc.idx);
+        // Keep continuous camera flow on chained staircase distractions instead of resetting
+        beginSmoothCamera(prevWasGauntlet ? 0.35 + localS * 0.45 : localS, elapsedSec, beatPulse, isHookOpen, sc.idx);
         const stepW = 68, stepH = 38;
         const frac = scrollSteps - Math.floor(scrollSteps);
-        let shake = (!isVictory && localS >= 0.46 && localS <= 0.62) ? (1 - (localS - 0.46) / 0.16) * 14 : 0;
+        let shake = 0;
+        if (!isVictory && localS >= 0.22 && localS <= 0.36) shake = (1 - (localS - 0.22) / 0.14) * 7;
+        else if (!isVictory && localS >= 0.48 && localS <= 0.66) shake = (1 - (localS - 0.48) / 0.18) * 14;
 
         ctx.save();
         if (shake > 0) ctx.translate(Math.sin(elapsedSec * 90) * shake, Math.cos(elapsedSec * 78) * shake);
@@ -8035,32 +8077,70 @@ Make scene 1 an explosive 0:00 hook, build tension through the middle, and end t
         const stairYAt = (x) => startY - Math.min((x - startX) / stepW, summitStep) * stepH;
 
         if (!isVictory) {
-          const heroX = lerp(240, 465, easeInOut(Math.min(1, localS * 1.6)));
+          // Physical push-back & comeback force: hero holds forward ground (455),
+          // gets pushed slightly back (455 -> 392) by the incoming distraction force,
+          // then surges right back forward (392 -> 492) to smash through it and settles cleanly at 455!
+          let heroX = 455;
+          let heroPose = "stairs";
+          if (localS < 0.22) {
+            // Smooth approach (or hold forward position continuously if chained!)
+            const startPos = prevWasGauntlet ? 455 : 375;
+            heroX = lerp(startPos, 455, easeOutCubic(localS / 0.22));
+            heroPose = "stairs";
+          } else if (localS < 0.40) {
+            // Incoming distraction force pushes hero slightly backward!
+            const pushU = easeOutCubic((localS - 0.22) / 0.18);
+            heroX = lerp(455, 392, pushU);
+            heroPose = "push";
+          } else if (localS < 0.62) {
+            // Hero counters with comeback force and smashes straight through!
+            const surgeU = easeOutCubic((localS - 0.40) / 0.22);
+            heroX = lerp(392, 492, surgeU);
+            heroPose = localS >= 0.46 ? "punch" : "run";
+          } else {
+            // Smooth settle back to 455 ready for next distraction (never jumps back to start!)
+            const settleU = easeInOut((localS - 0.62) / 0.38);
+            heroX = lerp(492, 455, settleU);
+            heroPose = "stairs";
+          }
+
           const villainX = lerp(850, 810, Math.sin(localS * Math.PI));
-          const trapX = 565, trapY = stairYAt(trapX);
+          // Trap charges down the stairs toward the hero, clashes at 0.22-0.48, then blasts away!
+          const trapX = localS < 0.24
+            ? lerp(780, 520, easeOutCubic(localS / 0.24))
+            : (localS < 0.48 ? lerp(520, 495, (localS - 0.24) / 0.24) : 545);
+          const trapY = stairYAt(trapX);
           const hitT = localS > 0.48 ? clamp01((localS - 0.48) / 0.45) : 0;
 
-          if (clamp01(localS / 0.25) > 0.05) {
-            ctx.save(); ctx.translate(trapX, trapY); ctx.scale(clamp01(localS / 0.25), clamp01(localS / 0.25));
+          if (localS > 0.04) {
+            const scTrap = clamp01(localS / 0.16);
+            ctx.save(); ctx.translate(trapX, trapY); ctx.scale(scTrap, scTrap);
             drawQuietPowerTrap(sc.trap, 0, 0, hitT, elapsedSec);
             ctx.restore();
           }
-          if (localS >= 0.46 && localS <= 0.74) {
-            const sp = (localS - 0.46) / 0.28;
-            drawImpactBurst(trapX - 18, trapY - 68, 45 + sp * 175, 1 - sp, QP.goldBright);
+          // Clash spark when distraction pushes hero back slightly
+          if (localS >= 0.22 && localS <= 0.42) {
+            const cp = (localS - 0.22) / 0.20;
+            drawImpactBurst(heroX + 35, stairYAt(heroX) - 72, 24 + cp * 85, (1 - cp) * 0.7, "#ef4444");
+          }
+          // Golden counter-smash burst when hero comes back and destroys it
+          if (localS >= 0.47 && localS <= 0.76) {
+            const sp = (localS - 0.47) / 0.29;
+            drawImpactBurst(trapX - 18, trapY - 68, 45 + sp * 185, 1 - sp, QP.goldBright);
           }
 
           drawStickman(villainX, stairYAt(villainX), localS < 0.36 ? "scream" : "stairs", elapsedSec * 6, {
             facing: -1, isLoud: true, scale: 1.15, label: sc.villain, labelColor: "#fca5a5"
           });
-          drawStickman(heroX, stairYAt(heroX), (localS >= 0.44 && localS <= 0.64) ? "punch" : "stairs", elapsedSec * 9, {
-            facing: 1, scale: 1.18, aura: (localS > 0.44 && localS < 0.72) ? 0.9 : 0.25, label: sc.hero, labelColor: QP.goldBright
+          drawStickman(heroX, stairYAt(heroX), heroPose, elapsedSec * 9, {
+            facing: 1, scale: 1.18, aura: (localS > 0.42 && localS < 0.74) ? 0.95 : 0.25, label: sc.hero, labelColor: QP.goldBright
           });
         } else {
-          const heroX = lerp(290, 680, easeInOut(localS));
+          const heroStartX = prevWasGauntlet ? 455 : 375;
+          const heroX = lerp(heroStartX, 680, easeInOut(localS));
           if (localS < 0.65) {
             const throwP = clamp01((localS - 0.28) / 0.37);
-            drawStickman(lerp(520, 120, throwP), stairYAt(520) - Math.sin(throwP * Math.PI) * 260 + throwP * throwP * 540, "jump", elapsedSec * 8, {
+            drawStickman(lerp(560, 120, throwP), stairYAt(560) - Math.sin(throwP * Math.PI) * 260 + throwP * throwP * 540, "jump", elapsedSec * 8, {
               facing: -1, isLoud: true, scale: 1.15, label: sc.villain, labelAlpha: 1 - throwP
             });
           }
@@ -8225,16 +8305,18 @@ Make scene 1 an explosive 0:00 hook, build tension through the middle, and end t
           case "chart":       renderChartScene(activeScene, localS, elapsedSec, beatPulse, isHookOpen); break;
           case "doors":       renderDoorsScene(activeScene, localS, elapsedSec, beatPulse, isHookOpen); break;
           case "duel":        renderDuelScene(activeScene, localS, elapsedSec, beatPulse, isHookOpen); break;
-          case "gauntlet":    renderGauntletScene(activeScene, localS, elapsedSec, beatPulse, isHookOpen); break;
+          case "gauntlet":    renderGauntletScene(activeScene, localS, elapsedSec, beatPulse, isHookOpen, activeScene.idx > 0 && compiled.scenes[activeScene.idx - 1].engine === "gauntlet"); break;
           default:            renderDualRaceScene(activeScene, localS, p, elapsedSec, beatPulse, isHookOpen); break;
         }
 
-        // Smooth Beat-Synced Transition Flash / Dip between scenes (eliminates jarring cuts!)
-        if (activeScene.idx > 0 && sceneElapsed < 0.22) {
+        // Smooth Beat-Synced Transition Flash / Dip between distinct scenes (continuous on chained gauntlet climbs!)
+        const prevSameGauntlet = activeScene.idx > 0 && activeScene.engine === "gauntlet" && compiled.scenes[activeScene.idx - 1].engine === "gauntlet";
+        const nextSameGauntlet = activeScene.idx < compiled.scenes.length - 1 && activeScene.engine === "gauntlet" && compiled.scenes[activeScene.idx + 1].engine === "gauntlet";
+        if (activeScene.idx > 0 && !prevSameGauntlet && sceneElapsed < 0.22) {
           const tAlpha = Math.pow(1 - sceneElapsed / 0.22, 2);
           ctx.fillStyle = `rgba(253, 224, 71, ${(tAlpha * 0.16).toFixed(3)})`;
           ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
-        } else if (activeScene.idx < compiled.scenes.length - 1 && (activeScene.durSec - sceneElapsed) < 0.16) {
+        } else if (activeScene.idx < compiled.scenes.length - 1 && !nextSameGauntlet && (activeScene.durSec - sceneElapsed) < 0.16) {
           const outAlpha = Math.pow(1 - (activeScene.durSec - sceneElapsed) / 0.16, 2);
           ctx.fillStyle = `rgba(5, 6, 9, ${(outAlpha * 0.34).toFixed(3)})`;
           ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
@@ -8255,18 +8337,6 @@ Make scene 1 an explosive 0:00 hook, build tension through the middle, and end t
         vig.addColorStop(0, "rgba(0,0,0,0)"); vig.addColorStop(1, "rgba(0,0,0,0.48)");
         ctx.fillStyle = vig;
         ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
-
-        // Subtle Safe-Zone Retention Progress Line (keeps viewers watching through 37s–90s!)
-        const barW = LOGICAL_W - 180;
-        const barX = 90, barY = 212;
-        roundRectPath(ctx, barX, barY, barW, 6, 3);
-        ctx.fillStyle = "rgba(255, 255, 255, 0.14)";
-        ctx.fill();
-        if (p > 0.005) {
-          roundRectPath(ctx, barX, barY, Math.max(8, barW * p), 6, 3);
-          ctx.fillStyle = QP.goldBright;
-          ctx.fill();
-        }
 
         // Clean @quietpowerdaily022 watermark
         const wm = (handleInput.value || "@quietpowerdaily022").trim();
