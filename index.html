@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Quiet Power Studio (v5.1)</title>
+  <title>Quiet Power Studio (v5.2)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&family=Noto+Sans+Devanagari:wght@700;800;900&display=swap" rel="stylesheet" />
@@ -661,7 +661,7 @@
       <div class="brand-dot"></div>
       <div class="brand">Quiet Power Studio</div>
     </div>
-    <div id="versionBadge" class="version-badge">v5.1</div>
+    <div id="versionBadge" class="version-badge">v5.2</div>
   </header>
 
   <nav class="hub-nav-wrap" aria-label="Studio Switcher">
@@ -1166,40 +1166,47 @@
   </div>
 
 
-  <!-- SECTION 3: QUIET POWER SIGNATURE STICKMAN STUDIO (100% ORIGINAL v5.1) -->
+  <!-- SECTION 3: QUIET POWER SIGNATURE STICKMAN STUDIO (v5.2 • UP TO 1:30 BEAT-SYNCED) -->
   <div id="hubRaceSection" style="display: none;">
     <main class="layout">
       <div class="stack">
-        <!-- STEP 1: ORIGINAL QUIET POWER SCRIPT GENERATOR -->
+        <!-- STEP 1: SCRIPT & LENGTH DIRECTOR (UP TO 1 MIN 30 SEC) -->
         <section class="panel">
           <div class="panel-header">
-            <h2 class="panel-title">1. Quiet Power Stickman Script</h2>
-            <span id="sr_stagePill" class="step-pill ok">6 Original Scenes Ready</span>
+            <h2 class="panel-title">1. Quiet Power Stickman Script (Up to 1:30)</h2>
+            <span id="sr_stagePill" class="step-pill ok">9 Beat-Locked Scenes • 37s</span>
           </div>
 
           <div class="audio-box" style="margin-top: 0; margin-bottom: 12px; border-color: rgba(34, 197, 94, 0.35); background: rgba(34, 197, 94, 0.05);">
-            <label for="sr_ideaInput">Describe Any Original Quiet Power / Mindset Video Idea</label>
+            <label for="sr_ideaInput">Describe Any Stickman Video Idea (Auto-Paced to Your Chosen Length)</label>
             <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-              <input id="sr_ideaInput" style="flex: 1 1 210px;" placeholder="e.g. Staying calm when disrespected, ignoring fake friends & winning in silence..." />
+              <input id="sr_ideaInput" style="flex: 1 1 210px;" placeholder="e.g. Staying calm when disrespected, building alone & winning in silence..." />
               <button id="sr_aiGenBtn" class="sr-emerald-btn" type="button" style="flex: 0 0 auto; width: auto; padding: 10px 14px;">✨ Generate Script</button>
             </div>
             <div class="hint" id="sr_ideaHint" style="margin-top: 6px;">
-              100% original @quietpowerdaily022 signature look (crimson-gold scarf hero, obsidian-gold lighting &amp; original psychology scenes: [soundwave], [meter], [trustbridge], [weight], [flip], [presence], [chart], [doors], [duel], [gauntlet], [race]).
+              Pick any length up to <strong>90s (1:30)</strong> first — <strong>✨ Generate Script</strong> or <strong>Auto-Fit Scenes to Length</strong> builds the exact number of fast-paced scenes (~4–5s each) locked to the song's beat drops.
             </div>
           </div>
 
-          <label for="sr_scriptInput">Stickman Video Script (1 line = 1 animated visual scene • auto-directs every shot)</label>
-          <textarea id="sr_scriptInput" style="min-height: 180px;" placeholder="Write or generate any script...">[soundwave] LOUD EGO vs QUIET POWER | Let them scream. Stay calm.
+          <label for="sr_scriptInput">Stickman Video Script (1 line = 1 smooth beat-synced scene • 0:00 Hook Boost active)</label>
+          <textarea id="sr_scriptInput" style="min-height: 190px;" placeholder="Write or generate any script...">[soundwave] LOUD EGO vs QUIET POWER | Let them scream. Stay calm.
 [meter] ANGER vs SILENCE | Anger burns out. Silence charges up.
+[doors] People who argue | People who stay silent | YOU
 [trustbridge] FAKE FRIENDS vs SOLO WORK | Hype collapses. Foundation holds.
+[gauntlet] QUIET POWER vs NOISE | Gossip
+[gauntlet] QUIET POWER vs NOISE | Fake Praise
 [weight] NEED FOR APPROVAL | SELF RESPECT
 [flip] REACT -> ACT
 [presence] YOU | DISRESPECT | QUIET POWER</textarea>
 
           <div class="row" style="margin-top: 10px;">
             <div>
-              <label for="sr_durationInput">Duration (Seconds)</label>
-              <input id="sr_durationInput" type="number" min="8" max="60" value="26" />
+              <label for="sr_durationInput">Duration (Seconds • Max 90s / 1:30)</label>
+              <input id="sr_durationInput" type="number" min="8" max="90" step="0.5" value="37" />
+            </div>
+            <div>
+              <label for="sr_dropSecInput">Beat Drop Moment (Sec • Blank = Auto)</label>
+              <input id="sr_dropSecInput" type="number" min="0" max="85" step="0.5" placeholder="Auto beat-lock" />
             </div>
             <div>
               <label for="sr_handleInput">Watermark Handle</label>
@@ -1207,16 +1214,24 @@
             </div>
           </div>
 
+          <div class="btn-row" style="margin-top: 10px;">
+            <button id="sr_len24Btn" type="button" style="flex: 1 1 70px;">24s</button>
+            <button id="sr_len37Btn" type="button" style="flex: 1 1 70px;">37s</button>
+            <button id="sr_len60Btn" type="button" style="flex: 1 1 70px;">60s (1:00)</button>
+            <button id="sr_len90Btn" type="button" style="flex: 1 1 85px;">90s (1:30)</button>
+            <button id="sr_autoFitBtn" class="primary" type="button" style="flex: 2 1 170px;">Auto-Fit Scenes to Length</button>
+          </div>
+
           <div class="hint" style="margin-top: 8px;">
-            Tap any compiled scene below to jump straight to it in preview:
+            Tap any beat-locked scene below to inspect it in preview:
           </div>
           <div class="sr-stage-strip" id="sr_stageStrip"></div>
         </section>
 
-        <!-- STEP 2: TRENDING SLOWED SONGS & EXPORT -->
+        <!-- STEP 2: BEAT-MATCHED AUDIO, SMOOTHNESS & EXPORT -->
         <section class="panel">
           <div class="panel-header">
-            <h2 class="panel-title">2. Audio Track, SFX &amp; Export</h2>
+            <h2 class="panel-title">2. Beat-Matched Audio &amp; Smooth Export</h2>
             <span class="step-pill" id="sr_resBadge">720×1280 • 24fps • 2.5D</span>
           </div>
 
@@ -1224,24 +1239,24 @@
             <div style="grid-column: 1 / -1;">
               <label for="sr_songSelect">Audio Mode / Trending Slowed Phonk Groove</label>
               <select id="sr_songSelect">
-                <option value="xcool">X-COOL! Style Beat (88 BPM Slowed+Reverb • No Copyright)</option>
+                <option value="xcool">X-COOL! Style Beat (88 BPM Slowed+Reverb • Multi-Act up to 90s)</option>
                 <option value="sfx_only">Impact SFX Only (Best — Add Official Song in YT Shorts)</option>
-                <option value="montagem_alquimia">MONTAGEM ALQUIMIA Style Beat (80 BPM • No Copyright)</option>
-                <option value="avangard">AVANGARD Style Beat (84 BPM Slowed+Reverb • No Copyright)</option>
-                <option value="revenge">REVENGE Style Beat (76 BPM Super Slowed • No Copyright)</option>
-                <option value="funk_abnormal">FUNK ABNORMAL Style Beat (92 BPM • No Copyright)</option>
-                <option value="worry">worry Style Beat (74 BPM Ultra Slowed • No Copyright)</option>
-                <option value="mutilator">MUTILATOR Style Beat (86 BPM • No Copyright)</option>
-                <option value="eclipser">ECLIPSER Style Beat (78 BPM Ultra Slowed • No Copyright)</option>
-                <option value="pulsebreaker">PULSEBREAKER Style Beat (82 BPM • No Copyright)</option>
-                <option value="no_batidao">NO BATIDÃO Style Beat (90 BPM • No Copyright)</option>
-                <option value="uploaded">Uploaded Custom Song (.mp3 / .wav) + Impact SFX</option>
+                <option value="montagem_alquimia">MONTAGEM ALQUIMIA Style Beat (80 BPM • Multi-Act up to 90s)</option>
+                <option value="avangard">AVANGARD Style Beat (84 BPM Slowed+Reverb • Multi-Act)</option>
+                <option value="revenge">REVENGE Style Beat (76 BPM Super Slowed • Multi-Act)</option>
+                <option value="funk_abnormal">FUNK ABNORMAL Style Beat (92 BPM • Multi-Act)</option>
+                <option value="worry">worry Style Beat (74 BPM Ultra Slowed • Multi-Act)</option>
+                <option value="mutilator">MUTILATOR Style Beat (86 BPM • Multi-Act)</option>
+                <option value="eclipser">ECLIPSER Style Beat (78 BPM Ultra Slowed • Multi-Act)</option>
+                <option value="pulsebreaker">PULSEBREAKER Style Beat (82 BPM • Multi-Act)</option>
+                <option value="no_batidao">NO BATIDÃO Style Beat (90 BPM • Multi-Act)</option>
+                <option value="uploaded">Uploaded Custom Song (.mp3 / .wav) + Beat-Synced SFX</option>
               </select>
             </div>
           </div>
 
           <div class="diag-line" id="sr_songInfoLine" style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
-            <span id="sr_songInfoText">88 BPM original Slowed+Reverb beat (0% copyright split) • Or copy official YT Shorts track: X-COOL! (Slowed) - tienanh109</span>
+            <span id="sr_songInfoText">88 BPM beat-locked multi-act Slowed+Reverb groove • Cuts snap to musical bars</span>
             <button id="sr_copySongBtn" type="button" style="width: auto; flex: 0 0 auto; padding: 6px 10px; font-size: 11.5px;">Copy YT Song Name</button>
           </div>
 
@@ -1249,7 +1264,7 @@
             <div>
               <label for="sr_resSelect">Export Quality</label>
               <select id="sr_resSelect">
-                <option value="720x1280">720×1280 HD (Best for Phone)</option>
+                <option value="720x1280">720×1280 HD (Best for Phone &amp; 90s)</option>
                 <option value="1080x1920">1080×1920 Full HD (Laptop)</option>
               </select>
             </div>
@@ -1261,18 +1276,22 @@
                 <option value="classic-webm">Classic WebM (Duration Patched)</option>
               </select>
             </div>
+            <div>
+              <label for="sr_audioOffsetInput">Uploaded Song Start At (Sec)</label>
+              <input id="sr_audioOffsetInput" type="number" min="0" max="240" step="0.5" value="0" />
+            </div>
           </div>
 
           <div class="audio-box">
-            <label for="sr_audioUpload">Or Upload Your Own MP3 (.mp3 / .wav / .m4a)</label>
+            <label for="sr_audioUpload">Or Upload Your Exact Song MP3 (.mp3 / .wav / .m4a — Auto-Matches up to 90s!)</label>
             <input id="sr_audioUpload" type="file" accept="audio/*" />
             <div class="hint" id="sr_audioHint" style="margin-top: 6px;">
-              Built-in Slowed+Reverb beats are 100% original (keep full Shorts Creator Pool share). To use the exact commercial song, export with <strong>Impact SFX Only</strong> and pick the song inside YouTube Shorts &rarr; Add Sound.
+              Upload any song MP3 to auto-detect its loudest beat drop and match video duration up to 1:30 — or export with <strong>Impact SFX Only</strong> to pair official audio in YouTube Shorts.
             </div>
           </div>
 
           <div class="btn-row">
-            <button id="sr_playBtn" type="button">Play Preview</button>
+            <button id="sr_playBtn" type="button">Play Smooth Preview</button>
             <button id="sr_stopBtn" type="button">Stop</button>
             <button id="sr_exportBtn" class="sr-emerald-btn" type="button">Export Stickman Video (MP4)</button>
           </div>
@@ -1297,13 +1316,13 @@
       <aside class="panel stage-wrap preview-sticky">
         <div class="panel-header" style="width: 100%; margin-bottom: 2px;">
           <h2 class="panel-title">Live Quiet Power Stickman</h2>
-          <span class="step-pill ok" id="sr_sceneBadge">Scene 1/6 • Quiet Shield</span>
+          <span class="step-pill ok" id="sr_sceneBadge">Scene 1/9 • Quiet Shield</span>
         </div>
         <div class="phone-frame">
           <canvas id="sr_studioCanvas" width="720" height="1280"></canvas>
         </div>
         <div class="hint" style="text-align: center;">
-          Original @quietpowerdaily022 Signature Rig (Gold-Crimson Scarf) • 11 Original Engines • Fast MP4.
+          Up to 1:30 (90s) • Beat-Locked Cuts • 0:00 Anti-Swipe Hook • Smooth Whip Transitions &amp; Kick Pulse.
         </div>
       </aside>
     </main>
@@ -3674,7 +3693,7 @@
     (function () {
       "use strict";
 
-      const STUDIO_HUB_VERSION = "v5.1";
+      const STUDIO_HUB_VERSION = "v5.2";
       const LOGICAL_W = 1080;
       const LOGICAL_H = 1920;
       const EXPORT_FPS = 24;
@@ -6261,15 +6280,16 @@
     })();
   </script>
 
-  <!-- SECTION 3 ENGINE: QUIET POWER SIGNATURE STICKMAN STUDIO (v5.1 ORIGINAL) -->
+  <!-- SECTION 3 ENGINE: QUIET POWER SIGNATURE STICKMAN STUDIO (v5.2 • UP TO 1:30 BEAT-SYNCED) -->
   <script id="studioRaceEngine">
     (function () {
       "use strict";
 
-      const RACE_VERSION = "v5.1";
+      const RACE_VERSION = "v5.2";
       const LOGICAL_W = 1080;
       const LOGICAL_H = 1920;
       const EXPORT_FPS = 24;
+      const MAX_DURATION_SEC = 90;
 
       const canvas = document.getElementById("sr_studioCanvas");
       const ctx = canvas.getContext("2d", { alpha: false });
@@ -6279,12 +6299,19 @@
       const ideaHint = document.getElementById("sr_ideaHint");
       const scriptInput = document.getElementById("sr_scriptInput");
       const durationInput = document.getElementById("sr_durationInput");
+      const dropSecInput = document.getElementById("sr_dropSecInput");
       const handleInput = document.getElementById("sr_handleInput");
+      const len24Btn = document.getElementById("sr_len24Btn");
+      const len37Btn = document.getElementById("sr_len37Btn");
+      const len60Btn = document.getElementById("sr_len60Btn");
+      const len90Btn = document.getElementById("sr_len90Btn");
+      const autoFitBtn = document.getElementById("sr_autoFitBtn");
       const songSelect = document.getElementById("sr_songSelect");
       const songInfoText = document.getElementById("sr_songInfoText");
       const copySongBtn = document.getElementById("sr_copySongBtn");
       const resSelect = document.getElementById("sr_resSelect");
       const engineSelect = document.getElementById("sr_engineSelect");
+      const audioOffsetInput = document.getElementById("sr_audioOffsetInput");
       const audioUpload = document.getElementById("sr_audioUpload");
       const audioHint = document.getElementById("sr_audioHint");
       const resBadge = document.getElementById("sr_resBadge");
@@ -6302,7 +6329,6 @@
       const exportDiag = document.getElementById("sr_exportDiag");
       const downloadVideoBtn = document.getElementById("sr_downloadVideoBtn");
 
-      // Quiet Power Signature Obsidian-Gold-Crimson Palette
       const QP = {
         bgTop: "#090a10",
         bgMid: "#06070c",
@@ -6332,7 +6358,6 @@
         race:        "Dual Ascent"
       };
 
-      // 10 Original Copyright-Free Slowed+Reverb Beat Profiles modeled after trending Phonk/Funk grooves
       const TRENDING_SONGS = {
         xcool: {
           searchTitle: "X-COOL! (Slowed) - tienanh109, HDN, MC K3",
@@ -6396,6 +6421,28 @@
         }
       };
 
+      // Rich 18-Scene Original Quiet Power Story Bank for 24s / 37s / 60s / 90s Auto-Scaling!
+      const MASTER_ARC_POOL = [
+        "[soundwave] LOUD EGO vs QUIET POWER | Let them scream. Stay calm.",
+        "[meter] ANGER vs SILENCE | Anger burns out. Silence charges up.",
+        "[doors] People who argue | People who stay silent | YOU",
+        "[trustbridge] FAKE FRIENDS vs SOLO WORK | Hype collapses. Foundation holds.",
+        "[gauntlet] QUIET POWER vs NOISE | Gossip",
+        "[gauntlet] QUIET POWER vs NOISE | Fake Praise",
+        "[weight] NEED FOR APPROVAL | SELF RESPECT",
+        "[flip] REACT -> ACT",
+        "[duel] QUIET POWER vs LOUD EGO | Composure wins the room",
+        "[chart] Loud Hype | Quiet Work | Excuses | RESPECT",
+        "[gauntlet] QUIET POWER vs NOISE | Ego Bait",
+        "[gauntlet] QUIET POWER vs NOISE | Distraction",
+        "[soundwave] DISRESPECT vs SELF CONTROL | Never match low energy",
+        "[meter] DOUBT vs DISCIPLINE | Doubt fades. Discipline builds.",
+        "[weight] THEIR OPINIONS | INNER PEACE",
+        "[flip] PLEASING -> LEADING",
+        "[gauntlet] QUIET POWER vs NOISE | Final Crown Summit",
+        "[presence] YOU | DISRESPECT | QUIET POWER"
+      ];
+
       let renderScale = 720 / LOGICAL_W;
       let isActiveView = false;
       let isPlaying = false;
@@ -6407,11 +6454,15 @@
       let audioCtx = null;
       let activeAudioSource = null;
       let uploadedAudioBuffer = null;
+      let detectedUploadDropSec = null;
+      let detectedUploadRms = null; // 20fps RMS energy curve for uploaded audio beat-pulse!
       let synthCacheKey = "";
       let synthCacheBuffer = null;
       let exportedVideoUrl = null;
       let exportedExt = "mp4";
       let lastStripKey = "";
+      let compiledCacheKey = "";
+      let compiledCacheObj = null;
 
       function hash01(n) {
         const s = Math.sin(n * 127.1 + 311.7) * 43758.5453123;
@@ -6422,6 +6473,7 @@
       function easeInOut(t) { t = clamp01(t); return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
       function easeOutCubic(t) { t = clamp01(t); return 1 - Math.pow(1 - t, 3); }
       function easeInCubic(t) { t = clamp01(t); return t * t * t; }
+      function easeOutBack(t) { t = clamp01(t); const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); }
 
       function getAudioContext() {
         if (!audioCtx) {
@@ -6433,97 +6485,262 @@
 
       function getDurationSec() {
         const v = Number(durationInput.value);
-        return Math.max(8, Math.min(60, Number.isFinite(v) && v > 0 ? v : 26));
+        return Math.max(8, Math.min(MAX_DURATION_SEC, Number.isFinite(v) && v > 0 ? v : 37));
       }
 
-      // ---- 100% ORIGINAL QUIET POWER SCRIPT GENERATOR ----
-      function buildLocalScriptFromIdea(ideaRaw) {
+      function getAudioOffsetSec() {
+        const v = Number(audioOffsetInput ? audioOffsetInput.value : 0);
+        return Math.max(0, Number.isFinite(v) ? v : 0);
+      }
+
+      function getActiveBpm() {
+        const song = TRENDING_SONGS[songSelect.value];
+        return song ? song.bpm : 88;
+      }
+
+      // Compute exact beat drop time (respects manual user input, detected uploaded drop, or BPM-aligned auto bar)
+      function getEffectiveDropTimeSec(totalSec) {
+        const manual = dropSecInput ? Number(dropSecInput.value) : NaN;
+        if (dropSecInput && dropSecInput.value.trim() !== "" && Number.isFinite(manual) && manual >= 0 && manual < totalSec - 2) {
+          return manual;
+        }
+        if (songSelect.value === "uploaded" && detectedUploadDropSec !== null) {
+          const shifted = detectedUploadDropSec - getAudioOffsetSec();
+          if (shifted >= 1.5 && shifted < totalSec - 3) return shifted;
+        }
+        const bpm = getActiveBpm();
+        const barSec = (60 / bpm) * 4;
+        // Drop right after 2 bars (~5.4s at 88 BPM) for shorter videos, or 3 bars (~8.2s) for 55-90s videos!
+        const barsIntro = totalSec >= 55 ? 3 : 2;
+        return Math.min(totalSec * 0.22, barsIntro * barSec);
+      }
+
+      // Analyze uploaded audio RMS curve & detect strongest bass-drop energy jump!
+      function analyzeUploadedAudio(buf) {
+        try {
+          const sr = buf.sampleRate;
+          const ch = buf.getChannelData(0);
+          const hop = Math.max(1, Math.floor(sr / 20)); // 20 Hz envelope
+          const n = Math.floor(ch.length / hop);
+          const rms = new Float32Array(n);
+          let maxR = 0.001;
+          for (let i = 0; i < n; i++) {
+            let sum = 0;
+            const s0 = i * hop, s1 = Math.min(ch.length, s0 + hop);
+            for (let k = s0; k < s1; k++) { const v = ch[k]; sum += v * v; }
+            const r = Math.sqrt(sum / Math.max(1, s1 - s0));
+            rms[i] = r;
+            if (r > maxR) maxR = r;
+          }
+          for (let i = 0; i < n; i++) rms[i] /= maxR;
+
+          // Locate strongest sudden energy rise between 2s and 32s (classic Phonk drop!)
+          let bestIdx = -1, bestJump = 0;
+          const startFrame = Math.min(n - 1, 40); // 2s
+          const endFrame = Math.min(n - 20, Math.floor(Math.min(35, buf.duration * 0.5) * 20));
+          for (let i = startFrame; i < endFrame; i++) {
+            let prevAvg = 0, nextAvg = 0;
+            for (let j = Math.max(0, i - 20); j < i; j++) prevAvg += rms[j];
+            for (let j = i; j < Math.min(n, i + 20); j++) nextAvg += rms[j];
+            prevAvg /= 20; nextAvg /= 20;
+            const jump = nextAvg - prevAvg;
+            if (jump > bestJump && nextAvg > 0.45) {
+              bestJump = jump;
+              bestIdx = i;
+            }
+          }
+          detectedUploadRms = rms;
+          detectedUploadDropSec = bestIdx > 0 ? (bestIdx / 20) : null;
+        } catch (_) {
+          detectedUploadRms = null;
+          detectedUploadDropSec = null;
+        }
+      }
+
+      // Compute beat kick pulse (0..1) at any timestamp for smooth beat-reactive camera & glow!
+      function getBeatPulseAt(elapsedSec, totalSec) {
+        const songKey = songSelect.value;
+        if (songKey === "uploaded" && detectedUploadRms && detectedUploadRms.length > 0) {
+          const tAud = elapsedSec + getAudioOffsetSec();
+          const idx = Math.floor(tAud * 20) % detectedUploadRms.length;
+          const cur = detectedUploadRms[idx] || 0;
+          const prev = detectedUploadRms[Math.max(0, idx - 1)] || 0;
+          return clamp01(Math.max(0, cur - prev * 0.72) * 2.2);
+        }
+        const cfg = TRENDING_SONGS[songKey] || TRENDING_SONGS.xcool;
+        const dropTime = getEffectiveDropTimeSec(totalSec);
+        if (elapsedSec < dropTime) {
+          // Subtle slow tension pulse during intro
+          const beatSec = 60 / cfg.bpm;
+          const bp = (elapsedSec % beatSec) / beatSec;
+          return Math.exp(-bp * 6) * 0.28;
+        }
+        const beatSec = 60 / cfg.bpm;
+        const halfBeat = beatSec * 0.5;
+        const pos = ((elapsedSec - dropTime) % halfBeat) / halfBeat;
+        return Math.exp(-pos * 8.5);
+      }
+
+      // ---- SMART MULTI-ACT SCRIPT BUILDER (SCALES CLEANLY FROM 20s TO 90s / 1:30!) ----
+      function targetSceneCountForDuration(sec) {
+        // Ideal YouTube Shorts retention pacing: ~4.0–4.8 seconds per scene!
+        return Math.max(5, Math.min(20, Math.round(sec / 4.4)));
+      }
+
+      function buildLocalScriptFromIdea(ideaRaw, targetSec) {
+        const sec = targetSec || getDurationSec();
+        const wantCount = targetSceneCountForDuration(sec);
         const low = (ideaRaw || "").toLowerCase();
         const vsFound = (ideaRaw || "").match(/([a-zA-Z0-9\s]{2,20})\s+(?:vs\.?|versus|beats)\s+([a-zA-Z0-9\s]{2,20})/i);
 
+        let lines = [];
         if (/\b(race|dual|beats|shortcut|elevator|boulder)\b/.test(low) && !/\b(shield|meter|fake friend|disrespect)\b/.test(low)) {
           let top = "LOUD EGO", bot = "QUIET POWER";
           if (vsFound) {
             if (/beats/i.test(vsFound[0])) { bot = vsFound[1].trim().toUpperCase(); top = vsFound[2].trim().toUpperCase(); }
             else { top = vsFound[1].trim().toUpperCase(); bot = vsFound[2].trim().toUpperCase(); }
           }
-          return [
+          lines = [
             `${top} vs ${bot}`,
             `[race:stairs] ${top} chases easy steps while ${bot} climbs cold stone.`,
             `[race:door] ${top} expects open doors while ${bot} lifts the iron gate.`,
+            `[soundwave] ${top} vs ${bot} | Loud threats bounce off calm composure.`,
             `[race:aura] ${bot} locks in with pure gold composure.`,
+            `[meter] PANIC vs ${bot} | Panic drains out. Silence charges up.`,
             `[race:boulder] ${top} leans on favors while ${bot} breaks the barrier alone.`,
             `[race:elevator] ${top} rides borrowed hype while ${bot} dodges every trap.`,
-            `[race:storm] Pressure shatters shortcuts — ${bot} holds the crown.`
-          ].join("\n");
-        }
-
-        if (/\b(stair|gauntlet|climb|gossip|distraction|tempt|bait)\b/.test(low)) {
-          return [
-            `[gauntlet] QUIET POWER vs NOISE | Disrespect`,
-            `[gauntlet] QUIET POWER vs NOISE | Gossip & Drama`,
-            `[gauntlet] QUIET POWER vs NOISE | Ego Bait`,
-            `[gauntlet] QUIET POWER vs NOISE | Fake Praise`,
-            `[gauntlet] QUIET POWER vs NOISE | Self Doubt`,
-            `[gauntlet] QUIET POWER vs NOISE | Final Crown Summit`
-          ].join("\n");
-        }
-
-        if (/\b(fake friend|alone|betray|lonely|circle|trust)\b/.test(low)) {
-          return [
+            `[race:storm] Pressure shatters shortcuts — ${bot} holds the crown.`,
+            `[presence] YOU | ${top} | ${bot}`
+          ];
+        } else if (/\b(fake friend|alone|betray|lonely|circle|trust)\b/.test(low)) {
+          lines = [
             `[trustbridge] FAKE FRIENDS vs SOLO WORK | Borrowed bridges break under pressure`,
             `[weight] THEIR OPINIONS | SELF RESPECT`,
             `[doors] People who gossip | People who build alone | YOU`,
+            `[gauntlet] QUIET POWER vs FAKE CIRCLE | Gossip`,
+            `[gauntlet] QUIET POWER vs FAKE CIRCLE | Fake Praise`,
+            `[soundwave] FAKE HYPE vs QUIET WORK | Let them talk behind closed doors`,
             `[chart] Fake Hype | Solo Work | Excuses | RESPECT`,
+            `[flip] PLEASING -> LEADING`,
             `[presence] YOU | FAKE CIRCLE | QUIET POWER`
-          ].join("\n");
+          ];
+        } else if (/\b(stair|gauntlet|climb|gossip|distraction|tempt|bait)\b/.test(low)) {
+          lines = [
+            `[gauntlet] QUIET POWER vs NOISE | Disrespect`,
+            `[gauntlet] QUIET POWER vs NOISE | Gossip`,
+            `[gauntlet] QUIET POWER vs NOISE | Ego Bait`,
+            `[gauntlet] QUIET POWER vs NOISE | Fake Praise`,
+            `[gauntlet] QUIET POWER vs NOISE | Distraction`,
+            `[gauntlet] QUIET POWER vs NOISE | Self Doubt`,
+            `[duel] QUIET POWER vs NOISE | Silence breaks the noise`,
+            `[gauntlet] QUIET POWER vs NOISE | Final Crown Summit`,
+            `[presence] YOU | NOISE | QUIET POWER`
+          ];
+        } else {
+          lines = MASTER_ARC_POOL.slice(0);
         }
 
-        if (/\b(disrespect|insult|bully|argue|anger|yell|loud|silence|calm)\b/.test(low)) {
-          return [
-            `[soundwave] LOUD EGO vs QUIET POWER | Let them scream. Stay calm.`,
-            `[meter] ANGER vs SILENCE | Anger drains out. Silence charges up.`,
-            `[flip] REACT -> ACT`,
-            `[doors] People who argue | People who walk away | YOU`,
-            `[duel] QUIET POWER vs EGO | Composure wins the room`,
-            `[presence] YOU | DISRESPECT | QUIET POWER`
-          ].join("\n");
-        }
+        // Trim or expand smoothly to match exact chosen length (up to 90s!)
+        const hasHeader = lines.length > 1 && !lines[0].startsWith("[") && /\bvs\b/i.test(lines[0]);
+        const header = hasHeader ? [lines[0]] : [];
+        let body = hasHeader ? lines.slice(1) : lines.slice(0);
 
-        const topic = (ideaRaw || "QUIET POWER").trim().toUpperCase().slice(0, 20);
-        return [
-          `[soundwave] LOUD NOISE vs ${topic} | Silence absorbs the storm`,
-          `[meter] PANIC vs ${topic} | Control beats volume`,
-          `[trustbridge] FAKE HYPE vs SOLO WORK | Foundation outlasts hype`,
-          `[weight] NEED FOR APPROVAL | ${topic}`,
-          `[flip] REACT -> ACT`,
-          `[presence] YOU | DOUBT | ${topic}`
-        ].join("\n");
+        // Keep climax finale at the very end!
+        const finale = body[body.length - 1];
+        let middle = body.slice(0, -1);
+
+        if (middle.length + 1 > wantCount) {
+          middle = middle.slice(0, Math.max(3, wantCount - 1));
+        } else if (middle.length + 1 < wantCount) {
+          let poolIdx = 0;
+          while (middle.length + 1 < wantCount && poolIdx < MASTER_ARC_POOL.length * 2) {
+            const cand = MASTER_ARC_POOL[poolIdx % (MASTER_ARC_POOL.length - 1)];
+            if (!middle.includes(cand)) middle.push(cand);
+            else middle.push(MASTER_ARC_POOL[(poolIdx + 3) % (MASTER_ARC_POOL.length - 1)]);
+            poolIdx++;
+          }
+        }
+        return [...header, ...middle, finale].join("\n");
       }
+
+      function autoFitCurrentScriptToDuration(targetSec) {
+        const want = targetSceneCountForDuration(targetSec);
+        const raw = (scriptInput.value || "").trim();
+        let lines = raw ? raw.split(/\n+/).map(l => l.trim()).filter(Boolean) : [];
+        if (lines.length < 2) {
+          scriptInput.value = buildLocalScriptFromIdea(ideaInput.value || "quiet power", targetSec);
+          return;
+        }
+        const hasHeader = !lines[0].startsWith("[") && /\bvs\b/i.test(lines[0]);
+        const header = hasHeader ? [lines[0]] : [];
+        let body = hasHeader ? lines.slice(1) : lines.slice(0);
+        const finale = body[body.length - 1];
+        let middle = body.slice(0, -1);
+
+        if (middle.length + 1 < want) {
+          let k = 0;
+          while (middle.length + 1 < want && k < 40) {
+            const cand = MASTER_ARC_POOL[k % (MASTER_ARC_POOL.length - 1)];
+            if (!middle.includes(cand)) middle.push(cand);
+            else if (k >= MASTER_ARC_POOL.length) middle.push(cand);
+            k++;
+          }
+        } else if (middle.length + 1 > want) {
+          middle = middle.slice(0, Math.max(3, want - 1));
+        }
+        scriptInput.value = [...header, ...middle, finale].join("\n");
+        synthCacheBuffer = null;
+        compiledCacheKey = "";
+        previewTimeSec = 0;
+        renderRaceAt(0, targetSec);
+        statusText.textContent = `Auto-fitted to ${middle.length + 1} beat-locked scenes for ${targetSec}s (~${(targetSec / (middle.length + 1)).toFixed(1)}s/scene)!`;
+      }
+
+      function setQuickDuration(sec) {
+        if (isExporting) return;
+        stopPreview();
+        durationInput.value = sec;
+        synthCacheBuffer = null;
+        compiledCacheKey = "";
+        autoFitCurrentScriptToDuration(sec);
+      }
+
+      if (len24Btn) len24Btn.addEventListener("click", () => setQuickDuration(24));
+      if (len37Btn) len37Btn.addEventListener("click", () => setQuickDuration(37));
+      if (len60Btn) len60Btn.addEventListener("click", () => setQuickDuration(60));
+      if (len90Btn) len90Btn.addEventListener("click", () => setQuickDuration(90));
+      if (autoFitBtn) autoFitBtn.addEventListener("click", () => {
+        if (isExporting) return;
+        stopPreview();
+        autoFitCurrentScriptToDuration(getDurationSec());
+      });
 
       aiGenBtn.addEventListener("click", async () => {
         const idea = (ideaInput.value || "").trim();
+        const sec = getDurationSec();
+        const wantCount = targetSceneCountForDuration(sec);
         if (!idea) {
           ideaHint.textContent = "Type any original idea first (e.g. 'Staying calm when disrespected' or 'Fake friends vs building alone').";
           return;
         }
         const geminiKey = localStorage.getItem("qps_key_gemini") || "";
         if (!geminiKey) {
-          scriptInput.value = buildLocalScriptFromIdea(idea);
+          scriptInput.value = buildLocalScriptFromIdea(idea, sec);
           synthCacheBuffer = null;
+          compiledCacheKey = "";
           previewTimeSec = 0;
-          ideaHint.textContent = "Original Quiet Power script generated! Tap Play Preview.";
-          renderRaceAt(0, getDurationSec());
+          ideaHint.textContent = `Generated ${wantCount} smooth beat-locked scenes for ${sec}s! Tap Play Smooth Preview.`;
+          renderRaceAt(0, sec);
           return;
         }
 
         aiGenBtn.disabled = true;
         const origTxt = aiGenBtn.textContent;
         aiGenBtn.textContent = "Writing...";
-        ideaHint.textContent = "Directing a 100% original Quiet Power stickman storyboard...";
+        ideaHint.textContent = `Directing a ${wantCount}-scene (${sec}s) Quiet Power storyboard...`;
         try {
-          const prompt = `Create a 5 to 7 line 100% ORIGINAL YouTube Shorts stickman storyboard for @quietpowerdaily022 about: "${idea}".
-Do NOT copy generic cliches (no broken pencil, no money vs hard work, no EGO->GO). Use ONLY these exact line tags (one scene per line, no numbering, no markdown):
+          const prompt = `Create an EXACT ${wantCount}-line 100% ORIGINAL YouTube Shorts stickman storyboard (for a ${sec}-second video) for @quietpowerdaily022 about: "${idea}".
+Do NOT copy cliches (no broken pencil, no money vs hard work, no EGO->GO). Use ONLY these exact line tags (one scene per line, no numbering, no markdown):
 - [soundwave] LOUD_LABEL vs CALM_LABEL | SHORT_CAPTION
 - [meter] RED_METER vs GOLD_METER | SHORT_CAPTION
 - [trustbridge] FAKE_BRIDGE vs SOLO_PATH | SHORT_CAPTION
@@ -6534,7 +6751,7 @@ Do NOT copy generic cliches (no broken pencil, no money vs hard work, no EGO->GO
 - [doors] CROWD_DOOR | QUIET_DOOR | HERO
 - [duel] HERO vs OPPONENT | SHORT_CAPTION
 - [gauntlet] HERO vs NOISE | TRAP (traps: Disrespect, Gossip, Ego Bait, Fake Praise, Distraction, Doubt, Final Crown Summit)
-Keep all labels punchy (1-3 words) and dark-psychology / quiet-power themed.`;
+Make scene 1 an explosive 0:00 hook, build tension through the middle, and end the final line with [presence] or [gauntlet] ... | Final Crown Summit. Keep captions punchy (3-6 words).`;
 
           const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(geminiKey)}`, {
             method: "POST",
@@ -6547,26 +6764,27 @@ Keep all labels punchy (1-3 words) and dark-psychology / quiet-power themed.`;
             .replace(/```[a-z]*\n?/gi, "").replace(/```/g, "")
             .split(/\n+/).map(l => l.replace(/^[-*\d.)\s]+/, "").trim())
             .filter(l => l.length > 3);
-          if (cleanLines.length >= 2) {
+          if (cleanLines.length >= 3) {
             scriptInput.value = cleanLines.join("\n");
-            ideaHint.textContent = `Original ${cleanLines.length}-scene Quiet Power storyboard ready! Tap Play Preview.`;
+            ideaHint.textContent = `Original ${cleanLines.length}-scene (${sec}s) storyboard ready! Tap Play Smooth Preview.`;
           } else {
-            scriptInput.value = buildLocalScriptFromIdea(idea);
-            ideaHint.textContent = "Original Quiet Power storyboard ready! Tap Play Preview.";
+            scriptInput.value = buildLocalScriptFromIdea(idea, sec);
+            ideaHint.textContent = `Original ${wantCount}-scene (${sec}s) storyboard ready!`;
           }
         } catch (err) {
-          scriptInput.value = buildLocalScriptFromIdea(idea);
-          ideaHint.textContent = "Original Quiet Power storyboard ready! Tap Play Preview.";
+          scriptInput.value = buildLocalScriptFromIdea(idea, sec);
+          ideaHint.textContent = `Original ${wantCount}-scene (${sec}s) storyboard ready!`;
         } finally {
           aiGenBtn.disabled = false;
           aiGenBtn.textContent = origTxt;
           synthCacheBuffer = null;
+          compiledCacheKey = "";
           previewTimeSec = 0;
-          renderRaceAt(0, getDurationSec());
+          renderRaceAt(0, sec);
         }
       });
 
-      // ---- UNIVERSAL QUIET POWER SCRIPT COMPILER ----
+      // ---- UNIVERSAL QUIET POWER SCRIPT COMPILER + BEAT-LOCKED TIMELINE ----
       function detectTrapType(text) {
         const l = (text || "").toLowerCase();
         if (/\b(victory|summit|win|finish|crown|top|throw|defeat|light)\b/.test(l)) return "victory";
@@ -6578,11 +6796,17 @@ Keep all labels punchy (1-3 words) and dark-psychology / quiet-power themed.`;
         return "disrespect";
       }
 
-      function compileUniversalScript() {
+      function compileUniversalScript(totalSec) {
+        const safeSec = Math.max(8, totalSec || getDurationSec());
+        const dropSec = getEffectiveDropTimeSec(safeSec);
+        const bpm = getActiveBpm();
+        const cacheKey = `${scriptInput.value}|${safeSec.toFixed(2)}|${dropSec.toFixed(2)}|${bpm}`;
+        if (compiledCacheObj && compiledCacheKey === cacheKey) return compiledCacheObj;
+
         const raw = (scriptInput.value || "").trim();
         let lines = raw ? raw.split(/\n+/).map(l => l.trim()).filter(Boolean) : [];
         if (lines.length === 0) {
-          lines = buildLocalScriptFromIdea("disrespect silence quiet power").split("\n");
+          lines = buildLocalScriptFromIdea("disrespect silence quiet power", safeSec).split("\n");
         }
 
         let defaultTop = "LOUD EGO", defaultBot = "QUIET POWER";
@@ -6607,7 +6831,6 @@ Keep all labels punchy (1-3 words) and dark-psychology / quiet-power themed.`;
           let engine = "";
           let sub = "";
 
-          // Map backwards-compatible tags cleanly onto original Quiet Power engines
           const tagAlias = {
             chain: "weight",
             wordpush: "flip",
@@ -6717,21 +6940,54 @@ Keep all labels punchy (1-3 words) and dark-psychology / quiet-power themed.`;
           scenes.push(sc);
         });
 
-        const weights = scenes.map((sc, i) => (sc.trap === "victory" || sc.engine === "presence" || i === scenes.length - 1) ? 1.22 : 1.0);
+        // ---- BEAT-LOCKED SCENE BOUNDARY QUANTIZER ----
+        // Snaps scene cut points cleanly onto musical half-bars/bars & locks Scene 2 onto the Drop!
+        const n = scenes.length;
+        const beatSec = 60 / bpm;
+        const snapUnit = beatSec * 2; // half-bar musical grid (~1.36s at 88 BPM)
+        const weights = scenes.map((sc, i) => (sc.trap === "victory" || sc.engine === "presence" || i === n - 1) ? 1.25 : 1.0);
         const sumW = weights.reduce((a, b) => a + b, 0) || 1;
-        let cur = 0;
-        scenes.forEach((sc, i) => {
-          sc.startFrac = cur;
-          cur += weights[i] / sumW;
-          sc.endFrac = i === scenes.length - 1 ? 1.0 : cur;
-        });
 
-        return { scenes };
+        const starts = new Array(n).fill(0);
+        let accW = 0;
+        const minDur = Math.min(2.2, (safeSec / Math.max(1, n)) * 0.55);
+
+        for (let i = 1; i < n; i++) {
+          accW += weights[i - 1];
+          let rawT = (accW / sumW) * safeSec;
+
+          // Lock Scene 2 cut directly to the song's Beat Drop if close enough!
+          if (i === 1 && n >= 4 && dropSec >= minDur && dropSec <= safeSec * 0.32) {
+            rawT = dropSec;
+          } else {
+            // Quantize cut to nearest musical half-bar grid relative to dropSec!
+            const snapped = dropSec + Math.round((rawT - dropSec) / snapUnit) * snapUnit;
+            if (Math.abs(snapped - rawT) <= snapUnit * 0.6) rawT = snapped;
+          }
+
+          const lo = starts[i - 1] + minDur;
+          const hi = safeSec - minDur * (n - i);
+          starts[i] = Math.max(lo, Math.min(hi, rawT));
+        }
+
+        for (let i = 0; i < n; i++) {
+          const st = starts[i];
+          const en = i + 1 < n ? starts[i + 1] : safeSec;
+          scenes[i].startSec = st;
+          scenes[i].endSec = en;
+          scenes[i].durSec = Math.max(0.5, en - st);
+          scenes[i].startFrac = st / safeSec;
+          scenes[i].endFrac = en / safeSec;
+        }
+
+        compiledCacheKey = cacheKey;
+        compiledCacheObj = { scenes, totalSec: safeSec, dropSec, bpm };
+        return compiledCacheObj;
       }
 
       function syncStageStripUI(compiled, activeIdx) {
-        stagePill.textContent = `${compiled.scenes.length} Original Scene${compiled.scenes.length > 1 ? "s" : ""}`;
-        const stripKey = compiled.scenes.map(s => `${s.idx}:${s.chipLabel}`).join("|");
+        stagePill.textContent = `${compiled.scenes.length} Beat-Locked Scenes • ${compiled.totalSec}s`;
+        const stripKey = compiled.scenes.map(s => `${s.idx}:${s.chipLabel}:${s.startSec.toFixed(1)}`).join("|");
         if (stripKey !== lastStripKey) {
           lastStripKey = stripKey;
           stageStrip.innerHTML = "";
@@ -6740,11 +6996,12 @@ Keep all labels punchy (1-3 words) and dark-psychology / quiet-power themed.`;
             btn.type = "button";
             btn.className = "sr-stage-chip" + (i === activeIdx ? " active" : "");
             btn.textContent = `${i + 1}. ${sc.chipLabel}`;
+            btn.title = `${sc.startSec.toFixed(1)}s – ${sc.endSec.toFixed(1)}s`;
             btn.addEventListener("click", () => {
               if (isExporting) return;
               stopPreview();
               const dur = getDurationSec();
-              previewTimeSec = (sc.startFrac + (sc.endFrac - sc.startFrac) * 0.52) * dur;
+              previewTimeSec = sc.startSec + sc.durSec * 0.50;
               renderRaceAt(previewTimeSec, dur);
             });
             stageStrip.appendChild(btn);
@@ -6758,16 +7015,19 @@ Keep all labels punchy (1-3 words) and dark-psychology / quiet-power themed.`;
       function syncSongInfoUI() {
         const key = songSelect.value;
         const song = TRENDING_SONGS[key];
+        const totalSec = getDurationSec();
+        const dropAt = getEffectiveDropTimeSec(totalSec);
         if (song) {
-          songInfoText.textContent = `${song.bpm} BPM original Slowed+Reverb beat (0% copyright split) • Or copy official YT Shorts track: ${song.searchTitle}`;
+          songInfoText.textContent = `${song.bpm} BPM Beat-Locked Multi-Act Groove (Drop @ ${dropAt.toFixed(1)}s) • YT Audio: ${song.searchTitle}`;
           copySongBtn.style.display = "inline-block";
         } else if (key === "sfx_only") {
-          songInfoText.textContent = "Impact SFX Only! Upload this MP4 on YouTube App -> Add Sound -> paste your trending slowed song (set Original Sound 70% + Song 100%).";
+          songInfoText.textContent = `Impact SFX Only (Cuts locked to ${getActiveBpm()} BPM, Drop @ ${dropAt.toFixed(1)}s) — Add official song in YT Shorts!`;
           copySongBtn.style.display = "none";
         } else {
+          const dropNote = detectedUploadDropSec !== null ? ` • Auto Drop @ ${dropAt.toFixed(1)}s` : "";
           songInfoText.textContent = uploadedAudioBuffer
-            ? `Using your uploaded MP3 (${uploadedAudioBuffer.duration.toFixed(1)}s) + synced Impact SFX.`
-            : "Upload your .mp3/.wav file below to mix it with synced Impact SFX.";
+            ? `Uploaded MP3 (${uploadedAudioBuffer.duration.toFixed(1)}s${dropNote}) + Beat-Reactive Visuals & SFX.`
+            : "Upload your .mp3/.wav file below to auto-match up to 90s!";
           copySongBtn.style.display = "none";
         }
       }
@@ -6785,11 +7045,18 @@ Keep all labels punchy (1-3 words) and dark-psychology / quiet-power themed.`;
         }
       });
 
-      songSelect.addEventListener("change", () => { synthCacheBuffer = null; syncSongInfoUI(); });
-      scriptInput.addEventListener("input", () => {
+      function invalidateAndRefresh() {
         synthCacheBuffer = null;
+        compiledCacheKey = "";
+        syncSongInfoUI();
         if (!isPlaying && !isExporting) renderRaceAt(previewTimeSec, getDurationSec());
-      });
+      }
+
+      songSelect.addEventListener("change", invalidateAndRefresh);
+      scriptInput.addEventListener("input", invalidateAndRefresh);
+      durationInput.addEventListener("input", invalidateAndRefresh);
+      if (dropSecInput) dropSecInput.addEventListener("input", invalidateAndRefresh);
+      if (audioOffsetInput) audioOffsetInput.addEventListener("input", invalidateAndRefresh);
 
       function applyResolution() {
         const [w, h] = resSelect.value.split("x").map(Number);
@@ -6809,10 +7076,21 @@ Keep all labels punchy (1-3 words) and dark-psychology / quiet-power themed.`;
         try {
           const ac = getAudioContext();
           uploadedAudioBuffer = await ac.decodeAudioData(await file.arrayBuffer());
+          analyzeUploadedAudio(uploadedAudioBuffer);
           synthCacheBuffer = null;
+          compiledCacheKey = "";
           songSelect.value = "uploaded";
+
+          // Automatically match duration to uploaded song length (up to 90s / 1:30!)
+          const matchedSec = Math.max(10, Math.min(MAX_DURATION_SEC, Math.round(uploadedAudioBuffer.duration * 2) / 2));
+          durationInput.value = matchedSec;
+          autoFitCurrentScriptToDuration(matchedSec);
           syncSongInfoUI();
-          audioHint.textContent = `Loaded "${file.name}" (${uploadedAudioBuffer.duration.toFixed(1)}s) — ready!`;
+
+          const dropMsg = detectedUploadDropSec !== null
+            ? ` • Detected beat drop at ${detectedUploadDropSec.toFixed(1)}s!`
+            : "";
+          audioHint.textContent = `Loaded "${file.name}" (${uploadedAudioBuffer.duration.toFixed(1)}s) — auto-matched video to ${matchedSec}s${dropMsg}`;
         } catch (err) {
           audioHint.textContent = "Could not decode audio file: " + err.message;
         }
@@ -6828,38 +7106,56 @@ Keep all labels punchy (1-3 words) and dark-psychology / quiet-power themed.`;
         c.closePath();
       }
 
-      // Signature Obsidian-Gold Architectural Backdrop (distinct from grey curtains)
-      function drawQuietPowerBackdrop(scrollPx, mood) {
+      function drawQuietPowerBackdrop(scrollPx, mood, beatPulse) {
         const bgGrad = ctx.createLinearGradient(0, 0, 0, LOGICAL_H);
         if (mood === "gold") {
-          bgGrad.addColorStop(0, "#141007"); bgGrad.addColorStop(0.55, "#08080d"); bgGrad.addColorStop(1, "#030407");
+          bgGrad.addColorStop(0, "#161106"); bgGrad.addColorStop(0.55, "#08080d"); bgGrad.addColorStop(1, "#030407");
         } else if (mood === "red") {
-          bgGrad.addColorStop(0, "#16070a"); bgGrad.addColorStop(0.55, "#09070c"); bgGrad.addColorStop(1, "#030407");
+          bgGrad.addColorStop(0, "#18060a"); bgGrad.addColorStop(0.55, "#09070c"); bgGrad.addColorStop(1, "#030407");
         } else {
           bgGrad.addColorStop(0, "#0b0d14"); bgGrad.addColorStop(0.55, "#06070c"); bgGrad.addColorStop(1, "#030407");
         }
         ctx.fillStyle = bgGrad;
         ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
 
-        // Subtle vertical obsidian monolith ribs with gold hairline highlights
         const colSpacing = 128;
         const px = (-(scrollPx || 0) % colSpacing + colSpacing) % colSpacing;
         for (let cx = px - colSpacing; cx < LOGICAL_W + colSpacing; cx += colSpacing) {
           const cg = ctx.createLinearGradient(cx, 0, cx + colSpacing, 0);
           cg.addColorStop(0, "rgba(255,255,255,0.0)");
-          cg.addColorStop(0.45, "rgba(245,183,49,0.032)");
+          cg.addColorStop(0.45, `rgba(245,183,49,${(0.032 + (beatPulse || 0) * 0.025).toFixed(3)})`);
           cg.addColorStop(0.52, "rgba(0,0,0,0.28)");
           cg.addColorStop(1, "rgba(255,255,255,0.0)");
           ctx.fillStyle = cg;
           ctx.fillRect(cx, 0, colSpacing, LOGICAL_H);
         }
 
-        // Subtle top architectural spotlight halo
-        const topGlow = ctx.createRadialGradient(LOGICAL_W * 0.5, 420, 20, LOGICAL_W * 0.5, 420, 560);
-        topGlow.addColorStop(0, mood === "red" ? "rgba(239,68,68,0.12)" : "rgba(245,183,49,0.12)");
+        const glowAlpha = (0.12 + (beatPulse || 0) * 0.11).toFixed(3);
+        const topGlow = ctx.createRadialGradient(LOGICAL_W * 0.5, 430, 20, LOGICAL_W * 0.5, 430, 620);
+        topGlow.addColorStop(0, mood === "red" ? `rgba(239,68,68,${glowAlpha})` : `rgba(245,183,49,${glowAlpha})`);
         topGlow.addColorStop(1, "rgba(0,0,0,0)");
         ctx.fillStyle = topGlow;
         ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+      }
+
+      // Floating 3D-depth atmospheric gold/crimson embers across every scene!
+      function drawFloatingEmbers(elapsedSec, mood, beatPulse) {
+        ctx.save();
+        for (let i = 0; i < 34; i++) {
+          const speed = 55 + hash01(i * 4.3) * 110;
+          const xBase = hash01(i * 11.7) * LOGICAL_W;
+          const x = (xBase + Math.sin(elapsedSec * 1.1 + i * 1.7) * 38 + LOGICAL_W) % LOGICAL_W;
+          const y = LOGICAL_H - ((hash01(i * 19.3) * LOGICAL_H + elapsedSec * speed) % (LOGICAL_H + 80)) + 40;
+          const r = 2.0 + hash01(i * 7.1) * 4.2 + (beatPulse || 0) * 1.2;
+          const alpha = (0.16 + hash01(i * 3.7) * 0.40) * (0.75 + (beatPulse || 0) * 0.45);
+          ctx.fillStyle = mood === "red" && i % 2 === 0
+            ? `rgba(252, 165, 165, ${alpha.toFixed(3)})`
+            : `rgba(253, 224, 71, ${alpha.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(x, y, r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
       }
 
       function draw25DBox(x, y, w, h, depth, topColor, frontTopColor, frontBotColor, edgeColor) {
@@ -6898,34 +7194,77 @@ Keep all labels punchy (1-3 words) and dark-psychology / quiet-power themed.`;
         ctx.restore();
       }
 
-      function drawSceneHeader(caption, accentColor) {
+      // Word-by-Word Kinetic Pop Headline (Hookable & Dynamic!)
+      function drawKineticHeader(caption, localS, accentColor, isHookOpen) {
         if (!caption) return;
         const txt = caption.toUpperCase().trim();
         const words = txt.split(/\s+/).filter(Boolean);
         if (!words.length) return;
+
         ctx.save();
-        const fontSize = txt.length > 36 ? 44 : 52;
-        ctx.font = `900 ${fontSize}px "Montserrat", "Noto Sans Devanagari", system-ui, sans-serif`;
-        ctx.textAlign = "center"; ctx.textBaseline = "middle";
-        const maxW = LOGICAL_W - 140;
+        const fontSize = txt.length > 38 ? 46 : (txt.length > 22 ? 54 : 62);
+        const fontFamily = '"Montserrat", "Noto Sans Devanagari", system-ui, sans-serif';
+        ctx.font = `900 ${fontSize}px ${fontFamily}`;
+        ctx.textBaseline = "middle";
+        const maxW = LOGICAL_W - 130;
+
+        // Word-wrap while preserving word indices
         const lines = [];
-        let cur = "";
-        for (const w of words) {
-          const test = cur ? `${cur} ${w}` : w;
-          if (ctx.measureText(test).width > maxW && cur) { lines.push(cur); cur = w; }
-          else cur = test;
+        let cur = [], curStr = "";
+        for (let i = 0; i < words.length; i++) {
+          const test = curStr ? `${curStr} ${words[i]}` : words[i];
+          if (ctx.measureText(test).width > maxW && cur.length > 0) {
+            lines.push(cur); cur = [{ text: words[i], idx: i }]; curStr = words[i];
+          } else {
+            cur.push({ text: words[i], idx: i }); curStr = test;
+          }
         }
-        if (cur) lines.push(cur);
+        if (cur.length) lines.push(cur);
+
+        const activeWordIdx = Math.min(words.length - 1, Math.floor(clamp01(localS * 1.05) * words.length));
         const lineH = fontSize * 1.24;
         const cy = 345;
         const totalH = (lines.length - 1) * lineH;
-        lines.forEach((ln, i) => {
-          const y = cy - totalH * 0.5 + i * lineH;
-          ctx.lineWidth = 14; ctx.strokeStyle = "rgba(0,0,0,0.92)";
-          ctx.strokeText(ln, LOGICAL_W * 0.5, y);
-          ctx.fillStyle = i === lines.length - 1 && lines.length > 1 ? (accentColor || QP.goldBright) : "#ffffff";
-          ctx.fillText(ln, LOGICAL_W * 0.5, y);
+        const spaceW = ctx.measureText(" ").width;
+
+        // Snappy spring slam-in on first 18% of scene (extra dramatic on 0:00 hook!)
+        const entryS = clamp01(localS / (isHookOpen ? 0.10 : 0.08));
+        const popScale = entryS < 1 ? lerp(0.84, 1.0, easeOutBack(entryS)) : 1.0;
+
+        ctx.translate(LOGICAL_W * 0.5, cy);
+        ctx.scale(popScale, popScale);
+        ctx.translate(-LOGICAL_W * 0.5, -cy);
+        ctx.textAlign = "left";
+        ctx.lineJoin = "round";
+
+        lines.forEach((lineWords, li) => {
+          const y = cy - totalH * 0.5 + li * lineH;
+          const widths = lineWords.map(w => ctx.measureText(w.text).width);
+          const totalLineW = widths.reduce((a, b) => a + b, 0) + spaceW * Math.max(0, lineWords.length - 1);
+          let x = (LOGICAL_W - totalLineW) * 0.5;
+
+          lineWords.forEach((wObj, wi) => {
+            const isAct = wObj.idx === activeWordIdx;
+            const wW = widths[wi];
+            ctx.save();
+            if (isAct) {
+              ctx.translate(x + wW * 0.5, y);
+              ctx.scale(1.10, 1.10);
+              ctx.translate(-(x + wW * 0.5), -y);
+              ctx.shadowColor = accentColor || QP.goldBright;
+              ctx.shadowBlur = 24;
+            }
+            ctx.lineWidth = 15;
+            ctx.strokeStyle = "rgba(0, 0, 0, 0.94)";
+            ctx.strokeText(wObj.text, x, y + 4);
+            ctx.strokeText(wObj.text, x, y);
+            ctx.fillStyle = isAct ? (accentColor || QP.goldBright) : "#ffffff";
+            ctx.fillText(wObj.text, x, y);
+            ctx.restore();
+            x += wW + spaceW;
+          });
         });
+
         ctx.restore();
       }
 
@@ -6955,20 +7294,20 @@ Keep all labels punchy (1-3 words) and dark-psychology / quiet-power themed.`;
         }
 
         if (aura > 0.02) {
-          const rg = ctx.createRadialGradient(0, -68, 6, 0, -68, 98 * aura);
-          rg.addColorStop(0, `rgba(250, 204, 21, ${(0.52 * aura).toFixed(3)})`);
-          rg.addColorStop(0.5, `rgba(245, 183, 49, ${(0.20 * aura).toFixed(3)})`);
+          const rg = ctx.createRadialGradient(0, -68, 6, 0, -68, 102 * aura);
+          rg.addColorStop(0, `rgba(250, 204, 21, ${(0.54 * aura).toFixed(3)})`);
+          rg.addColorStop(0.5, `rgba(245, 183, 49, ${(0.22 * aura).toFixed(3)})`);
           rg.addColorStop(1, "rgba(245, 183, 49, 0)");
           ctx.fillStyle = rg;
-          ctx.beginPath(); ctx.arc(0, -68, 98 * aura, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(0, -68, 102 * aura, 0, Math.PI * 2); ctx.fill();
         }
 
         if (isLoud) {
-          const lr = ctx.createRadialGradient(0, -78, 8, 0, -78, 82);
-          lr.addColorStop(0, "rgba(239, 68, 68, 0.34)");
+          const lr = ctx.createRadialGradient(0, -78, 8, 0, -78, 84);
+          lr.addColorStop(0, "rgba(239, 68, 68, 0.36)");
           lr.addColorStop(1, "rgba(239, 68, 68, 0)");
           ctx.fillStyle = lr;
-          ctx.beginPath(); ctx.arc(0, -78, 82, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(0, -78, 84, 0, Math.PI * 2); ctx.fill();
         }
 
         let hipX = 0, hipY = -58, lean = 0.06 * facing, shX = 0, shY = -108, headX = 0, headY = -128;
@@ -6978,7 +7317,7 @@ Keep all labels punchy (1-3 words) and dark-psychology / quiet-power themed.`;
         let rElbX = 18,   rElbY = -84,  rHandX = 24,  rHandY = -66;
 
         if (pose === "calm-stand") {
-          const br = Math.sin(phase * 0.6) * 2;
+          const br = Math.sin(phase * 0.65) * 2.5;
           hipY = -58; shY = -108 + br; headY = -128 + br; headX = 2 * facing;
           lElbX = -18 * facing; lElbY = -84 + br; lHandX = -10 * facing; lHandY = -60 + br;
           rElbX = 18 * facing;  rElbY = -84 + br; rHandX = 10 * facing;  rHandY = -60 + br;
@@ -7087,25 +7426,28 @@ Keep all labels punchy (1-3 words) and dark-psychology / quiet-power themed.`;
           shX = 0; shY = -108; headX = 2 * facing; headY = -128;
         }
 
-        // SIGNATURE QUIET POWER FLOWING CRIMSON-GOLD SCARF (draws behind hero body!)
+        // SIGNATURE QUIET POWER FLOWING TWO-TAIL SILK CRIMSON-GOLD SCARF
         if (isHero) {
-          const wind = (pose === "run" || pose === "sprint-aura" || pose === "kick" || pose === "punch") ? 46 : 24;
+          const wind = (pose === "run" || pose === "sprint-aura" || pose === "kick" || pose === "punch") ? 52 : 28;
           const wave1 = Math.sin(phase * 2.4) * 9;
-          const wave2 = Math.cos(phase * 2.4 + 1.1) * 12;
+          const wave2 = Math.cos(phase * 2.4 + 1.1) * 13;
           ctx.save();
-          ctx.strokeStyle = QP.scarfMain;
-          ctx.lineWidth = 10;
-          ctx.lineCap = "round";
+          // Back ribbon tail
+          ctx.strokeStyle = "#991b1b"; ctx.lineWidth = 8; ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(shX, shY + 3);
+          ctx.quadraticCurveTo(shX - wind * 0.55 * facing, shY + 22 - wave1 * 0.6, shX - wind * 1.05 * facing, shY + 38 - wave2 * 0.7);
+          ctx.stroke();
+          // Front main ribbon tail
+          ctx.strokeStyle = QP.scarfMain; ctx.lineWidth = 10;
           ctx.beginPath();
           ctx.moveTo(shX, shY + 2);
-          ctx.quadraticCurveTo(shX - wind * 0.65 * facing, shY + 14 + wave1, shX - wind * 1.25 * facing, shY + 28 + wave2);
+          ctx.quadraticCurveTo(shX - wind * 0.68 * facing, shY + 13 + wave1, shX - wind * 1.32 * facing, shY + 26 + wave2);
           ctx.stroke();
-          // Gold trim edge along scarf
-          ctx.strokeStyle = QP.scarfTrim;
-          ctx.lineWidth = 3;
+          ctx.strokeStyle = QP.scarfTrim; ctx.lineWidth = 3;
           ctx.beginPath();
           ctx.moveTo(shX, shY + 5);
-          ctx.quadraticCurveTo(shX - wind * 0.65 * facing, shY + 17 + wave1, shX - wind * 1.25 * facing, shY + 31 + wave2);
+          ctx.quadraticCurveTo(shX - wind * 0.68 * facing, shY + 16 + wave1, shX - wind * 1.32 * facing, shY + 29 + wave2);
           ctx.stroke();
           ctx.restore();
         }
@@ -7126,7 +7468,6 @@ Keep all labels punchy (1-3 words) and dark-psychology / quiet-power themed.`;
         drawSkeleton(15, outerCol);
         drawSkeleton(10, innerCol);
 
-        // Signature Crimson-Gold Collar Band on Hero
         if (isHero) {
           ctx.strokeStyle = QP.scarfMain; ctx.lineWidth = 10;
           ctx.beginPath(); ctx.moveTo(shX - 10, shY + 2); ctx.lineTo(shX + 10, shY + 2); ctx.stroke();
@@ -7134,13 +7475,11 @@ Keep all labels punchy (1-3 words) and dark-psychology / quiet-power themed.`;
           ctx.beginPath(); ctx.moveTo(shX - 9, shY + 5); ctx.lineTo(shX + 9, shY + 5); ctx.stroke();
         }
 
-        // Head
         ctx.beginPath();
         ctx.arc(headX, headY, 16, 0, Math.PI * 2);
         ctx.fillStyle = innerCol; ctx.fill();
         ctx.lineWidth = 3.5; ctx.strokeStyle = outerCol; ctx.stroke();
 
-        // Subtle glowing gold eyes on Quiet Power Hero
         if (isHero && pose !== "kneel-defeat") {
           ctx.fillStyle = "#090a0f";
           ctx.fillRect(headX + 5 * facing - 3, headY - 3, 6, 3.5);
@@ -7183,77 +7522,92 @@ Keep all labels punchy (1-3 words) and dark-psychology / quiet-power themed.`;
         ctx.restore();
       }
 
+      // ---- SMOOTH CINEMATIC CAMERA WRAPPER (DOLLY-IN + BREATHING + BEAT KICK + 0:00 HOOK ZOOM!) ----
+      function beginSmoothCamera(localS, elapsedSec, beatPulse, isHookOpen, sceneIdx) {
+        const dolly = 1.0 + easeInOut(localS) * 0.065;
+        const hookBoost = (isHookOpen && elapsedSec < 1.55) ? (Math.pow(1 - elapsedSec / 1.55, 2) * 0.14) : 0;
+        const kickZoom = (beatPulse || 0) * 0.026;
+        const totalZoom = dolly + hookBoost + kickZoom;
+
+        // Smooth directional whip-slide settle during first 0.24s of every scene cut
+        const transU = clamp01(localS / 0.07);
+        const dir = (sceneIdx % 2 === 0 ? 1 : -1);
+        const slideX = transU < 1 ? (1 - easeOutCubic(transU)) * 38 * dir : 0;
+        const driftX = Math.sin(elapsedSec * 1.15) * 7;
+        const driftY = Math.cos(elapsedSec * 0.9) * 5;
+
+        ctx.save();
+        ctx.translate(LOGICAL_W * 0.5 + slideX + driftX, LOGICAL_H * 0.52 + driftY);
+        ctx.scale(totalZoom, totalZoom);
+        ctx.translate(-LOGICAL_W * 0.5, -LOGICAL_H * 0.52);
+      }
+
       // =========================================================================
-      // ORIGINAL ENGINE 1: QUIET SHIELD vs LOUD SOUNDWAVES (@quietpowerdaily022)
+      // ORIGINAL ENGINE 1: QUIET SHIELD vs LOUD SOUNDWAVES
       // =========================================================================
-      function renderSoundwaveScene(sc, localS, elapsedSec) {
+      function renderSoundwaveScene(sc, localS, elapsedSec, beatPulse, isHookOpen) {
         const flipped = localS > 0.65;
-        drawQuietPowerBackdrop(elapsedSec * 15, flipped ? "gold" : "red");
+        drawQuietPowerBackdrop(elapsedSec * 15, flipped ? "gold" : "red", beatPulse);
+        drawFloatingEmbers(elapsedSec, flipped ? "gold" : "red", beatPulse);
+
+        beginSmoothCamera(localS, elapsedSec, beatPulse, isHookOpen, sc.idx);
         const floorY = 1280;
-        draw25DBox(-40, floorY, 1160, 700, 44, "#2c3240", "#141822", "#07090d");
+        draw25DBox(-60, floorY, 1200, 720, 44, "#2c3240", "#141822", "#07090d");
 
         const loudX = 240;
         const heroX = flipped ? lerp(790, 560, easeOutCubic((localS - 0.65) / 0.35)) : 790;
         const shieldX = heroX - 115;
 
-        // Screaming Red Soundwaves hitting the Quiet Shield (0 -> 0.65)
         if (!flipped) {
           for (let w = 0; w < 5; w++) {
             const wp = ((localS * 3.8 + w * 0.22) % 1);
             const wx = lerp(loudX + 65, shieldX - 12, wp);
             const wy = floorY - 125 + Math.sin(wp * 14 + w) * 14;
-            const rad = 28 + wp * 52;
+            const rad = 28 + wp * 54;
             ctx.save();
             ctx.strokeStyle = `rgba(239, 68, 68, ${(1 - wp * 0.35).toFixed(3)})`;
             ctx.lineWidth = 7;
-            ctx.beginPath();
-            ctx.arc(wx, wy, rad, -0.75, 0.75);
-            ctx.stroke();
+            ctx.beginPath(); ctx.arc(wx, wy, rad, -0.75, 0.75); ctx.stroke();
             ctx.restore();
           }
 
-          // Glowing Golden-Emerald Hex Composure Shield absorbing every insult!
           ctx.save();
-          ctx.shadowColor = QP.goldBright; ctx.shadowBlur = 32;
+          ctx.shadowColor = QP.goldBright; ctx.shadowBlur = 32 + beatPulse * 18;
           ctx.strokeStyle = QP.goldBright; ctx.lineWidth = 8;
-          ctx.beginPath();
-          ctx.arc(heroX, floorY - 115, 130, Math.PI * 0.62, Math.PI * 1.38);
-          ctx.stroke();
-          // Impact ripples on shield
+          ctx.beginPath(); ctx.arc(heroX, floorY - 115, 132, Math.PI * 0.62, Math.PI * 1.38); ctx.stroke();
           const hitPulse = (localS * 6) % 1;
           ctx.strokeStyle = `rgba(253, 224, 71, ${(1 - hitPulse).toFixed(3)})`;
           ctx.lineWidth = 4;
           ctx.beginPath(); ctx.arc(shieldX, floorY - 120, 18 + hitPulse * 62, 0, Math.PI * 2); ctx.stroke();
           ctx.restore();
         } else {
-          // Loud opponent drains out & collapses while golden wave sweeps across!
           const sweepU = clamp01((localS - 0.65) / 0.35);
-          drawImpactBurst(heroX - 40, floorY - 110, 80 + sweepU * 360, 1 - sweepU, QP.goldBright);
+          drawImpactBurst(heroX - 40, floorY - 110, 80 + sweepU * 380, 1 - sweepU, QP.goldBright);
         }
 
-        // Loud Opponent (Screams furiously -> collapses to knees exhausted!)
         drawStickman(loudX, floorY, flipped ? "kneel-defeat" : "scream", elapsedSec * 12, {
-          facing: 1, scale: 1.48, isLoud: true, label: sc.loudLabel, labelColor: "#fca5a5", labelAlpha: flipped ? 0.45 : 1
+          facing: 1, scale: 1.52, isLoud: true, label: sc.loudLabel, labelColor: "#fca5a5", labelAlpha: flipped ? 0.45 : 1
         });
-
-        // Quiet Power Hero (Dead still -> steps forward calmly with golden aura!)
         drawStickman(heroX, floorY, flipped ? "walk" : "calm-stand", elapsedSec * 7, {
-          facing: -1, scale: 1.52, aura: flipped ? 1.0 : 0.45, label: sc.calmLabel, labelColor: QP.goldBright
+          facing: -1, scale: 1.56, aura: flipped ? 1.0 : (0.50 + beatPulse * 0.2), label: sc.calmLabel, labelColor: QP.goldBright
         });
+        ctx.restore();
 
-        drawSceneHeader(sc.caption, QP.goldBright);
+        drawKineticHeader(sc.caption, localS, QP.goldBright, isHookOpen);
       }
 
       // =========================================================================
-      // ORIGINAL ENGINE 2: SILENCE POWER METER (ANGER 100% -> 0% vs SILENCE 0% -> 100%)
+      // ORIGINAL ENGINE 2: SILENCE POWER METER
       // =========================================================================
-      function renderMeterScene(sc, localS, elapsedSec) {
+      function renderMeterScene(sc, localS, elapsedSec, beatPulse, isHookOpen) {
         const won = localS > 0.62;
-        drawQuietPowerBackdrop(0, won ? "gold" : "red");
-        const floorY = 1320;
-        draw25DBox(-40, floorY, 1160, 650, 44);
+        drawQuietPowerBackdrop(elapsedSec * 10, won ? "gold" : "red", beatPulse);
+        drawFloatingEmbers(elapsedSec, won ? "gold" : "red", beatPulse);
 
-        // Anger spikes fast to 100%, overheats & crashes to 0%; Silence rises steadily to 100%!
+        beginSmoothCamera(localS, elapsedSec, beatPulse, isHookOpen, sc.idx);
+        const floorY = 1320;
+        draw25DBox(-60, floorY, 1200, 680, 44);
+
         const angerPct = localS < 0.38 ? lerp(0.45, 1.0, localS / 0.38) : Math.max(0.04, 1.0 - easeInCubic((localS - 0.38) / 0.32));
         const silencePct = easeInOut(clamp01(localS / 0.78));
 
@@ -7263,11 +7617,10 @@ Keep all labels punchy (1-3 words) and dark-psychology / quiet-power themed.`;
           ctx.font = '900 32px "Montserrat", sans-serif'; ctx.textAlign = "center";
           ctx.fillStyle = col; ctx.fillText(`${label}  ${Math.round(pct * 100)}%`, cx, by - 22);
           roundRectPath(ctx, bx, by, bw, bh, 22);
-          ctx.fillStyle = "rgba(15, 23, 42, 0.9)"; ctx.fill();
+          ctx.fillStyle = "rgba(15, 23, 42, 0.92)"; ctx.fill();
           ctx.lineWidth = 3; ctx.strokeStyle = "rgba(255,255,255,0.22)"; ctx.stroke();
-
           if (pct > 0.02) {
-            ctx.shadowColor = glow; ctx.shadowBlur = 22;
+            ctx.shadowColor = glow; ctx.shadowBlur = 22 + beatPulse * 14;
             roundRectPath(ctx, bx + 4, by + 4, (bw - 8) * pct, bh - 8, 18);
             ctx.fillStyle = col; ctx.fill();
           }
@@ -7277,54 +7630,50 @@ Keep all labels punchy (1-3 words) and dark-psychology / quiet-power themed.`;
         drawPowerBar(295, sc.redLabel, angerPct, "#ef4444", "#ef4444");
         drawPowerBar(785, sc.goldLabel, silencePct, QP.goldBright, QP.gold);
 
-        // Red Opponent burns out; Quiet Power Hero charges up golden composure
         drawStickman(295, floorY, angerPct < 0.25 ? "kneel-defeat" : "scream", elapsedSec * 12, {
           facing: 1, scale: 1.48, isLoud: true, label: sc.redLabel, labelColor: "#fca5a5"
         });
         drawStickman(785, floorY, won ? "victory" : "calm-stand", elapsedSec * 6, {
-          facing: -1, scale: 1.52, aura: silencePct, label: sc.goldLabel, labelColor: QP.goldBright
+          facing: -1, scale: 1.54, aura: silencePct, label: sc.goldLabel, labelColor: QP.goldBright
         });
 
         if (won && localS < 0.85) {
           const sp = (localS - 0.62) / 0.23;
           drawImpactBurst(785, floorY - 120, 60 + sp * 240, 1 - sp, QP.goldBright);
         }
+        ctx.restore();
 
-        drawSceneHeader(sc.caption, QP.goldBright);
+        drawKineticHeader(sc.caption, localS, QP.goldBright, isHookOpen);
       }
 
       // =========================================================================
       // ORIGINAL ENGINE 3: FAKE FRIENDS BRIDGE vs SOLO FOUNDATION
       // =========================================================================
-      function renderTrustBridgeScene(sc, localS, elapsedSec) {
-        drawQuietPowerBackdrop(localS * 60, localS > 0.65 ? "gold" : "dark");
+      function renderTrustBridgeScene(sc, localS, elapsedSec, beatPulse, isHookOpen) {
+        drawQuietPowerBackdrop(localS * 70, localS > 0.65 ? "gold" : "dark", beatPulse);
+        drawFloatingEmbers(elapsedSec, localS > 0.65 ? "gold" : "red", beatPulse);
 
-        // Top Lane: Left cliff -> Flashy Red "FAKE FRIENDS" bridge that CRACKS & DROPS!
+        beginSmoothCamera(localS, elapsedSec, beatPulse, isHookOpen, sc.idx);
         const topY = 820, botY = 1320;
-        draw25DBox(-40, topY, 290, 260, 36);
-        draw25DBox(830, topY, 300, 260, 36);
+        draw25DBox(-60, topY, 310, 260, 36);
+        draw25DBox(830, topY, 320, 260, 36);
 
         const crackStart = 0.44;
         const dropT = localS > crackStart ? clamp01((localS - crackStart) / 0.36) : 0;
 
-        // Top bridge segments (fall away when top runner reaches middle!)
         for (let b = 0; b < 6; b++) {
           const bx = 260 + b * 95;
           const by = topY + (dropT > 0 ? Math.pow(dropT, 2) * (420 + (b % 3) * 140) : 0);
-          ctx.save();
-          ctx.translate(bx + 42, by + 10);
+          ctx.save(); ctx.translate(bx + 42, by + 10);
           if (dropT > 0) ctx.rotate((b % 2 === 0 ? 1 : -1) * dropT * 1.4);
           ctx.globalAlpha = Math.max(0, 1 - dropT * 1.1);
-          ctx.fillStyle = "#ef4444";
-          ctx.fillRect(-42, -10, 84, 18);
+          ctx.fillStyle = "#ef4444"; ctx.fillRect(-42, -10, 84, 18);
           ctx.restore();
         }
         ctx.font = '800 30px "Montserrat", sans-serif'; ctx.textAlign = "center";
         ctx.fillStyle = "#fca5a5"; ctx.globalAlpha = Math.max(0.2, 1 - dropT);
-        ctx.fillText(sc.fakeLabel, 540, topY - 22);
-        ctx.globalAlpha = 1;
+        ctx.fillText(sc.fakeLabel, 540, topY - 22); ctx.globalAlpha = 1;
 
-        // Top Runner falls with fake bridge!
         const topX = localS < crackStart ? lerp(120, 520, localS / crackStart) : 520;
         const topRunnerY = localS < crackStart ? topY : topY + Math.pow(dropT, 2) * 560;
         ctx.save(); ctx.globalAlpha = Math.max(0, 1 - dropT * 1.1);
@@ -7333,36 +7682,37 @@ Keep all labels punchy (1-3 words) and dark-psychology / quiet-power themed.`;
         });
         ctx.restore();
 
-        // Bottom Lane: Solid Obsidian-Gold Stone Blocks ("SOLO WORK") built step-by-step all the way across!
-        draw25DBox(-40, botY, 290, 620, 42);
-        draw25DBox(830, botY, 300, 620, 42, "#3f4654", "#1e2432", "#090b10", QP.gold);
+        draw25DBox(-60, botY, 310, 640, 42);
+        draw25DBox(830, botY, 320, 640, 42, "#3f4654", "#1e2432", "#090b10", QP.gold);
 
         const blocksBuilt = Math.min(6, Math.floor(localS * 7.8) + 1);
         for (let b = 0; b < blocksBuilt; b++) {
-          const bx = 255 + b * 96;
-          draw25DBox(bx, botY, 92, 620, 38, "#334155", "#1c2230", "#080a10", QP.gold);
+          draw25DBox(255 + b * 96, botY, 92, 640, 38, "#334155", "#1c2230", "#080a10", QP.gold);
         }
         ctx.fillStyle = QP.goldBright; ctx.font = '800 32px "Montserrat", sans-serif';
         ctx.fillText(sc.soloLabel, 540, botY + 86);
 
-        // Hero walks steadily across solid stone to golden summit!
         const botX = lerp(120, 930, easeInOut(localS));
         drawStickman(botX, botY, localS > 0.85 ? "victory" : "walk", elapsedSec * 8, {
-          facing: 1, scale: 1.15, aura: localS > 0.72 ? 0.9 : 0.25, label: sc.soloLabel, labelColor: QP.goldBright
+          facing: 1, scale: 1.18, aura: localS > 0.72 ? 0.9 : 0.25, label: sc.soloLabel, labelColor: QP.goldBright
         });
+        ctx.restore();
 
-        drawSceneHeader(sc.caption, QP.goldBright);
+        drawKineticHeader(sc.caption, localS, QP.goldBright, isHookOpen);
       }
 
       // =========================================================================
-      // ORIGINAL ENGINE 4: DROP THE WEIGHT OF APPROVAL (SELF RESPECT)
+      // ORIGINAL ENGINE 4: DROP THE WEIGHT OF APPROVAL
       // =========================================================================
-      function renderWeightScene(sc, localS, elapsedSec) {
+      function renderWeightScene(sc, localS, elapsedSec, beatPulse, isHookOpen) {
         const broken = localS >= 0.58;
         const breakT = broken ? clamp01((localS - 0.58) / 0.42) : 0;
-        drawQuietPowerBackdrop(0, broken ? "gold" : "red");
+        drawQuietPowerBackdrop(0, broken ? "gold" : "red", beatPulse);
+        drawFloatingEmbers(elapsedSec, broken ? "gold" : "red", beatPulse);
+
+        beginSmoothCamera(localS, elapsedSec, beatPulse, isHookOpen, sc.idx);
         const floorY = 1280;
-        draw25DBox(-40, floorY, 1160, 650, 44);
+        draw25DBox(-60, floorY, 1200, 680, 44);
 
         let shake = (localS >= 0.56 && localS <= 0.70) ? (1 - (localS - 0.56) / 0.14) * 16 : 0;
         ctx.save();
@@ -7371,7 +7721,7 @@ Keep all labels punchy (1-3 words) and dark-psychology / quiet-power themed.`;
         if (!broken) {
           draw25DBox(95, floorY - 220, 200, 220, 44, "#3f2027", "#231015", "#0c0608", "#ef4444");
         } else {
-          for (let k = 0; k < 20; k++) {
+          for (let k = 0; k < 22; k++) {
             const ang = -Math.PI * 0.15 - hash01(k * 2.1) * Math.PI * 0.75;
             const spd = 120 + hash01(k * 5.7) * 280;
             ctx.fillStyle = k % 2 === 0 ? "#ef4444" : "#334155";
@@ -7383,8 +7733,7 @@ Keep all labels punchy (1-3 words) and dark-psychology / quiet-power themed.`;
 
         ctx.font = '800 40px "Montserrat", sans-serif'; ctx.textAlign = "center";
         ctx.fillStyle = "#fca5a5"; ctx.globalAlpha = broken ? Math.max(0, 1 - breakT * 2.2) : 1;
-        ctx.fillText(sc.rockLabel, 210, floorY - 275);
-        ctx.globalAlpha = 1;
+        ctx.fillText(sc.rockLabel, 210, floorY - 275); ctx.globalAlpha = 1;
 
         const heroX = broken ? lerp(670, 910, easeOutCubic(breakT)) : lerp(600, 670, Math.min(1, localS / 0.35));
         ctx.strokeStyle = "#dc2626"; ctx.lineWidth = 9;
@@ -7393,28 +7742,31 @@ Keep all labels punchy (1-3 words) and dark-psychology / quiet-power themed.`;
         else { ctx.moveTo(210, floorY - 6); ctx.lineTo(500, floorY - 6); }
         ctx.stroke();
 
-        if (localS >= 0.56 && localS <= 0.84) drawImpactBurst(220, floorY - 120, 60 + breakT * 220, 1 - breakT, QP.goldBright);
+        if (localS >= 0.56 && localS <= 0.84) drawImpactBurst(220, floorY - 120, 60 + breakT * 230, 1 - breakT, QP.goldBright);
 
         let hPose = localS < 0.34 ? "push" : (localS < 0.58 ? "hammer" : "run");
         let hSwing = localS >= 0.34 && localS < 0.58 ? clamp01((localS - 0.34) / 0.24) : 0;
         drawStickman(heroX, floorY, hPose, elapsedSec * 9, {
           facing: localS >= 0.34 && localS < 0.58 ? -1 : 1,
-          scale: 1.52, sweat: !broken, hammerSwing: hSwing, aura: broken ? 0.95 : 0,
+          scale: 1.54, sweat: !broken, hammerSwing: hSwing, aura: broken ? 0.95 : 0,
           label: localS >= 0.32 ? sc.breakLabel : "", labelColor: QP.goldBright
         });
+        ctx.restore();
         ctx.restore();
       }
 
       // =========================================================================
       // ORIGINAL ENGINE 5: MINDSET WORD FLIP (REACT -> ACT)
       // =========================================================================
-      function renderFlipScene(sc, localS, elapsedSec) {
+      function renderFlipScene(sc, localS, elapsedSec, beatPulse, isHookOpen) {
         const turned = localS >= 0.62;
         const mix = turned ? clamp01((localS - 0.62) / 0.26) : 0;
-        drawQuietPowerBackdrop(0, turned ? "gold" : "red");
+        drawQuietPowerBackdrop(0, turned ? "gold" : "red", beatPulse);
+        drawFloatingEmbers(elapsedSec, turned ? "gold" : "red", beatPulse);
 
+        beginSmoothCamera(localS, elapsedSec, beatPulse, isHookOpen, sc.idx);
         const cliffX = 390, cliffY = 1080;
-        draw25DBox(cliffX, cliffY, LOGICAL_W - cliffX + 40, 860, 48, "#2c3240", "#141822", "#07090d", turned ? QP.gold : "#ef4444");
+        draw25DBox(cliffX, cliffY, LOGICAL_W - cliffX + 60, 880, 48, "#2c3240", "#141822", "#07090d", turned ? QP.gold : "#ef4444");
 
         const fontSize = sc.fullWord.length > 5 ? 148 : 195;
         ctx.font = `900 ${fontSize}px "Montserrat", sans-serif`;
@@ -7436,27 +7788,31 @@ Keep all labels punchy (1-3 words) and dark-psychology / quiet-power themed.`;
 
         const hx = localS < 0.22 ? cliffX + 240 : lerp(cliffX + 240, cliffX + 105, clamp01(pushU * 1.4));
         drawStickman(hx, cliffY, localS < 0.18 ? "calm-stand" : (localS < 0.58 ? "push" : "victory"), elapsedSec * 9, {
-          facing: -1, scale: 1.52, aura: mix * 0.95
+          facing: -1, scale: 1.54, aura: mix * 0.95
         });
+        ctx.restore();
       }
 
       // =========================================================================
-      // ORIGINAL ENGINE 6: KING PRESENCE AWAKENING (SILENT CHESS KING AURA!)
+      // ORIGINAL ENGINE 6: KING PRESENCE AWAKENING
       // =========================================================================
-      function renderPresenceScene(sc, localS, elapsedSec) {
-        const arrive = clamp01((localS - 0.34) / 0.30);
-        const scatter = clamp01((localS - 0.54) / 0.40);
-        drawQuietPowerBackdrop(0, arrive > 0.3 ? "gold" : "red");
-        const floorY = 1280;
-        draw25DBox(-40, floorY, 1160, 680, 44, "#2c3240", "#141822", "#07090d", arrive > 0.3 ? QP.gold : "#ef4444");
+      function renderPresenceScene(sc, localS, elapsedSec, beatPulse, isHookOpen) {
+        const arrive = clamp01((localS - 0.30) / 0.30);
+        const scatter = clamp01((localS - 0.52) / 0.42);
+        drawQuietPowerBackdrop(0, arrive > 0.3 ? "gold" : "red", beatPulse);
+        drawFloatingEmbers(elapsedSec, arrive > 0.3 ? "gold" : "red", beatPulse);
 
-        // Towering Glowing Golden Chess King Silhouette rising behind YOU!
+        beginSmoothCamera(localS, elapsedSec, beatPulse, isHookOpen, sc.idx);
+        const floorY = 1280;
+        draw25DBox(-60, floorY, 1200, 700, 44, "#2c3240", "#141822", "#07090d", arrive > 0.3 ? QP.gold : "#ef4444");
+
         if (arrive > 0.02) {
           const kx = 290;
           const ky = lerp(floorY + 260, floorY, easeOutCubic(arrive));
-          const kg = ctx.createRadialGradient(kx, ky - 240, 20, kx, ky - 240, 340);
-          kg.addColorStop(0, "rgba(250, 204, 21, 0.48)"); kg.addColorStop(1, "rgba(250, 204, 21, 0)");
-          ctx.fillStyle = kg; ctx.beginPath(); ctx.arc(kx, ky - 240, 340, 0, Math.PI * 2); ctx.fill();
+          const kg = ctx.createRadialGradient(kx, ky - 240, 20, kx, ky - 240, 360);
+          kg.addColorStop(0, `rgba(250, 204, 21, ${(0.48 + beatPulse * 0.18).toFixed(3)})`);
+          kg.addColorStop(1, "rgba(250, 204, 21, 0)");
+          ctx.fillStyle = kg; ctx.beginPath(); ctx.arc(kx, ky - 240, 360, 0, Math.PI * 2); ctx.fill();
 
           ctx.save(); ctx.translate(kx, ky);
           ctx.fillStyle = "#0b0d14"; ctx.strokeStyle = QP.goldBright; ctx.lineWidth = 7;
@@ -7464,7 +7820,6 @@ Keep all labels punchy (1-3 words) and dark-psychology / quiet-power themed.`;
           ctx.moveTo(-115, 0); ctx.lineTo(-92, -55); ctx.lineTo(-55, -240); ctx.lineTo(-85, -310);
           ctx.lineTo(85, -310); ctx.lineTo(55, -240); ctx.lineTo(92, -55); ctx.lineTo(115, 0);
           ctx.closePath(); ctx.fill(); ctx.stroke();
-          // Crown cross
           ctx.fillStyle = QP.goldBright;
           ctx.fillRect(-12, -415, 24, 105);
           ctx.fillRect(-46, -382, 92, 22);
@@ -7472,28 +7827,28 @@ Keep all labels punchy (1-3 words) and dark-psychology / quiet-power themed.`;
 
           ctx.font = '900 44px "Montserrat", sans-serif'; ctx.textAlign = "center";
           ctx.fillStyle = QP.goldBright; ctx.fillText(sc.powerLabel, kx, Math.max(410, ky - 455));
-          if (scatter > 0.02 && scatter < 0.45) {
-            drawImpactBurst(kx + 120, floorY - 190, 70 + scatter * 440, 1 - scatter * 2, QP.goldBright);
-          }
+          if (scatter > 0.02 && scatter < 0.45) drawImpactBurst(kx + 120, floorY - 190, 70 + scatter * 440, 1 - scatter * 2, QP.goldBright);
         }
 
-        // Calm Hero standing composed
         drawStickman(485, floorY, arrive > 0.5 ? "calm-stand" : "idle", elapsedSec * 6, {
-          facing: 1, scale: 1.38, aura: arrive * 0.9, label: sc.heroLabel, labelColor: "#ffffff"
+          facing: 1, scale: 1.40, aura: arrive * 0.95, label: sc.heroLabel, labelColor: "#ffffff"
         });
 
-        // Loud Disrespect shadows backing off and fleeing!
-        const ex = scatter > 0 ? lerp(760, 1260, easeInCubic(scatter)) : lerp(920, 760, Math.min(1, localS / 0.34));
+        const ex = scatter > 0 ? lerp(760, 1260, easeInCubic(scatter)) : lerp(920, 760, Math.min(1, localS / 0.30));
         drawStickman(ex, floorY, scatter > 0.05 ? "run" : "scream", elapsedSec * 12, {
           facing: scatter > 0.05 ? 1 : -1, scale: 1.35, isLoud: true, label: sc.enemyLabel, labelColor: "#fca5a5", labelAlpha: 1 - scatter
         });
+        ctx.restore();
       }
 
       // =========================================================================
       // ORIGINAL ENGINE 7: HYPE vs QUIET WORK CHART
       // =========================================================================
-      function renderChartScene(sc, localS, elapsedSec) {
-        drawQuietPowerBackdrop(0, localS > 0.72 ? "gold" : "dark");
+      function renderChartScene(sc, localS, elapsedSec, beatPulse, isHookOpen) {
+        drawQuietPowerBackdrop(0, localS > 0.72 ? "gold" : "dark", beatPulse);
+        drawFloatingEmbers(elapsedSec, localS > 0.72 ? "gold" : "dark", beatPulse);
+
+        beginSmoothCamera(localS, elapsedSec, beatPulse, isHookOpen, sc.idx);
         const floorY = 1420, topY = 540;
         ctx.fillStyle = "#334155"; ctx.fillRect(0, floorY, LOGICAL_W, 10);
 
@@ -7510,44 +7865,44 @@ Keep all labels punchy (1-3 words) and dark-psychology / quiet-power themed.`;
         ctx.fillStyle = QP.goldBright; ctx.fillText(sc.midLabel, 540, floorY + 72);
         ctx.fillStyle = "#94a3b8"; ctx.fillText(sc.rightLabel, 870, floorY + 72);
 
-        // 1. Left: Loud Hype (shoots up fast then crashes hard!)
         ctx.strokeStyle = "#ef4444"; ctx.lineWidth = 18; ctx.lineCap = "round";
         ctx.beginPath();
         const hypeSteps = Math.max(2, Math.floor(clamp01(localS / 0.85) * 60));
         for (let i = 0; i <= hypeSteps; i++) {
-          const u = i / 60;
-          const x = 140 + u * 150;
+          const u = i / 60, x = 140 + u * 150;
           const y = u < 0.35 ? lerp(floorY, floorY - 520, u / 0.35) : lerp(floorY - 520, floorY - 40, easeInCubic((u - 0.35) / 0.65));
           if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
         }
         ctx.stroke();
 
-        // 2. Center: Quiet Work (steady unstoppable golden climb to RESPECT!)
         const consProg = easeInOut(clamp01(localS / 0.88));
         const tipY = lerp(floorY, topY, consProg);
-        ctx.save(); ctx.shadowColor = QP.gold; ctx.shadowBlur = 18;
+        ctx.save(); ctx.shadowColor = QP.gold; ctx.shadowBlur = 18 + beatPulse * 14;
         ctx.strokeStyle = QP.goldBright; ctx.lineWidth = 22;
         ctx.beginPath(); ctx.moveTo(540, floorY); ctx.lineTo(540, tipY); ctx.stroke();
         ctx.fillStyle = QP.goldBright;
         ctx.beginPath(); ctx.moveTo(540, tipY - 36); ctx.lineTo(510, tipY + 14); ctx.lineTo(570, tipY + 14); ctx.closePath(); ctx.fill();
         ctx.restore();
 
-        // 3. Right: Excuses (stays stuck at bottom)
         ctx.strokeStyle = "#64748b"; ctx.lineWidth = 18;
         ctx.beginPath(); ctx.moveTo(870, floorY); ctx.lineTo(870, floorY - 36 - Math.sin(elapsedSec * 3) * 6); ctx.stroke();
+        ctx.restore();
       }
 
       // =========================================================================
-      // ORIGINAL ENGINE 8: QUIET DOOR (Crowd Argues vs YOU Walk Away)
+      // ORIGINAL ENGINE 8: QUIET DOOR
       // =========================================================================
-      function renderDoorsScene(sc, localS, elapsedSec) {
-        drawQuietPowerBackdrop(0, localS > 0.6 ? "gold" : "dark");
+      function renderDoorsScene(sc, localS, elapsedSec, beatPulse, isHookOpen) {
+        drawQuietPowerBackdrop(0, localS > 0.6 ? "gold" : "dark", beatPulse);
+        drawFloatingEmbers(elapsedSec, localS > 0.6 ? "gold" : "dark", beatPulse);
+
+        beginSmoothCamera(localS, elapsedSec, beatPulse, isHookOpen, sc.idx);
         const floorY = 1260;
-        draw25DBox(-40, floorY, 1160, 680, 40);
+        draw25DBox(-60, floorY, 1200, 700, 40);
 
         const drawDoor = (dx, label, isGold) => {
           ctx.save();
-          if (isGold) { ctx.shadowColor = QP.goldBright; ctx.shadowBlur = 38; }
+          if (isGold) { ctx.shadowColor = QP.goldBright; ctx.shadowBlur = 38 + beatPulse * 16; }
           ctx.fillStyle = isGold ? "#fef08a" : "#18141a";
           ctx.fillRect(dx, floorY - 290, 155, 290);
           ctx.strokeStyle = isGold ? QP.gold : "#ef4444"; ctx.lineWidth = 8;
@@ -7572,18 +7927,22 @@ Keep all labels punchy (1-3 words) and dark-psychology / quiet-power themed.`;
         const yx = lerp(80, 785, easeInOut(localS));
         ctx.save(); ctx.globalAlpha = localS > 0.86 ? 1 - (localS - 0.86) / 0.14 : 1;
         drawStickman(yx, floorY, "walk", elapsedSec * 9, {
-          facing: 1, scale: 1.35, aura: 0.8, label: sc.heroLabel, labelColor: QP.goldBright
+          facing: 1, scale: 1.38, aura: 0.8, label: sc.heroLabel, labelColor: QP.goldBright
         });
+        ctx.restore();
         ctx.restore();
       }
 
       // =========================================================================
       // ORIGINAL ENGINE 9: RESPECT CLASH / SHADOW DUEL
       // =========================================================================
-      function renderDuelScene(sc, localS, elapsedSec) {
-        drawQuietPowerBackdrop(elapsedSec * 12, localS > 0.55 ? "gold" : "red");
+      function renderDuelScene(sc, localS, elapsedSec, beatPulse, isHookOpen) {
+        drawQuietPowerBackdrop(elapsedSec * 12, localS > 0.55 ? "gold" : "red", beatPulse);
+        drawFloatingEmbers(elapsedSec, localS > 0.55 ? "gold" : "red", beatPulse);
+
+        beginSmoothCamera(localS, elapsedSec, beatPulse, isHookOpen, sc.idx);
         const floorY = 1280;
-        draw25DBox(-40, floorY, 1160, 700, 46);
+        draw25DBox(-60, floorY, 1200, 720, 46);
 
         const clash = localS >= 0.38 && localS <= 0.56;
         const winU = clamp01((localS - 0.56) / 0.40);
@@ -7597,13 +7956,15 @@ Keep all labels punchy (1-3 words) and dark-psychology / quiet-power themed.`;
         if (clash || (winU > 0 && winU < 0.35)) drawImpactBurst(540, floorY - 95, 70 + (localS - 0.38) * 520, 1 - winU * 2.5, QP.goldBright);
 
         drawStickman(hx, floorY, clash ? "punch" : (winU > 0.5 ? "calm-stand" : "run"), elapsedSec * 10, {
-          facing: 1, scale: 1.48, aura: localS > 0.38 ? 0.95 : 0.35, label: sc.heroLabel, labelColor: QP.goldBright
+          facing: 1, scale: 1.50, aura: localS > 0.38 ? 0.95 : 0.35, label: sc.heroLabel, labelColor: QP.goldBright
         });
         drawStickman(sx, floorY, winU > 0.1 ? "jump" : (clash ? "scream" : "run"), elapsedSec * 10, {
-          facing: -1, scale: 1.48, isLoud: true, label: sc.shadowLabel, labelColor: "#fca5a5", labelAlpha: 1 - winU
+          facing: -1, scale: 1.50, isLoud: true, label: sc.shadowLabel, labelColor: "#fca5a5", labelAlpha: 1 - winU
         });
         ctx.restore();
-        drawSceneHeader(sc.caption, QP.goldBright);
+        ctx.restore();
+
+        drawKineticHeader(sc.caption, localS, QP.goldBright, isHookOpen);
       }
 
       // =========================================================================
@@ -7618,7 +7979,6 @@ Keep all labels punchy (1-3 words) and dark-psychology / quiet-power themed.`;
         }
         ctx.shadowColor = "#ef4444"; ctx.shadowBlur = 24;
         if (type === "mask") {
-          // Glowing two-faced fake praise mask
           ctx.fillStyle = "#1e1b2e"; ctx.strokeStyle = "#f43f5e"; ctx.lineWidth = 5;
           ctx.beginPath(); ctx.ellipse(0, -85, 42, 54, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
           ctx.fillStyle = "#f43f5e";
@@ -7631,7 +7991,6 @@ Keep all labels punchy (1-3 words) and dark-psychology / quiet-power themed.`;
         } else if (type === "ghosts") {
           drawStickman(0, 0, "scream", elapsedSec * 8, { facing: -1, isGhost: true, label: "DOUBT", labelColor: "#a5b4fc" });
         } else {
-          // Crimson jagged noise barrier ("DISRESPECT" / "GOSSIP")
           roundRectPath(ctx, -56, -148, 112, 148, 12);
           ctx.fillStyle = "#230b10"; ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = "#ef4444"; ctx.stroke();
           ctx.fillStyle = "#fca5a5"; ctx.font = '900 22px "Montserrat", sans-serif';
@@ -7641,11 +8000,13 @@ Keep all labels punchy (1-3 words) and dark-psychology / quiet-power themed.`;
         ctx.restore();
       }
 
-      function renderGauntletScene(sc, localS, elapsedSec) {
-        const scrollSteps = elapsedSec * 1.6;
+      function renderGauntletScene(sc, localS, elapsedSec, beatPulse, isHookOpen) {
+        const scrollSteps = elapsedSec * 1.65;
         const isVictory = sc.trap === "victory";
-        drawQuietPowerBackdrop(scrollSteps * 22, isVictory ? "gold" : "dark");
+        drawQuietPowerBackdrop(scrollSteps * 22, isVictory ? "gold" : "dark", beatPulse);
+        drawFloatingEmbers(elapsedSec, isVictory ? "gold" : "red", beatPulse);
 
+        beginSmoothCamera(localS, elapsedSec, beatPulse, isHookOpen, sc.idx);
         const stepW = 68, stepH = 38;
         const frac = scrollSteps - Math.floor(scrollSteps);
         let shake = (!isVictory && localS >= 0.46 && localS <= 0.62) ? (1 - (localS - 0.46) / 0.16) * 14 : 0;
@@ -7693,7 +8054,7 @@ Keep all labels punchy (1-3 words) and dark-psychology / quiet-power themed.`;
             facing: -1, isLoud: true, scale: 1.15, label: sc.villain, labelColor: "#fca5a5"
           });
           drawStickman(heroX, stairYAt(heroX), (localS >= 0.44 && localS <= 0.64) ? "punch" : "stairs", elapsedSec * 9, {
-            facing: 1, scale: 1.18, aura: (localS > 0.44 && localS < 0.72) ? 0.9 : 0.2, label: sc.hero, labelColor: QP.goldBright
+            facing: 1, scale: 1.18, aura: (localS > 0.44 && localS < 0.72) ? 0.9 : 0.25, label: sc.hero, labelColor: QP.goldBright
           });
         } else {
           const heroX = lerp(290, 680, easeInOut(localS));
@@ -7704,21 +8065,22 @@ Keep all labels punchy (1-3 words) and dark-psychology / quiet-power themed.`;
             });
           }
           drawStickman(heroX, stairYAt(heroX), localS > 0.75 ? "victory" : "stairs", elapsedSec * 8, {
-            facing: 1, scale: 1.22, aura: localS > 0.6 ? 0.95 : 0.3, label: sc.hero, labelColor: QP.goldBright
+            facing: 1, scale: 1.24, aura: localS > 0.6 ? 0.95 : 0.3, label: sc.hero, labelColor: QP.goldBright
           });
         }
+        ctx.restore();
         ctx.restore();
       }
 
       // =========================================================================
       // ORIGINAL ENGINE 11: DUAL-TRACK OBSIDIAN ASCENT
       // =========================================================================
-      function renderDualRaceScene(sc, localS, normP, elapsedSec) {
+      function renderDualRaceScene(sc, localS, normP, elapsedSec, beatPulse, isHookOpen) {
         const stageType = sc.raceStage || "stairs";
         const top = { x: 180, y: 640, pose: "walk", phase: normP * 75, aura: 0, sweat: false, labelAlpha: 1, hammerSwing: 0 };
         const bot = { x: 180, y: 1140, pose: "run", phase: normP * 95, aura: 0, sweat: false, labelAlpha: 1, hammerSwing: 0 };
 
-        let camZoom = 1.0, shake = 0, stormLevel = 0, lightningFlash = 0;
+        let camZoom = 1.0 + (beatPulse || 0) * 0.025, shake = 0, stormLevel = 0, lightningFlash = 0;
         let cashStairsProg = 1, topGateOpen = 1, botGateOpen = 1, botBoulderBoom = 1, vipElevY = 160, climaxStackCount = 0, climaxShatterT = 0;
 
         if (stageType === "stairs") {
@@ -7744,7 +8106,7 @@ Keep all labels punchy (1-3 words) and dark-psychology / quiet-power themed.`;
             const u = (localS - 0.40) / 0.60;
             bot.x = lerp(1790, 2360, easeOutCubic(u)); bot.y = u < 0.82 ? lerp(838, 660, easeOutCubic(u / 0.82)) : 660;
             bot.pose = "sprint-aura"; bot.aura = u < 0.85 ? 1.0 : (1 - (u - 0.85) / 0.15); bot.phase = normP * 145;
-            camZoom = 1 + Math.sin(clamp01(u) * Math.PI) * 0.20;
+            camZoom += Math.sin(clamp01(u) * Math.PI) * 0.20;
           }
         } else if (stageType === "boulder") {
           botBoulderBoom = 0; top.x = lerp(2400, 3280, localS); top.y = 160;
@@ -7771,11 +8133,13 @@ Keep all labels punchy (1-3 words) and dark-psychology / quiet-power themed.`;
           else { climaxStackCount = 10; climaxShatterT = 1 + (localS - 0.48); stormLevel = localS < 0.80 ? 1.0 : (1 - (localS - 0.80) / 0.20); top.x = 4150; top.y = -160; top.pose = "kneel-defeat"; top.labelAlpha = Math.max(0.25, 1 - (localS - 0.48) * 1.4); }
           if (localS < 0.15) { bot.x = lerp(4080, 4402, localS / 0.15); bot.y = 260; }
           else if (localS < 0.78) { const u = (localS - 0.15) / 0.63; bot.x = 4402; bot.y = lerp(260, -560, u); bot.pose = "climb"; bot.sweat = u < 0.85; bot.aura = u > 0.55 ? (u - 0.55) * 1.2 : 0; }
-          else { const u = (localS - 0.78) / 0.22; bot.x = lerp(4420, 4520, clamp01(u * 2.2)); bot.y = -560; bot.pose = u > 0.45 ? "victory" : "run"; bot.aura = 0.9; camZoom = 1 + clamp01(u) * 0.16; }
+          else { const u = (localS - 0.78) / 0.22; bot.x = lerp(4420, 4520, clamp01(u * 2.2)); bot.y = -560; bot.pose = u > 0.45 ? "victory" : "run"; bot.aura = 0.9; camZoom += clamp01(u) * 0.16; }
         }
 
         let focusX = top.x * 0.45 + bot.x * 0.55, focusY = top.y * 0.45 + bot.y * 0.55 - 45;
-        drawQuietPowerBackdrop(focusX * 0.22, stormLevel > 0.2 ? "red" : "dark");
+        drawQuietPowerBackdrop(focusX * 0.22, stormLevel > 0.2 ? "red" : "dark", beatPulse);
+        drawFloatingEmbers(elapsedSec, stormLevel > 0.2 ? "red" : "gold", beatPulse);
+
         if (lightningFlash > 0.05) {
           ctx.save(); ctx.fillStyle = `rgba(250, 204, 21, ${(lightningFlash * 0.18).toFixed(3)})`; ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
           ctx.strokeStyle = `rgba(254, 240, 138, ${lightningFlash.toFixed(3)})`; ctx.lineWidth = 5;
@@ -7824,22 +8188,27 @@ Keep all labels punchy (1-3 words) and dark-psychology / quiet-power themed.`;
         drawStickman(top.x, top.y, top.pose, top.phase, { facing: 1, isLoud: true, label: sc.topName, labelColor: "#fca5a5", labelAlpha: top.labelAlpha });
         drawStickman(bot.x, bot.y, bot.pose, bot.phase, { facing: 1, aura: bot.aura, sweat: bot.sweat, hammerSwing: bot.hammerSwing, label: sc.botName, labelColor: QP.goldBright });
         ctx.restore();
+
+        drawKineticHeader(sc.caption, localS, QP.goldBright, isHookOpen);
       }
 
-      // ---- MASTER RENDERER ----
+      // ---- MASTER RENDERER (SMOOTH TRANSITIONS + 0:00 HOOK FLASH + RETENTION BAR) ----
       function renderRaceAt(elapsedSec, totalSec) {
-        const safeTotal = Math.max(8, totalSec || 26);
+        const safeTotal = Math.max(8, totalSec || 37);
         const p = clamp01(elapsedSec / safeTotal);
-        const compiled = compileUniversalScript();
+        const compiled = compileUniversalScript(safeTotal);
+        const beatPulse = getBeatPulseAt(elapsedSec, safeTotal);
 
         let activeScene = compiled.scenes[compiled.scenes.length - 1];
         for (let i = 0; i < compiled.scenes.length; i++) {
-          if (p <= compiled.scenes[i].endFrac || i === compiled.scenes.length - 1) {
+          if (elapsedSec < compiled.scenes[i].endSec || i === compiled.scenes.length - 1) {
             activeScene = compiled.scenes[i];
             break;
           }
         }
-        const localS = clamp01((p - activeScene.startFrac) / Math.max(0.001, activeScene.endFrac - activeScene.startFrac));
+        const sceneElapsed = Math.max(0, elapsedSec - activeScene.startSec);
+        const localS = clamp01(sceneElapsed / Math.max(0.1, activeScene.durSec));
+        const isHookOpen = activeScene.idx === 0;
 
         sceneBadge.textContent = `Scene ${activeScene.idx + 1}/${compiled.scenes.length} • ${activeScene.chipLabel}`;
         syncStageStripUI(compiled, activeScene.idx);
@@ -7847,24 +8216,57 @@ Keep all labels punchy (1-3 words) and dark-psychology / quiet-power themed.`;
         ctx.setTransform(renderScale, 0, 0, renderScale, 0, 0);
 
         switch (activeScene.engine) {
-          case "soundwave":   renderSoundwaveScene(activeScene, localS, elapsedSec); break;
-          case "meter":       renderMeterScene(activeScene, localS, elapsedSec); break;
-          case "trustbridge": renderTrustBridgeScene(activeScene, localS, elapsedSec); break;
-          case "weight":      renderWeightScene(activeScene, localS, elapsedSec); break;
-          case "flip":        renderFlipScene(activeScene, localS, elapsedSec); break;
-          case "presence":    renderPresenceScene(activeScene, localS, elapsedSec); break;
-          case "chart":       renderChartScene(activeScene, localS, elapsedSec); break;
-          case "doors":       renderDoorsScene(activeScene, localS, elapsedSec); break;
-          case "duel":        renderDuelScene(activeScene, localS, elapsedSec); break;
-          case "gauntlet":    renderGauntletScene(activeScene, localS, elapsedSec); break;
-          default:            renderDualRaceScene(activeScene, localS, p, elapsedSec); break;
+          case "soundwave":   renderSoundwaveScene(activeScene, localS, elapsedSec, beatPulse, isHookOpen); break;
+          case "meter":       renderMeterScene(activeScene, localS, elapsedSec, beatPulse, isHookOpen); break;
+          case "trustbridge": renderTrustBridgeScene(activeScene, localS, elapsedSec, beatPulse, isHookOpen); break;
+          case "weight":      renderWeightScene(activeScene, localS, elapsedSec, beatPulse, isHookOpen); break;
+          case "flip":        renderFlipScene(activeScene, localS, elapsedSec, beatPulse, isHookOpen); break;
+          case "presence":    renderPresenceScene(activeScene, localS, elapsedSec, beatPulse, isHookOpen); break;
+          case "chart":       renderChartScene(activeScene, localS, elapsedSec, beatPulse, isHookOpen); break;
+          case "doors":       renderDoorsScene(activeScene, localS, elapsedSec, beatPulse, isHookOpen); break;
+          case "duel":        renderDuelScene(activeScene, localS, elapsedSec, beatPulse, isHookOpen); break;
+          case "gauntlet":    renderGauntletScene(activeScene, localS, elapsedSec, beatPulse, isHookOpen); break;
+          default:            renderDualRaceScene(activeScene, localS, p, elapsedSec, beatPulse, isHookOpen); break;
         }
 
-        // Subtle cinematic vignette + subtle gold frame progress bar at safe top
+        // Smooth Beat-Synced Transition Flash / Dip between scenes (eliminates jarring cuts!)
+        if (activeScene.idx > 0 && sceneElapsed < 0.22) {
+          const tAlpha = Math.pow(1 - sceneElapsed / 0.22, 2);
+          ctx.fillStyle = `rgba(253, 224, 71, ${(tAlpha * 0.16).toFixed(3)})`;
+          ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+        } else if (activeScene.idx < compiled.scenes.length - 1 && (activeScene.durSec - sceneElapsed) < 0.16) {
+          const outAlpha = Math.pow(1 - (activeScene.durSec - sceneElapsed) / 0.16, 2);
+          ctx.fillStyle = `rgba(5, 6, 9, ${(outAlpha * 0.34).toFixed(3)})`;
+          ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+        }
+
+        // 0:00 Anti-Swipe Golden Spotlight Opening Bloom
+        if (elapsedSec < 0.95) {
+          const hp = Math.pow(1 - elapsedSec / 0.95, 2.2);
+          const bloom = ctx.createRadialGradient(LOGICAL_W * 0.5, LOGICAL_H * 0.48, 30, LOGICAL_W * 0.5, LOGICAL_H * 0.48, 650);
+          bloom.addColorStop(0, `rgba(250, 204, 21, ${(hp * 0.30).toFixed(3)})`);
+          bloom.addColorStop(1, "rgba(0,0,0,0)");
+          ctx.fillStyle = bloom;
+          ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+        }
+
+        // Cinematic Vignette
         const vig = ctx.createRadialGradient(LOGICAL_W * 0.5, LOGICAL_H * 0.5, 420, LOGICAL_W * 0.5, LOGICAL_H * 0.5, 1180);
         vig.addColorStop(0, "rgba(0,0,0,0)"); vig.addColorStop(1, "rgba(0,0,0,0.48)");
         ctx.fillStyle = vig;
         ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+
+        // Subtle Safe-Zone Retention Progress Line (keeps viewers watching through 37s–90s!)
+        const barW = LOGICAL_W - 180;
+        const barX = 90, barY = 212;
+        roundRectPath(ctx, barX, barY, barW, 6, 3);
+        ctx.fillStyle = "rgba(255, 255, 255, 0.14)";
+        ctx.fill();
+        if (p > 0.005) {
+          roundRectPath(ctx, barX, barY, Math.max(8, barW * p), 6, 3);
+          ctx.fillStyle = QP.goldBright;
+          ctx.fill();
+        }
 
         // Clean @quietpowerdaily022 watermark
         const wm = (handleInput.value || "@quietpowerdaily022").trim();
@@ -7882,14 +8284,16 @@ Keep all labels punchy (1-3 words) and dark-psychology / quiet-power themed.`;
         ctx.setTransform(1, 0, 0, 1, 0, 0);
       }
 
-      // ---- COPYRIGHT-FREE SLOWED+REVERB SYNTH + SCENE-SYNCED IMPACT SFX ----
+      // ---- MULTI-ACT 90s SLOWED+REVERB SYNTH + BEAT-SYNCED IMPACT SFX ----
       async function buildRaceAudioBuffer(totalSec) {
         const songKey = songSelect.value;
-        const compiled = compileUniversalScript();
-        const sceneSig = compiled.scenes.map(s => `${s.engine}:${s.trap || s.raceStage || ""}:${s.startFrac.toFixed(2)}`).join(",");
+        const compiled = compileUniversalScript(totalSec);
+        const offsetSec = getAudioOffsetSec();
+        const dropTime = compiled.dropSec;
+        const sceneSig = compiled.scenes.map(s => `${s.engine}:${s.startSec.toFixed(2)}`).join(",");
         const sampleRate = 48000;
         const totalSamples = Math.ceil(totalSec * sampleRate);
-        const key = `${songKey}|${totalSec}|${sceneSig}|${uploadedAudioBuffer ? uploadedAudioBuffer.duration.toFixed(2) : "none"}`;
+        const key = `${songKey}|${totalSec}|${dropTime.toFixed(2)}|${offsetSec.toFixed(2)}|${sceneSig}|${uploadedAudioBuffer ? uploadedAudioBuffer.duration.toFixed(2) : "none"}`;
         if (synthCacheBuffer && synthCacheKey === key) return synthCacheBuffer;
 
         const OfflineAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
@@ -7897,16 +8301,27 @@ Keep all labels punchy (1-3 words) and dark-psychology / quiet-power themed.`;
         const buf = offline.createBuffer(2, totalSamples, sampleRate);
         const L = buf.getChannelData(0), R = buf.getChannelData(1);
 
-        const dropTime = totalSec * 0.14;
-        const finaleTime = totalSec * 0.88;
+        const hasBreakdown = totalSec >= 48;
+        const breakStart = hasBreakdown ? totalSec * 0.48 : 9999;
+        const breakEnd = hasBreakdown ? totalSec * 0.58 : 9999;
+        const finaleTime = compiled.scenes.length > 1 ? compiled.scenes[compiled.scenes.length - 1].startSec : totalSec * 0.88;
 
         if (songKey === "uploaded" && uploadedAudioBuffer) {
           const upOff = new OfflineAC(2, totalSamples, sampleRate);
           const src = upOff.createBufferSource();
-          src.buffer = uploadedAudioBuffer; src.loop = true; src.connect(upOff.destination); src.start(0, 0, totalSec);
+          src.buffer = uploadedAudioBuffer;
+          src.loop = true;
+          const safeOffset = uploadedAudioBuffer.duration > 1 ? (offsetSec % uploadedAudioBuffer.duration) : 0;
+          src.connect(upOff.destination);
+          src.start(0, safeOffset, totalSec);
           const renderedUp = await upOff.startRendering();
           const uL = renderedUp.getChannelData(0), uR = renderedUp.getChannelData(1);
-          for (let i = 0; i < totalSamples; i++) { L[i] = uL[i] * 0.88; R[i] = uR[i] * 0.88; }
+          const fadeTailSmp = Math.floor(sampleRate * 0.35);
+          for (let i = 0; i < totalSamples; i++) {
+            const tail = i > totalSamples - fadeTailSmp ? (totalSamples - i) / fadeTailSmp : 1;
+            L[i] = uL[i] * 0.90 * tail;
+            R[i] = uR[i] * 0.90 * tail;
+          }
         } else if (TRENDING_SONGS[songKey]) {
           const cfg = TRENDING_SONGS[songKey];
           const beatSec = 60 / cfg.bpm;
@@ -7921,64 +8336,82 @@ Keep all labels punchy (1-3 words) and dark-psychology / quiet-power themed.`;
 
           for (let i = 0; i < totalSamples; i++) {
             const t = i / sampleRate;
-            const stepFloat = t / sixteenthSec;
+            const tRel = Math.max(0, t - dropTime);
+            const stepFloat = (t >= dropTime ? tRel : t) / sixteenthSec;
             const stepIdx = Math.floor(stepFloat);
             const stepPos = stepFloat - stepIdx;
             const stepInBar = stepIdx % 16;
             const barIdx = Math.floor(stepIdx / 16);
             const bassFreq = cfg.bass[barIdx % cfg.bass.length];
 
-            const isDropped = t >= dropTime && t < finaleTime;
+            const inBreakdown = t >= breakStart && t < breakEnd;
+            const isDrop2 = hasBreakdown && t >= breakEnd && t < finaleTime;
+            const isDropped = t >= dropTime && t < finaleTime && !inBreakdown;
             const isVictory = t >= finaleTime;
             let sL = 0, sR = 0;
 
             if (isDropped) {
+              const boost = isDrop2 ? 1.12 : 1.0;
               if (kickSteps.has(stepInBar)) {
                 const kT = stepPos * sixteenthSec;
                 const kFreq = 115 * Math.exp(-kT * 28) + bassFreq;
                 const kEnv = Math.exp(-kT * 11) * Math.min(1, kT / 0.004);
-                const kVal = Math.tanh(Math.sin(2 * Math.PI * kFreq * kT) * cfg.drive) * kEnv * 0.48;
+                const kVal = Math.tanh(Math.sin(2 * Math.PI * kFreq * kT) * cfg.drive) * kEnv * 0.46 * boost;
                 sL += kVal; sR += kVal;
               }
               if (snareSteps.has(stepInBar)) {
                 const nT = stepPos * sixteenthSec;
-                const snap = Math.sin(2 * Math.PI * 195 * nT) * Math.exp(-nT * 38) * 0.25;
-                const noise = (hash01(i * 0.19) * 2 - 1) * Math.exp(-nT * 24) * 0.22;
+                const snap = Math.sin(2 * Math.PI * 195 * nT) * Math.exp(-nT * 38) * 0.24;
+                const noise = (hash01(i * 0.19) * 2 - 1) * Math.exp(-nT * 24) * 0.21;
                 sL += (noise + snap) * 0.95; sR += (noise + snap) * 1.05;
               }
-              if (stepInBar % 2 === 0) {
-                const h = (hash01(i * 0.71) * 2 - 1) * Math.exp(-stepPos * 14) * 0.055;
+              if (stepInBar % 2 === 0 || isDrop2) {
+                const h = (hash01(i * 0.71) * 2 - 1) * Math.exp(-stepPos * 15) * (isDrop2 ? 0.065 : 0.05);
                 sL += h; sR += h;
               }
               const barPos = (stepFloat % 16) / 16;
-              const subVal = Math.tanh(Math.sin(2 * Math.PI * bassFreq * t) * (cfg.drive * 0.85)) * Math.exp(-barPos * 1.4) * 0.26;
+              const subVal = Math.tanh(Math.sin(2 * Math.PI * bassFreq * t) * (cfg.drive * 0.85)) * Math.exp(-barPos * 1.35) * 0.26 * boost;
               sL += subVal; sR += subVal;
 
               if (stepInBar % 2 === 0) {
-                const rNote = cfg.riff[Math.floor(stepIdx / 2) % cfg.riff.length];
+                const oct = isDrop2 && (barIdx % 4 >= 2) ? 1.5 : 1.0;
+                const rNote = cfg.riff[Math.floor(stepIdx / 2) % cfg.riff.length] * (oct === 1.5 ? 1.0 : 1.0);
                 const rT = stepPos * sixteenthSec * 2;
                 const rEnv = Math.exp(-rT * (cfg.groove === "wave" ? 4.5 : 9.0)) * Math.min(1, rT / 0.005);
                 const toneL = Math.sin(2 * Math.PI * rNote * t) * 0.6 + Math.sin(2 * Math.PI * rNote * 1.498 * t) * 0.4;
                 const toneR = Math.sin(2 * Math.PI * (rNote * 1.004) * t) * 0.6 + Math.sin(2 * Math.PI * (rNote * 1.503) * t) * 0.4;
                 const driveLead = cfg.groove === "wave" ? 1.2 : 1.9;
-                sL += Math.tanh(toneL * driveLead) * rEnv * 0.20;
-                sR += Math.tanh(toneR * driveLead) * rEnv * 0.20;
+                sL += Math.tanh(toneL * driveLead) * rEnv * 0.19 * boost;
+                sR += Math.tanh(toneR * driveLead) * rEnv * 0.19 * boost;
               }
             } else if (isVictory) {
               const vt = t - finaleTime;
-              const sw = Math.min(1, vt / 0.6);
+              const sw = Math.min(1, vt / 0.55);
               const root = cfg.bass[0] * 2;
               const padL = Math.sin(2 * Math.PI * root * t) * 0.34 + Math.sin(2 * Math.PI * root * 1.5 * t) * 0.26 + Math.sin(2 * Math.PI * root * 2.0 * t) * 0.18;
               const padR = Math.sin(2 * Math.PI * (root * 1.003) * t) * 0.34 + Math.sin(2 * Math.PI * (root * 1.497) * t) * 0.26 + Math.sin(2 * Math.PI * root * 2.0 * t) * 0.18;
-              sL += padL * sw * 0.30; sR += padR * sw * 0.30;
+              // Keep slow epic 808 heartbeat under victory swell
+              const hb = Math.exp(-((vt % (beatSec * 2)) / (beatSec * 2)) * 7) * 0.26;
+              const hbTone = Math.sin(2 * Math.PI * cfg.bass[0] * t) * hb;
+              sL += padL * sw * 0.30 + hbTone;
+              sR += padR * sw * 0.30 + hbTone;
             } else {
+              // Atmospheric moody Intro OR Mid-Video Breakdown tension riser!
               const pEnv = Math.exp(-(stepFloat % 4) * 1.1);
-              const introSub = Math.tanh(Math.sin(2 * Math.PI * bassFreq * t) * 1.8) * pEnv * 0.28;
+              const introSub = Math.tanh(Math.sin(2 * Math.PI * bassFreq * t) * 1.8) * pEnv * 0.26;
               const rNote = cfg.riff[Math.floor(stepIdx / 4) % cfg.riff.length] * 0.5;
-              const darkPad = Math.sin(2 * Math.PI * rNote * t) * Math.exp(-(stepFloat % 4) * 0.9) * 0.15;
-              sL += introSub + darkPad; sR += introSub + darkPad * 0.92;
+              const darkPad = Math.sin(2 * Math.PI * rNote * t) * Math.exp(-(stepFloat % 4) * 0.85) * 0.16;
+              // Subtle tension riser right before the drop!
+              let riser = 0;
+              const secToDrop = inBreakdown ? (breakEnd - t) : (dropTime - t);
+              if (secToDrop > 0 && secToDrop < 1.2) {
+                const ru = 1 - secToDrop / 1.2;
+                riser = (hash01(i * 0.37) * 2 - 1) * ru * ru * 0.16;
+              }
+              sL += introSub + darkPad + riser;
+              sR += introSub + darkPad * 0.92 + riser;
             }
-            const tailFade = t > totalSec - 0.25 ? clamp01((totalSec - t) / 0.25) : 1;
+            const tailFade = t > totalSec - 0.30 ? clamp01((totalSec - t) / 0.30) : 1;
             dryL[i] = sL * tailFade; dryR[i] = sR * tailFade;
           }
 
@@ -7992,7 +8425,7 @@ Keep all labels punchy (1-3 words) and dark-psychology / quiet-power themed.`;
           }
         }
 
-        // Synced Impact SFX Layer
+        // Beat-Locked Transition Whooshes + Scene Impact SFX Layer!
         function addBurst(timeSec, durSec, fn) {
           const startSmp = Math.max(0, Math.floor(timeSec * sampleRate));
           const lenSmp = Math.min(totalSamples - startSmp, Math.floor(durSec * sampleRate));
@@ -8002,24 +8435,32 @@ Keep all labels punchy (1-3 words) and dark-psychology / quiet-power themed.`;
           }
         }
 
-        compiled.scenes.forEach((sc) => {
-          const scStart = sc.startFrac * totalSec;
-          const scDur = (sc.endFrac - sc.startFrac) * totalSec;
+        // Subtle 0:00 Hook Hit
+        addBurst(0.02, 0.35, (dt) => Math.sin(2 * Math.PI * (135 * Math.exp(-dt * 14) + 46) * dt) * Math.exp(-dt * 9) * 0.34);
+
+        compiled.scenes.forEach((sc, idx) => {
+          // Smooth low whoosh on every scene transition cut
+          if (idx > 0) {
+            addBurst(Math.max(0, sc.startSec - 0.08), 0.24, (dt, k) => {
+              const env = Math.sin(clamp01(dt / 0.24) * Math.PI);
+              return (hash01(k * 0.41) * 2 - 1) * env * 0.12 + Math.sin(2 * Math.PI * (90 + dt * 260) * dt) * env * 0.10;
+            });
+          }
           if (sc.engine === "soundwave" || sc.engine === "meter") {
-            addBurst(scStart + scDur * 0.64, 0.65, (dt, k) => {
-              const sub = Math.sin(2 * Math.PI * (120 * Math.exp(-dt * 10) + 42) * dt) * Math.exp(-dt * 6) * 0.44;
-              const shimmer = Math.sin(2 * Math.PI * 660 * dt) * Math.exp(-dt * 8) * 0.16;
+            addBurst(sc.startSec + sc.durSec * 0.64, 0.65, (dt) => {
+              const sub = Math.sin(2 * Math.PI * (120 * Math.exp(-dt * 10) + 42) * dt) * Math.exp(-dt * 6) * 0.40;
+              const shimmer = Math.sin(2 * Math.PI * 660 * dt) * Math.exp(-dt * 8) * 0.15;
               return sub + shimmer;
             });
           } else if (sc.engine === "weight" || sc.engine === "duel" || sc.engine === "presence" || sc.engine === "gauntlet") {
-            addBurst(scStart + scDur * 0.54, 0.68, (dt, k) => {
-              const boom = Math.sin(2 * Math.PI * (135 * Math.exp(-dt * 16) + 40) * dt) * Math.exp(-dt * 7) * 0.48;
-              const shatter = (hash01(k * 0.89) * 2 - 1) * Math.exp(-dt * 8) * 0.28;
+            addBurst(sc.startSec + sc.durSec * 0.54, 0.65, (dt, k) => {
+              const boom = Math.sin(2 * Math.PI * (135 * Math.exp(-dt * 16) + 40) * dt) * Math.exp(-dt * 7) * 0.44;
+              const shatter = (hash01(k * 0.89) * 2 - 1) * Math.exp(-dt * 8) * 0.24;
               return boom + shatter;
             });
           } else if (sc.engine === "trustbridge" || sc.engine === "flip") {
-            addBurst(scStart + scDur * 0.45, 0.55, (dt, k) => {
-              return (hash01(k * 0.57) * 2 - 1) * Math.exp(-dt * 9) * 0.26 + Math.sin(2 * Math.PI * 523.25 * dt) * Math.exp(-dt * 6) * 0.20;
+            addBurst(sc.startSec + sc.durSec * 0.45, 0.52, (dt, k) => {
+              return (hash01(k * 0.57) * 2 - 1) * Math.exp(-dt * 9) * 0.24 + Math.sin(2 * Math.PI * 523.25 * dt) * Math.exp(-dt * 6) * 0.18;
             });
           }
         });
@@ -8079,7 +8520,7 @@ Keep all labels punchy (1-3 words) and dark-psychology / quiet-power themed.`;
         const ac = getAudioContext();
         if (ac.state === "suspended") { try { await ac.resume(); } catch (_) {} }
         const totalSec = getDurationSec();
-        statusText.textContent = "Synthesizing audio & synced Impact SFX...";
+        statusText.textContent = `Synthesizing ${totalSec}s beat-locked audio & SFX...`;
         const audioBuf = await buildRaceAudioBuffer(totalSec);
         const src = ac.createBufferSource();
         src.buffer = audioBuf; src.connect(ac.destination);
@@ -8087,7 +8528,7 @@ Keep all labels punchy (1-3 words) and dark-psychology / quiet-power themed.`;
         src.start(startAt, 0, totalSec);
         activeAudioSource = src; playAudioStartAcTime = startAt; playStartMs = performance.now();
         previewTimeSec = 0; isPlaying = true;
-        statusText.textContent = `Playing ${totalSec}s Quiet Power Stickman preview...`;
+        statusText.textContent = `Playing ${totalSec}s beat-synced Quiet Power preview...`;
       });
 
       stopBtn.addEventListener("click", () => {
@@ -8095,7 +8536,7 @@ Keep all labels punchy (1-3 words) and dark-psychology / quiet-power themed.`;
         stopPreview(); statusText.textContent = "Stopped.";
       });
 
-      // ---- FAST REAL MP4 + CLASSIC WEBM EXPORT ----
+      // ---- FAST REAL MP4 (OPTIMIZED FOR UP TO 90s / 2,160 FRAMES!) + WEBM FALLBACK ----
       function ensureMp4MuxerLoaded() {
         if (window.Mp4Muxer && window.Mp4Muxer.Muxer) return Promise.resolve(true);
         return new Promise((resolve) => {
@@ -8114,7 +8555,7 @@ Keep all labels punchy (1-3 words) and dark-psychology / quiet-power themed.`;
         if (!muxerOk) throw new Error("mp4-muxer did not load");
 
         const width = canvas.width, height = canvas.height;
-        const bitrate = width >= 1080 ? 5200000 : 3200000;
+        const bitrate = width >= 1080 ? 5000000 : 3000000;
         const avcProfiles = ["avc1.42001f", "avc1.4d0028", "avc1.640028", "avc1.42E01E"];
         let videoConfig = null;
         for (const codec of avcProfiles) {
@@ -8161,9 +8602,9 @@ Keep all labels punchy (1-3 words) and dark-psychology / quiet-power themed.`;
           videoEncoder.encode(frame, { keyFrame: i % (EXPORT_FPS * 2) === 0 });
           frame.close();
           while (videoEncoder.encodeQueueSize > 8) { if (encoderError) throw encoderError; await new Promise(r => setTimeout(r, 8)); }
-          if (i % 6 === 0 || i === totalFrames - 1) {
+          if (i % 8 === 0 || i === totalFrames - 1) {
             progressBar.style.width = `${Math.min(88, Math.round(((i + 1) / totalFrames) * 88))}%`;
-            statusText.textContent = `Rendering Stickman MP4 frame ${i + 1} / ${totalFrames}...`;
+            statusText.textContent = `Rendering Stickman MP4 frame ${i + 1} / ${totalFrames} (${(i / EXPORT_FPS).toFixed(1)}s / ${totalSec}s)...`;
             await new Promise(r => setTimeout(r, 0));
           }
         }
@@ -8171,7 +8612,7 @@ Keep all labels punchy (1-3 words) and dark-psychology / quiet-power themed.`;
         if (encoderError) throw encoderError;
 
         if (audioEncoder && audioBuf) {
-          statusText.textContent = "Encoding audio & SFX track...";
+          statusText.textContent = "Encoding beat-synced audio & SFX track...";
           progressBar.style.width = "92%";
           const sampleRate = audioBuf.sampleRate, ch0 = audioBuf.getChannelData(0), ch1 = audioBuf.getChannelData(1), chunkFrames = 1024;
           for (let offset = 0; offset < audioBuf.length; offset += chunkFrames) {
@@ -8234,6 +8675,10 @@ Keep all labels punchy (1-3 words) and dark-psychology / quiet-power themed.`;
         exportBtn.disabled = locked; playBtn.disabled = locked; aiGenBtn.disabled = locked;
         scriptInput.disabled = locked; durationInput.disabled = locked; songSelect.disabled = locked;
         resSelect.disabled = locked; engineSelect.disabled = locked;
+        if (dropSecInput) dropSecInput.disabled = locked;
+        if (audioOffsetInput) audioOffsetInput.disabled = locked;
+        if (autoFitBtn) autoFitBtn.disabled = locked;
+        [len24Btn, len37Btn, len60Btn, len90Btn].forEach(b => { if (b) b.disabled = locked; });
       }
 
       downloadVideoBtn.addEventListener("click", () => {
@@ -8251,7 +8696,7 @@ Keep all labels punchy (1-3 words) and dark-psychology / quiet-power themed.`;
         const totalSec = getDurationSec();
         const mode = engineSelect.value;
         try {
-          statusText.textContent = "Synthesizing audio & synced Impact SFX...";
+          statusText.textContent = `Synthesizing ${totalSec}s beat-synced audio & SFX...`;
           const audioBuf = await buildRaceAudioBuffer(totalSec);
           let result = null;
           if (mode === "classic-webm") result = await exportRaceWebm(totalSec, ac, audioBuf);
