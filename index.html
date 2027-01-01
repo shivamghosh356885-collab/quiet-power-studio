@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Quiet Power Studio (v4.0)</title>
+  <title>Quiet Power Studio (v4.1)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&family=Noto+Sans+Devanagari:wght@700;800;900&display=swap" rel="stylesheet" />
@@ -661,7 +661,7 @@
       <div class="brand-dot"></div>
       <div class="brand">Quiet Power Studio</div>
     </div>
-    <div id="versionBadge" class="version-badge">v4.0</div>
+    <div id="versionBadge" class="version-badge">v4.1</div>
   </header>
 
   <nav class="hub-nav-wrap" aria-label="Studio Switcher">
@@ -1166,115 +1166,76 @@
   </div>
 
 
-  <!-- SECTION 3: STICKMAN RACE STUDIO (SIMPLY ANIMATED 2.5D VIRAL STYLE) -->
+  <!-- SECTION 3: STICKMAN RACE STUDIO (SCRIPT-DRIVEN + TRENDING SLOWED PHONK) -->
   <div id="hubRaceSection" style="display: none;">
     <main class="layout">
       <div class="stack">
-        <!-- STEP 1: MATCHUP & STORY SETUP -->
+        <!-- STEP 1: SCRIPT-DRIVEN STORY -->
         <section class="panel">
           <div class="panel-header">
-            <h2 class="panel-title">1. Dual-Track Race Setup (Simply Animated Style)</h2>
-            <span id="sr_stagePill" class="step-pill ok">6 Stages Ready</span>
+            <h2 class="panel-title">1. Stickman Race Script</h2>
+            <span id="sr_stagePill" class="step-pill ok">MONEY vs HARD WORK • 6 Scenes</span>
           </div>
 
-          <div class="row">
-            <div>
-              <label for="sr_presetSelect">Viral Matchup Preset</label>
-              <select id="sr_presetSelect">
-                <option value="money_hardwork">Money vs Hard Work (67M Classic)</option>
-                <option value="ego_quietpower">Loud Ego vs Quiet Power (@quietpowerdaily022)</option>
-                <option value="talent_discipline">Talent vs Discipline</option>
-                <option value="shortcut_consistency">Shortcuts vs Consistency</option>
-                <option value="fake_real">Fake Status vs Real Respect</option>
-                <option value="excuses_action">Excuses vs Action</option>
-              </select>
-            </div>
-            <div>
-              <label for="sr_propSelect">Top Lane Prop (Easy Way)</label>
-              <select id="sr_propSelect">
-                <option value="briefcase">Cash Briefcase ($)</option>
-                <option value="crown">Floating Gold Crown</option>
-                <option value="phone">Glowing Smartphone</option>
-                <option value="megaphone">Loud Megaphone</option>
-                <option value="none">No Prop (Clean)</option>
-              </select>
-            </div>
-          </div>
+          <label for="sr_scriptInput">Race Script (Line 1: "TOP vs BOTTOM" • Next lines = animated stages)</label>
+          <textarea id="sr_scriptInput" style="min-height: 165px;" placeholder="MONEY vs HARD WORK&#10;Money builds easy stairs while Hard Work climbs the sheer wall.&#10;Money glides through gold gates while Hard Work lifts the heavy blast door.&#10;Hard Work unlocks unstoppable aura on the steep climb.&#10;Money hires help while Hard Work smashes through the giant boulder.&#10;Money rides the VIP lift while Hard Work dodges traps.&#10;The storm shatters every shortcut — Hard Work owns the summit.">MONEY vs HARD WORK
+Money builds easy stairs while Hard Work climbs the wall.
+Money glides through gold gates while Hard Work lifts the heavy door.
+Hard Work unlocks unstoppable aura on the steep climb.
+Money hires help while Hard Work smashes the giant boulder.
+Money rides the VIP lift while Hard Work dodges every trap.
+The storm shatters shortcuts — Hard Work owns the summit.</textarea>
 
           <div class="row" style="margin-top: 10px;">
             <div>
-              <label for="sr_topLabel">Top Runner Label (Shortcut / Collapses)</label>
-              <input id="sr_topLabel" value="MONEY" maxlength="22" />
+              <label for="sr_durationInput">Duration (Seconds)</label>
+              <input id="sr_durationInput" type="number" min="10" max="60" value="28" />
             </div>
             <div>
-              <label for="sr_botLabel">Bottom Runner Label (Grind / Wins Summit)</label>
-              <input id="sr_botLabel" value="HARD WORK" maxlength="22" />
+              <label for="sr_handleInput">Watermark Handle</label>
+              <input id="sr_handleInput" value="@quietpowerdaily022" />
             </div>
-          </div>
-
-          <div class="row" style="margin-top: 10px;">
-            <div>
-              <label for="sr_themeSelect">Shortcut Accent Theme</label>
-              <select id="sr_themeSelect">
-                <option value="cash-gold">Cash Green &amp; VIP Gold (Classic)</option>
-                <option value="royal-gold">Royal Gold &amp; Crimson</option>
-                <option value="cyber-cyan">Neon Cyan &amp; Crimson</option>
-              </select>
-            </div>
-            <div>
-              <label for="sr_durationSelect">Video Length</label>
-              <select id="sr_durationSelect">
-                <option value="24">24s (Fast High-Retention)</option>
-                <option value="30" selected>30s (Balanced — Best for Shorts)</option>
-                <option value="37">37s (Full Simply Animated Pacing)</option>
-              </select>
-            </div>
-          </div>
-
-          <div style="margin-top: 10px;">
-            <label for="sr_hookInput">Optional Top Hook Text (Leave blank for pure Simply Animated look)</label>
-            <input id="sr_hookInput" placeholder="Optional e.g. HARD WORK ALWAYS BEATS SHORTCUTS" />
           </div>
 
           <div class="hint" style="margin-top: 8px;">
-            Tap any stage below to jump straight to it in preview:
+            No preset clutter — your script automatically sets both runner names, props, accent colors, obstacle stages &amp; captions. Tap any scene below to jump in preview:
           </div>
-          <div class="sr-stage-strip" id="sr_stageStrip">
-            <button type="button" class="sr-stage-chip active" data-stage="0">1. Cash Stairs</button>
-            <button type="button" class="sr-stage-chip" data-stage="1">2. Blast Door</button>
-            <button type="button" class="sr-stage-chip" data-stage="2">3. Aura Sprint</button>
-            <button type="button" class="sr-stage-chip" data-stage="3">4. Boulder Smash</button>
-            <button type="button" class="sr-stage-chip" data-stage="4">5. VIP Elevator</button>
-            <button type="button" class="sr-stage-chip" data-stage="5">6. Storm Summit</button>
-          </div>
+          <div class="sr-stage-strip" id="sr_stageStrip"></div>
         </section>
 
-        <!-- STEP 2: SOUNDTRACK, WATERMARK & EXPORT -->
+        <!-- STEP 2: TRENDING SLOWED SONGS & EXPORT -->
         <section class="panel">
           <div class="panel-header">
-            <h2 class="panel-title">2. Phonk Beat, SFX &amp; Export</h2>
+            <h2 class="panel-title">2. Trending Slowed Song &amp; Export</h2>
             <span class="step-pill" id="sr_resBadge">720×1280 • 24fps • 2.5D</span>
           </div>
 
           <div class="row">
-            <div>
-              <label for="sr_audioMode">Soundtrack &amp; SFX</label>
-              <select id="sr_audioMode">
-                <option value="phonk-sfx">Built-In Dark Phonk Beat + Impact SFX</option>
-                <option value="cinematic-sfx">Built-In Dramatic Bass + Impact SFX</option>
-                <option value="sfx-only">Impact SFX Only (Add YT Music Later)</option>
-                <option value="upload-sfx">Uploaded Music + Impact SFX</option>
-                <option value="upload-only">Uploaded Audio Only</option>
+            <div style="grid-column: 1 / -1;">
+              <label for="sr_songSelect">Trending Slowed Phonk / Funk Song</label>
+              <select id="sr_songSelect">
+                <option value="xcool">X-COOL! (Slowed) — tienanh109, HDN, MC K3 (88 BPM)</option>
+                <option value="montagem_alquimia">MONTAGEM ALQUIMIA (Slowed) — h6itam, n7san7os (80 BPM)</option>
+                <option value="avangard">AVANGARD (Slowed + Reverb) — LONOWN (84 BPM)</option>
+                <option value="revenge">REVENGE (Super Slowed) — 1HXSX &amp; wnorg17 (76 BPM)</option>
+                <option value="funk_abnormal">FUNK ABNORMAL (Slowed) — DJ V12 &amp; SXID (92 BPM)</option>
+                <option value="worry">worry (Ultra Slowed) — LONOWN &amp; riserayss (74 BPM)</option>
+                <option value="mutilator">MUTILATOR (Slowed) — ZMAJOR &amp; Lurk (86 BPM)</option>
+                <option value="eclipser">ECLIPSER (Ultra Slowed) — PINKY SMASH (78 BPM)</option>
+                <option value="pulsebreaker">PULSEBREAKER (Super Slowed) — OTVphonk &amp; ZERTAL (82 BPM)</option>
+                <option value="no_batidao">NO BATIDÃO (Slowed) — ZXKAI &amp; slxughter (90 BPM)</option>
+                <option value="sfx_only">Impact SFX Only (Add Official Song in YT Shorts)</option>
+                <option value="uploaded">Uploaded Custom Song (.mp3 / .wav) + Impact SFX</option>
               </select>
             </div>
-            <div>
-              <label for="sr_subCtaSelect">Subscribe Pop-Up</label>
-              <select id="sr_subCtaSelect">
-                <option value="off">Off (Pure Visual Story — Classic)</option>
-                <option value="summit">At Victory Summit (Final 3s)</option>
-                <option value="mid">Mid-Race (After Aura Sprint)</option>
-              </select>
-            </div>
+          </div>
+
+          <div class="diag-line" id="sr_songInfoLine" style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
+            <span id="sr_songInfoText">Slowed + Reverb Phonk beat synced to your script • Search on YT Audio: X-COOL! (Slowed) - tienanh109</span>
+            <button id="sr_copySongBtn" type="button" style="width: auto; flex: 0 0 auto; padding: 6px 10px; font-size: 11.5px;">Copy Song Name</button>
+          </div>
+
+          <div class="row" style="margin-top: 10px;">
             <div>
               <label for="sr_resSelect">Export Quality</label>
               <select id="sr_resSelect">
@@ -1290,29 +1251,14 @@
                 <option value="classic-webm">Classic WebM (Duration Patched)</option>
               </select>
             </div>
-            <div>
-              <label for="sr_handleInput">Watermark Handle</label>
-              <input id="sr_handleInput" value="@quietpowerdaily022" />
-            </div>
           </div>
 
           <div class="audio-box">
-            <label for="sr_audioUpload">Optional: Upload Custom Music / Phonk MP3 (.mp3 / .wav / .m4a)</label>
+            <label for="sr_audioUpload">Or Upload Exact Song MP3 (.mp3 / .wav / .m4a)</label>
             <input id="sr_audioUpload" type="file" accept="audio/*" />
             <div class="hint" id="sr_audioHint" style="margin-top: 6px;">
-              Built-in royalty-free Dark Phonk Beat + Smash/Lightning SFX active automatically.
+              Built-in Slowed + Reverb Phonk beat &amp; Impact SFX active automatically. Upload an MP3 to use your exact audio file.
             </div>
-          </div>
-
-          <div class="s3d-toggle-row">
-            <label class="s3d-check-label">
-              <input id="sr_cameraZoom" type="checkbox" checked />
-              <span>Dynamic Aura Zoom &amp; Smash Shake</span>
-            </label>
-            <label class="s3d-check-label">
-              <input id="sr_stormFx" type="checkbox" checked />
-              <span>Climax Lightning &amp; Storm Rain</span>
-            </label>
           </div>
 
           <div class="btn-row">
@@ -1341,13 +1287,13 @@
       <aside class="panel stage-wrap preview-sticky">
         <div class="panel-header" style="width: 100%; margin-bottom: 2px;">
           <h2 class="panel-title">Live Stickman Race Preview</h2>
-          <span class="step-pill ok" id="sr_sceneBadge">Stage 1/6 • Cash Stairs</span>
+          <span class="step-pill ok" id="sr_sceneBadge">Scene 1/6 • Cash Stairs</span>
         </div>
         <div class="phone-frame">
           <canvas id="sr_studioCanvas" width="720" height="1280"></canvas>
         </div>
         <div class="hint" style="text-align: center;">
-          2.5D Dark Architectural Side-Scroller • Articulated Stickman Rig • Built-In Phonk &amp; SFX.
+          Script-Driven 2.5D Stickman Race • Trending Slowed + Reverb Phonk • Fast MP4.
         </div>
       </aside>
     </main>
@@ -3718,7 +3664,7 @@
     (function () {
       "use strict";
 
-      const STUDIO_HUB_VERSION = "v4.0";
+      const STUDIO_HUB_VERSION = "v4.1";
       const LOGICAL_W = 1080;
       const LOGICAL_H = 1920;
       const EXPORT_FPS = 24;
@@ -6305,12 +6251,12 @@
     })();
   </script>
 
-  <!-- SECTION 3 ENGINE: STICKMAN RACE STUDIO (SIMPLY ANIMATED 2.5D STYLE) -->
+  <!-- SECTION 3 ENGINE: STICKMAN RACE STUDIO (SCRIPT-DRIVEN + TRENDING SLOWED PHONK) -->
   <script id="studioRaceEngine">
     (function () {
       "use strict";
 
-      const RACE_VERSION = "v4.0";
+      const RACE_VERSION = "v4.1";
       const LOGICAL_W = 1080;
       const LOGICAL_H = 1920;
       const EXPORT_FPS = 24;
@@ -6318,26 +6264,20 @@
       const canvas = document.getElementById("sr_studioCanvas");
       const ctx = canvas.getContext("2d", { alpha: false });
 
-      const presetSelect = document.getElementById("sr_presetSelect");
-      const propSelect = document.getElementById("sr_propSelect");
-      const topLabelInput = document.getElementById("sr_topLabel");
-      const botLabelInput = document.getElementById("sr_botLabel");
-      const themeSelect = document.getElementById("sr_themeSelect");
-      const durationSelect = document.getElementById("sr_durationSelect");
-      const hookInput = document.getElementById("sr_hookInput");
-      const audioModeSelect = document.getElementById("sr_audioMode");
-      const subCtaSelect = document.getElementById("sr_subCtaSelect");
+      const scriptInput = document.getElementById("sr_scriptInput");
+      const durationInput = document.getElementById("sr_durationInput");
+      const handleInput = document.getElementById("sr_handleInput");
+      const songSelect = document.getElementById("sr_songSelect");
+      const songInfoText = document.getElementById("sr_songInfoText");
+      const copySongBtn = document.getElementById("sr_copySongBtn");
       const resSelect = document.getElementById("sr_resSelect");
       const engineSelect = document.getElementById("sr_engineSelect");
-      const handleInput = document.getElementById("sr_handleInput");
       const audioUpload = document.getElementById("sr_audioUpload");
       const audioHint = document.getElementById("sr_audioHint");
-      const cameraZoomEl = document.getElementById("sr_cameraZoom");
-      const stormFxEl = document.getElementById("sr_stormFx");
       const resBadge = document.getElementById("sr_resBadge");
       const sceneBadge = document.getElementById("sr_sceneBadge");
       const stagePill = document.getElementById("sr_stagePill");
-      const stageChips = Array.from(document.querySelectorAll("#sr_stageStrip .sr-stage-chip"));
+      const stageStrip = document.getElementById("sr_stageStrip");
       const playBtn = document.getElementById("sr_playBtn");
       const stopBtn = document.getElementById("sr_stopBtn");
       const exportBtn = document.getElementById("sr_exportBtn");
@@ -6349,29 +6289,85 @@
       const exportDiag = document.getElementById("sr_exportDiag");
       const downloadVideoBtn = document.getElementById("sr_downloadVideoBtn");
 
-      const PRESETS = {
-        money_hardwork:       { top: "MONEY",       bot: "HARD WORK",    prop: "briefcase", theme: "cash-gold" },
-        ego_quietpower:       { top: "LOUD EGO",    bot: "QUIET POWER",  prop: "megaphone", theme: "royal-gold" },
-        talent_discipline:    { top: "TALENT",      bot: "DISCIPLINE",   prop: "crown",     theme: "royal-gold" },
-        shortcut_consistency: { top: "SHORTCUTS",   bot: "CONSISTENCY",  prop: "briefcase", theme: "cash-gold" },
-        fake_real:            { top: "FAKE STATUS", bot: "REAL RESPECT", prop: "phone",     theme: "cyber-cyan" },
-        excuses_action:       { top: "EXCUSES",     bot: "ACTION",       prop: "phone",     theme: "cash-gold" }
-      };
-
       const THEMES = {
         "cash-gold":  { barTop: "#4ade80", barFront: "#16a34a", barSide: "#14532d", glow: "rgba(34, 197, 94, 0.42)",  vip: "#facc15", vipGlow: "rgba(250, 204, 21, 0.45)", ledTop: "#facc15", ledBot: "#ff3b4e" },
         "royal-gold": { barTop: "#fde047", barFront: "#ca8a04", barSide: "#713f12", glow: "rgba(250, 204, 21, 0.42)", vip: "#fbbf24", vipGlow: "rgba(251, 191, 36, 0.48)", ledTop: "#fbbf24", ledBot: "#ef4444" },
         "cyber-cyan": { barTop: "#67e8f9", barFront: "#0891b2", barSide: "#164e63", glow: "rgba(34, 211, 238, 0.42)", vip: "#38bdf8", vipGlow: "rgba(56, 189, 248, 0.45)", ledTop: "#38bdf8", ledBot: "#ff3b4e" }
       };
 
-      const STAGE_META = [
-        { name: "Cash Stairs",    start: 0.00, end: 0.16 },
-        { name: "Blast Door",     start: 0.16, end: 0.30 },
-        { name: "Aura Sprint",    start: 0.30, end: 0.47 },
-        { name: "Boulder Smash",  start: 0.47, end: 0.65 },
-        { name: "VIP Elevator",   start: 0.65, end: 0.81 },
-        { name: "Storm Summit",   start: 0.81, end: 1.00 }
-      ];
+      const STAGE_NAMES = {
+        stairs:   "Cash Stairs",
+        door:     "Blast Door",
+        aura:     "Aura Sprint",
+        boulder:  "Boulder Smash",
+        elevator: "VIP Elevator",
+        storm:    "Storm Summit"
+      };
+      const STAGE_ORDER = ["stairs", "door", "aura", "boulder", "elevator", "storm"];
+
+      // 10 Real 2026-2027 Trending Slowed Phonk / Brazilian Funk Edit Profiles
+      const TRENDING_SONGS = {
+        xcool: {
+          searchTitle: "X-COOL! (Slowed) - tienanh109, HDN, MC K3",
+          bpm: 88, groove: "funk", drive: 2.8, reverb: 0.42,
+          bass: [55.00, 55.00, 49.00, 43.65],
+          riff: [220.00, 261.63, 329.63, 293.66, 220.00, 246.94, 261.63, 196.00]
+        },
+        montagem_alquimia: {
+          searchTitle: "MONTAGEM ALQUIMIA (Slowed) - h6itam, n7san7os",
+          bpm: 80, groove: "funk", drive: 3.1, reverb: 0.45,
+          bass: [46.25, 46.25, 51.91, 41.20],
+          riff: [185.00, 220.00, 277.18, 246.94, 185.00, 207.65, 220.00, 164.81]
+        },
+        avangard: {
+          searchTitle: "AVANGARD (Slowed + Reverb) - LONOWN",
+          bpm: 84, groove: "wave", drive: 2.2, reverb: 0.50,
+          bass: [65.41, 58.27, 51.91, 49.00],
+          riff: [261.63, 311.13, 392.00, 349.23, 311.13, 293.66, 261.63, 233.08]
+        },
+        revenge: {
+          searchTitle: "REVENGE (Super Slowed) - 1HXSX & wnorg17",
+          bpm: 76, groove: "phonk", drive: 3.2, reverb: 0.46,
+          bass: [49.00, 49.00, 43.65, 36.71],
+          riff: [196.00, 233.08, 293.66, 261.63, 196.00, 220.00, 233.08, 174.61]
+        },
+        funk_abnormal: {
+          searchTitle: "FUNK ABNORMAL (Slowed) - DJ V12 & SXID",
+          bpm: 92, groove: "funk", drive: 3.0, reverb: 0.36,
+          bass: [61.74, 61.74, 55.00, 49.00],
+          riff: [246.94, 293.66, 369.99, 329.63, 246.94, 277.18, 293.66, 220.00]
+        },
+        worry: {
+          searchTitle: "worry (Ultra Slowed) - LONOWN & riserayss",
+          bpm: 74, groove: "wave", drive: 1.9, reverb: 0.52,
+          bass: [58.27, 51.91, 46.25, 43.65],
+          riff: [233.08, 277.18, 349.23, 311.13, 277.18, 261.63, 233.08, 207.65]
+        },
+        mutilator: {
+          searchTitle: "MUTILATOR (Slowed) - ZMAJOR & Lurk",
+          bpm: 86, groove: "phonk", drive: 3.1, reverb: 0.38,
+          bass: [51.91, 51.91, 46.25, 41.20],
+          riff: [207.65, 246.94, 311.13, 277.18, 207.65, 233.08, 246.94, 185.00]
+        },
+        eclipser: {
+          searchTitle: "ECLIPSER (Ultra Slowed) - PINKY SMASH",
+          bpm: 78, groove: "phonk", drive: 2.7, reverb: 0.48,
+          bass: [43.65, 43.65, 49.00, 38.89],
+          riff: [174.61, 207.65, 261.63, 233.08, 174.61, 196.00, 207.65, 155.56]
+        },
+        pulsebreaker: {
+          searchTitle: "PULSEBREAKER (Super Slowed) - OTVphonk & ZERTAL",
+          bpm: 82, groove: "funk", drive: 2.9, reverb: 0.44,
+          bass: [55.00, 49.00, 43.65, 49.00],
+          riff: [220.00, 246.94, 293.66, 329.63, 293.66, 261.63, 246.94, 220.00]
+        },
+        no_batidao: {
+          searchTitle: "NO BATIDÃO (Slowed) - ZXKAI & slxughter",
+          bpm: 90, groove: "funk", drive: 3.0, reverb: 0.38,
+          bass: [65.41, 65.41, 58.27, 51.91],
+          riff: [261.63, 311.13, 349.23, 392.00, 311.13, 293.66, 261.63, 233.08]
+        }
+      };
 
       let renderScale = 720 / LOGICAL_W;
       let isActiveView = false;
@@ -6388,13 +6384,12 @@
       let synthCacheBuffer = null;
       let exportedVideoUrl = null;
       let exportedExt = "mp4";
+      let lastStripKey = "";
 
-      // Deterministic pseudo-random helper for repeatable particles/rain/shatter chunks
       function hash01(n) {
         const s = Math.sin(n * 127.1 + 311.7) * 43758.5453123;
         return s - Math.floor(s);
       }
-
       function clamp01(v) { return v < 0 ? 0 : (v > 1 ? 1 : v); }
       function lerp(a, b, t) { return a + (b - a) * t; }
       function easeInOut(t) { t = clamp01(t); return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
@@ -6410,8 +6405,209 @@
       }
 
       function getDurationSec() {
-        return Math.max(18, Math.min(45, Number(durationSelect.value) || 30));
+        const v = Number(durationInput.value);
+        return Math.max(10, Math.min(60, Number.isFinite(v) && v > 0 ? v : 28));
       }
+
+      // ---- SCRIPT-DRIVEN DIRECTOR PARSER ----
+      function detectStageForLine(rawLine, idx, total) {
+        const low = (rawLine || "").toLowerCase();
+        // Explicit optional tag override
+        if (/^\s*\[(stairs?|cash)\]/i.test(low)) return "stairs";
+        if (/^\s*\[(door|gate|wall)\]/i.test(low)) return "door";
+        if (/^\s*\[(aura|sprint|escalator)\]/i.test(low)) return "aura";
+        if (/^\s*\[(boulder|smash|rock|hammer|chasm)\]/i.test(low)) return "boulder";
+        if (/^\s*\[(elevator|vip|lift|trap)\]/i.test(low)) return "elevator";
+        if (/^\s*\[(storm|summit|climax|win|collapse|lightning)\]/i.test(low)) return "storm";
+
+        // Always climax on Storm Summit for the final scene if multi-scene
+        if (total >= 2 && idx === total - 1) return "storm";
+
+        // Smart keyword detection
+        if (/\b(storm|lightning|rain|shatter|collapse|summit|own|victory|crown|falls?)\b/.test(low)) return "storm";
+        if (/\b(boulder|rock|smash|hammer|crush|break|chasm|leap|jump)\b/.test(low)) return "boulder";
+        if (/\b(aura|sprint|unstoppable|speed|escalator|lock in|focus|ignite|overtake)\b/.test(low)) return "aura";
+        if (/\b(vip|elevator|trap|dodge|duck|luxury|shaft)\b/.test(low)) return "elevator";
+        if (/\b(door|gate|heavy|hydraulic|barrier|push|lift)\b/.test(low)) return "door";
+        if (/\b(stair|stairs|step|cash|easy|start|shortcut|wall)\b/.test(low)) return "stairs";
+
+        // Narrative fallback distributed evenly across all 6 architectural stages
+        if (total <= 1) return "aura";
+        const mappedIdx = Math.min(STAGE_ORDER.length - 1, Math.round((idx / (total - 1)) * (STAGE_ORDER.length - 1)));
+        return STAGE_ORDER[mappedIdx];
+      }
+
+      function stripRaceTags(text) {
+        return (text || "")
+          .replace(/^\s*\[(stairs?|cash|door|gate|wall|aura|sprint|escalator|boulder|smash|rock|hammer|chasm|elevator|vip|lift|trap|storm|summit|climax|win|collapse|lightning|silent|visual)\]\s*/i, "")
+          .trim();
+      }
+
+      function inferAutoVisuals(topName, botName, fullText) {
+        const combo = `${topName} ${botName} ${fullText}`.toLowerCase();
+        let prop = "briefcase";
+        let themeKey = "cash-gold";
+        if (/\b(ego|loud|noise|shout|talk|arrogant)\b/.test(combo)) {
+          prop = "megaphone";
+          themeKey = "royal-gold";
+        } else if (/\b(talent|king|royal|luck|privilege|born)\b/.test(combo)) {
+          prop = "crown";
+          themeKey = "royal-gold";
+        } else if (/\b(fake|status|phone|excuse|distract|scroll|comfort|lazy)\b/.test(combo)) {
+          prop = "phone";
+          themeKey = "cyber-cyan";
+        } else if (/\b(money|cash|rich|wealth|pay|buy|shortcut)\b/.test(combo)) {
+          prop = "briefcase";
+          themeKey = "cash-gold";
+        }
+        return { prop, themeKey, theme: THEMES[themeKey] || THEMES["cash-gold"] };
+      }
+
+      function parseRaceScript() {
+        const raw = (scriptInput.value || "").trim();
+        let lines = raw ? raw.split(/\n+/).map(l => l.trim()).filter(Boolean) : [];
+        if (lines.length === 1 && lines[0].length > 55 && !/\bvs\.?\b/i.test(lines[0])) {
+          lines = lines[0].split(/(?<=[.!?।])\s+/).map(s => s.trim()).filter(Boolean);
+        }
+
+        let topName = "MONEY";
+        let botName = "HARD WORK";
+
+        // Check if Line 1 declares "TOP vs BOTTOM" (e.g. "LOUD EGO vs QUIET POWER")
+        if (lines.length > 0) {
+          const vsMatch = lines[0].match(/^([^:|\n]{2,26})\s+(?:vs\.?|versus|v\/s)\s+([^:|\n]{2,26})$/i);
+          if (vsMatch) {
+            topName = vsMatch[1].trim().toUpperCase().slice(0, 20);
+            botName = vsMatch[2].trim().toUpperCase().slice(0, 20);
+            lines = lines.slice(1);
+          } else {
+            // Smart inference from script content when no explicit "vs" line is written
+            const joined = lines.join(" ").toLowerCase();
+            if (joined.includes("quiet power")) {
+              topName = joined.includes("ego") ? "LOUD EGO" : "NOISE";
+              botName = "QUIET POWER";
+            } else if (joined.includes("discipline")) {
+              topName = joined.includes("talent") ? "TALENT" : "EXCUSES";
+              botName = "DISCIPLINE";
+            } else if (joined.includes("consistency")) {
+              topName = "SHORTCUTS";
+              botName = "CONSISTENCY";
+            } else if (joined.includes("respect")) {
+              topName = "FAKE STATUS";
+              botName = "REAL RESPECT";
+            }
+          }
+        }
+
+        if (lines.length === 0) {
+          lines = [
+            "[stairs] Shortcuts build easy stairs while the grind climbs the wall.",
+            "[door] Easy gates open while real strength lifts the heavy door.",
+            "[aura] Unstoppable aura ignites on the steep climb.",
+            "[boulder] Hired help fades while grit smashes the giant boulder.",
+            "[elevator] VIP lifts stall while discipline dodges every trap.",
+            "[storm] The storm shatters shortcuts — real power owns the summit."
+          ];
+        }
+
+        const total = lines.length;
+        const scenes = [];
+        let totalWeight = 0;
+        const weights = lines.map((line, i) => {
+          const clean = stripRaceTags(line);
+          const wc = Math.max(4, clean.split(/\s+/).filter(Boolean).length);
+          const w = 1.0 + Math.min(1.1, wc * 0.08);
+          totalWeight += w;
+          return w;
+        });
+
+        let cursor = 0;
+        for (let i = 0; i < total; i++) {
+          const rawLine = lines[i];
+          const silent = /^\s*\[(silent|visual)\]/i.test(rawLine);
+          const caption = silent ? "" : stripRaceTags(rawLine);
+          const stage = detectStageForLine(rawLine, i, total);
+          const fracSpan = weights[i] / Math.max(0.01, totalWeight);
+          scenes.push({
+            idx: i,
+            stage,
+            stageName: STAGE_NAMES[stage] || "Stage",
+            caption,
+            startFrac: cursor,
+            endFrac: i === total - 1 ? 1.0 : cursor + fracSpan
+          });
+          cursor += fracSpan;
+        }
+
+        const visuals = inferAutoVisuals(topName, botName, lines.join(" "));
+        return { topName, botName, scenes, ...visuals };
+      }
+
+      function syncStageStripUI(parsed, activeIdx) {
+        stagePill.textContent = `${parsed.topName} vs ${parsed.botName} • ${parsed.scenes.length} Scene${parsed.scenes.length > 1 ? "s" : ""}`;
+        const stripKey = parsed.scenes.map(s => `${s.idx}:${s.stageName}`).join("|");
+        if (stripKey !== lastStripKey) {
+          lastStripKey = stripKey;
+          stageStrip.innerHTML = "";
+          parsed.scenes.forEach((sc, i) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "sr-stage-chip" + (i === activeIdx ? " active" : "");
+            btn.textContent = `${i + 1}. ${sc.stageName}`;
+            btn.addEventListener("click", () => {
+              if (isExporting) return;
+              stopPreview();
+              const dur = getDurationSec();
+              previewTimeSec = (sc.startFrac + (sc.endFrac - sc.startFrac) * 0.45) * dur;
+              renderRaceAt(previewTimeSec, dur);
+            });
+            stageStrip.appendChild(btn);
+          });
+        } else {
+          const btns = stageStrip.querySelectorAll(".sr-stage-chip");
+          btns.forEach((b, i) => b.classList.toggle("active", i === activeIdx));
+        }
+      }
+
+      function syncSongInfoUI() {
+        const key = songSelect.value;
+        const song = TRENDING_SONGS[key];
+        if (song) {
+          songInfoText.textContent = `${song.bpm} BPM Slowed+Reverb Phonk synced to script • YT Audio: ${song.searchTitle}`;
+          copySongBtn.style.display = "inline-block";
+        } else if (key === "sfx_only") {
+          songInfoText.textContent = "Exports clean Impact SFX only (aura whoosh, boulder smashes, lightning) — add any official trending audio in YouTube Shorts.";
+          copySongBtn.style.display = "none";
+        } else {
+          songInfoText.textContent = uploadedAudioBuffer
+            ? `Using your uploaded MP3 (${uploadedAudioBuffer.duration.toFixed(1)}s) + synced Impact SFX.`
+            : "Upload your .mp3/.wav file below to mix it with synced Impact SFX.";
+          copySongBtn.style.display = "none";
+        }
+      }
+
+      copySongBtn.addEventListener("click", async () => {
+        const song = TRENDING_SONGS[songSelect.value];
+        if (!song) return;
+        try {
+          await navigator.clipboard.writeText(song.searchTitle);
+          const orig = copySongBtn.textContent;
+          copySongBtn.textContent = "Copied!";
+          setTimeout(() => { copySongBtn.textContent = orig; }, 1400);
+        } catch (_) {
+          statusText.textContent = `Search on YouTube Shorts Audio: ${song.searchTitle}`;
+        }
+      });
+
+      songSelect.addEventListener("change", () => {
+        synthCacheBuffer = null;
+        syncSongInfoUI();
+      });
+
+      scriptInput.addEventListener("input", () => {
+        synthCacheBuffer = null;
+        if (!isPlaying && !isExporting) renderRaceAt(previewTimeSec, getDurationSec());
+      });
 
       function applyResolution() {
         const [w, h] = resSelect.value.split("x").map(Number);
@@ -6421,32 +6617,10 @@
         resBadge.textContent = `${w}×${h} • ${EXPORT_FPS}fps • 2.5D`;
       }
 
-      presetSelect.addEventListener("change", () => {
-        const p = PRESETS[presetSelect.value];
-        if (!p) return;
-        topLabelInput.value = p.top;
-        botLabelInput.value = p.bot;
-        propSelect.value = p.prop;
-        themeSelect.value = p.theme;
-        if (!isPlaying && !isExporting) renderRaceAt(previewTimeSec, getDurationSec());
-      });
-
       resSelect.addEventListener("change", () => {
         if (isExporting) return;
         applyResolution();
         renderRaceAt(previewTimeSec, getDurationSec());
-      });
-
-      stageChips.forEach((chip) => {
-        chip.addEventListener("click", () => {
-          if (isExporting) return;
-          stopPreview();
-          const idx = Number(chip.dataset.stage) || 0;
-          const dur = getDurationSec();
-          const meta = STAGE_META[idx] || STAGE_META[0];
-          previewTimeSec = (meta.start + (meta.end - meta.start) * 0.45) * dur;
-          renderRaceAt(previewTimeSec, dur);
-        });
       });
 
       audioUpload.addEventListener("change", async (e) => {
@@ -6457,16 +6631,14 @@
           const arr = await file.arrayBuffer();
           uploadedAudioBuffer = await ac.decodeAudioData(arr);
           synthCacheBuffer = null;
-          if (audioModeSelect.value === "phonk-sfx" || audioModeSelect.value === "cinematic-sfx") {
-            audioModeSelect.value = "upload-sfx";
-          }
+          songSelect.value = "uploaded";
+          syncSongInfoUI();
           audioHint.textContent = `Loaded "${file.name}" (${uploadedAudioBuffer.duration.toFixed(1)}s) — ready!`;
         } catch (err) {
           audioHint.textContent = "Could not decode audio file: " + err.message;
         }
       });
 
-      // ---- ROUND RECT HELPER ----
       function roundRectPath(c, x, y, w, h, r) {
         c.beginPath();
         c.moveTo(x + r, y);
@@ -6481,52 +6653,37 @@
         c.closePath();
       }
 
-      // ---- 2.5D EXTRUDED BLOCK RENDERER (SIMPLY ANIMATED ARCHITECTURAL LOOK) ----
       function draw25DBox(x, y, w, h, depth, topColor, frontTopColor, frontBotColor, edgeColor) {
         const dx = depth * 0.52;
         const dy = -depth * 0.44;
-
-        // Top beveled face
         ctx.beginPath();
-        ctx.moveTo(x, y);
-        ctx.lineTo(x + dx, y + dy);
-        ctx.lineTo(x + w + dx, y + dy);
-        ctx.lineTo(x + w, y);
+        ctx.moveTo(x, y); ctx.lineTo(x + dx, y + dy); ctx.lineTo(x + w + dx, y + dy); ctx.lineTo(x + w, y);
         ctx.closePath();
         ctx.fillStyle = topColor || "#3c4352";
         ctx.fill();
 
-        // Right side face
         ctx.beginPath();
-        ctx.moveTo(x + w, y);
-        ctx.lineTo(x + w + dx, y + dy);
-        ctx.lineTo(x + w + dx, y + h + dy);
-        ctx.lineTo(x + w, y + h);
+        ctx.moveTo(x + w, y); ctx.lineTo(x + w + dx, y + dy); ctx.lineTo(x + w + dx, y + h + dy); ctx.lineTo(x + w, y + h);
         ctx.closePath();
         ctx.fillStyle = "#0c0f16";
         ctx.fill();
 
-        // Front face with subtle dark gradient
         const grad = ctx.createLinearGradient(x, y, x, y + h);
         grad.addColorStop(0, frontTopColor || "#222735");
         grad.addColorStop(1, frontBotColor || "#11141d");
         ctx.fillStyle = grad;
         ctx.fillRect(x, y, w, h);
 
-        // Crisp architectural rim line
         ctx.strokeStyle = edgeColor || "rgba(148, 163, 184, 0.34)";
         ctx.lineWidth = 2.5;
         ctx.beginPath();
-        ctx.moveTo(x, y);
-        ctx.lineTo(x + w, y);
-        ctx.lineTo(x + w, y + h);
+        ctx.moveTo(x, y); ctx.lineTo(x + w, y); ctx.lineTo(x + w, y + h);
         ctx.stroke();
       }
 
-      // ---- ARTICULATED STICKMAN RIG (SIMPLY ANIMATED CRISP WHITE STYLE) ----
       function drawStickman(wx, wy, pose, phase, opts) {
         const facing = opts.facing || 1;
-        const aura = opts.aura || 0; // 0..1 white power-up aura
+        const aura = opts.aura || 0;
         const scale = opts.scale || 1;
         const prop = opts.prop || "none";
         const label = opts.label || "";
@@ -6540,7 +6697,6 @@
         ctx.translate(wx, wy);
         ctx.scale(scale, scale);
 
-        // Contact floor shadow
         if (pose !== "climb" && pose !== "jump") {
           ctx.fillStyle = "rgba(0, 0, 0, 0.52)";
           ctx.beginPath();
@@ -6548,7 +6704,6 @@
           ctx.fill();
         }
 
-        // White power-up aura & kinetic speed streaks
         if (aura > 0.02) {
           const rg = ctx.createRadialGradient(0, -68, 6, 0, -68, 92 * aura);
           rg.addColorStop(0, `rgba(255, 255, 255, ${(0.55 * aura).toFixed(3)})`);
@@ -6559,7 +6714,6 @@
           ctx.arc(0, -68, 92 * aura, 0, Math.PI * 2);
           ctx.fill();
 
-          // Speed streaks behind runner
           ctx.strokeStyle = `rgba(255, 255, 255, ${(0.62 * aura).toFixed(3)})`;
           ctx.lineWidth = 4;
           ctx.lineCap = "round";
@@ -6573,170 +6727,104 @@
           }
         }
 
-        // Compute joint coordinates (hip = origin reference, foot touches y=0)
-        let hipX = 0, hipY = -58;
-        let lean = 0.08 * facing;
-        let shX = 0, shY = -108;
-        let headX = 0, headY = -128;
-
+        let hipX = 0, hipY = -58, lean = 0.08 * facing, shX = 0, shY = -108, headX = 0, headY = -128;
         let lKneeX = -10, lKneeY = -30, lFootX = -16, lFootY = 0;
         let rKneeX = 12,  rKneeY = -30, rFootX = 16,  rFootY = 0;
         let lElbX = -16,  lElbY = -84,  lHandX = -12, lHandY = -62;
         let rElbX = 18,   rElbY = -84,  rHandX = 24,  rHandY = -66;
 
         if (pose === "walk") {
-          const s = Math.sin(phase);
-          const c = Math.cos(phase);
-          hipY = -58 - Math.abs(c) * 4;
-          lean = 0.06 * facing;
-          shX = hipX + Math.sin(lean) * 50;
-          shY = hipY - Math.cos(lean) * 50;
-          headX = shX + 3 * facing;
-          headY = shY - 21;
-
+          const s = Math.sin(phase), c = Math.cos(phase);
+          hipY = -58 - Math.abs(c) * 4; lean = 0.06 * facing;
+          shX = hipX + Math.sin(lean) * 50; shY = hipY - Math.cos(lean) * 50;
+          headX = shX + 3 * facing; headY = shY - 21;
           lFootX = s * 24; lFootY = Math.min(0, c * 8);
           rFootX = -s * 24; rFootY = Math.min(0, -c * 8);
           lKneeX = (hipX + lFootX) * 0.5 + 8 * facing; lKneeY = (hipY + lFootY) * 0.5 - 2;
           rKneeX = (hipX + rFootX) * 0.5 + 8 * facing; rKneeY = (hipY + rFootY) * 0.5 - 2;
-
           lElbX = shX - s * 14; lElbY = shY + 22;
           lHandX = lElbX + (prop !== "none" ? 12 * facing : -s * 10);
           lHandY = lElbY + (prop !== "none" ? 10 : 18);
-          rElbX = shX + s * 16; rElbY = shY + 22;
-          rHandX = rElbX + 12 * facing; rHandY = rElbY + 12;
+          rElbX = shX + s * 16; rElbY = shY + 22; rHandX = rElbX + 12 * facing; rHandY = rElbY + 12;
         } else if (pose === "run" || pose === "sprint-aura") {
           const spd = pose === "sprint-aura" ? 1.35 : 1.0;
-          const s = Math.sin(phase);
-          const c = Math.cos(phase);
-          hipY = -56 - Math.abs(c) * 8;
-          lean = (pose === "sprint-aura" ? 0.36 : 0.24) * facing;
-          shX = hipX + Math.sin(lean) * 50;
-          shY = hipY - Math.cos(lean) * 50;
-          headX = shX + 6 * facing;
-          headY = shY - 20;
-
+          const s = Math.sin(phase), c = Math.cos(phase);
+          hipY = -56 - Math.abs(c) * 8; lean = (pose === "sprint-aura" ? 0.36 : 0.24) * facing;
+          shX = hipX + Math.sin(lean) * 50; shY = hipY - Math.cos(lean) * 50;
+          headX = shX + 6 * facing; headY = shY - 20;
           lFootX = s * 36 * spd; lFootY = Math.min(0, -c * 18);
           rFootX = -s * 36 * spd; rFootY = Math.min(0, c * 18);
           lKneeX = (hipX + lFootX) * 0.5 + 14 * facing; lKneeY = (hipY + lFootY) * 0.5 - 6;
           rKneeX = (hipX + rFootX) * 0.5 + 14 * facing; rKneeY = (hipY + rFootY) * 0.5 - 6;
-
-          lElbX = shX - s * 22; lElbY = shY + 20;
-          lHandX = lElbX + 14 * facing - s * 12; lHandY = lElbY - 4;
-          rElbX = shX + s * 22; rElbY = shY + 20;
-          rHandX = rElbX + 16 * facing + s * 12; rHandY = rElbY - 8;
+          lElbX = shX - s * 22; lElbY = shY + 20; lHandX = lElbX + 14 * facing - s * 12; lHandY = lElbY - 4;
+          rElbX = shX + s * 22; rElbY = shY + 20; rHandX = rElbX + 16 * facing + s * 12; rHandY = rElbY - 8;
         } else if (pose === "climb") {
           const s = Math.sin(phase);
-          hipX = -6 * facing; hipY = -58;
-          shX = -2 * facing; shY = -108;
-          headX = 2 * facing; headY = -128;
-
-          lKneeX = 14 * facing; lKneeY = -42 + s * 12;
-          lFootX = 22 * facing; lFootY = -14 + s * 16;
-          rKneeX = 14 * facing; rKneeY = -42 - s * 12;
-          rFootX = 22 * facing; rFootY = -14 - s * 16;
-
-          lElbX = 14 * facing; lElbY = -114 - s * 14;
-          lHandX = 26 * facing; lHandY = -132 - s * 16;
-          rElbX = 14 * facing; rElbY = -114 + s * 14;
-          rHandX = 26 * facing; rHandY = -132 + s * 16;
+          hipX = -6 * facing; hipY = -58; shX = -2 * facing; shY = -108; headX = 2 * facing; headY = -128;
+          lKneeX = 14 * facing; lKneeY = -42 + s * 12; lFootX = 22 * facing; lFootY = -14 + s * 16;
+          rKneeX = 14 * facing; rKneeY = -42 - s * 12; rFootX = 22 * facing; rFootY = -14 - s * 16;
+          lElbX = 14 * facing; lElbY = -114 - s * 14; lHandX = 26 * facing; lHandY = -132 - s * 16;
+          rElbX = 14 * facing; rElbY = -114 + s * 14; rHandX = 26 * facing; rHandY = -132 + s * 16;
         } else if (pose === "lift") {
           const strain = Math.sin(phase * 8) * 2.2;
-          hipX = -8 * facing; hipY = -44 + strain * 0.5;
-          shX = 8 * facing; shY = -88 + strain;
-          headX = 16 * facing; headY = -106 + strain;
-
-          lKneeX = -14; lKneeY = -24; lFootX = -26; lFootY = 0;
-          rKneeX = 18;  rKneeY = -24; rFootX = 14;  rFootY = 0;
-
-          lElbX = shX + 14 * facing; lElbY = shY - 12;
-          lHandX = shX + 26 * facing; lHandY = shY - 30;
-          rElbX = shX + 18 * facing; rElbY = shY - 16;
-          rHandX = shX + 28 * facing; rHandY = shY - 32;
+          hipX = -8 * facing; hipY = -44 + strain * 0.5; shX = 8 * facing; shY = -88 + strain; headX = 16 * facing; headY = -106 + strain;
+          lKneeX = -14; lKneeY = -24; lFootX = -26; lFootY = 0; rKneeX = 18; rKneeY = -24; rFootX = 14; rFootY = 0;
+          lElbX = shX + 14 * facing; lElbY = shY - 12; lHandX = shX + 26 * facing; lHandY = shY - 30;
+          rElbX = shX + 18 * facing; rElbY = shY - 16; rHandX = shX + 28 * facing; rHandY = shY - 32;
         } else if (pose === "jump") {
-          hipY = -66;
-          lean = 0.25 * facing;
-          shX = hipX + Math.sin(lean) * 48;
-          shY = hipY - Math.cos(lean) * 48;
-          headX = shX + 6 * facing; headY = shY - 20;
-
+          hipY = -66; lean = 0.25 * facing;
+          shX = hipX + Math.sin(lean) * 48; shY = hipY - Math.cos(lean) * 48; headX = shX + 6 * facing; headY = shY - 20;
           lKneeX = -14 * facing; lKneeY = -44; lFootX = -32 * facing; lFootY = -26;
-          rKneeX = 24 * facing;  rKneeY = -52; rFootX = 18 * facing;  rFootY = -22;
+          rKneeX = 24 * facing; rKneeY = -52; rFootX = 18 * facing; rFootY = -22;
           lElbX = shX - 20 * facing; lElbY = shY + 12; lHandX = shX - 30 * facing; lHandY = shY - 4;
-          rElbX = shX + 24 * facing; rElbY = shY - 6;  rHandX = shX + 38 * facing; rHandY = shY - 20;
+          rElbX = shX + 24 * facing; rElbY = shY - 6; rHandX = shX + 38 * facing; rHandY = shY - 20;
         } else if (pose === "hammer") {
-          // hammerSwing: 0 = raised overhead, 1 = full impact forward!
           const sw = clamp01(hammerSwing);
-          lean = lerp(-0.18, 0.36, sw) * facing;
-          hipY = -56;
-          shX = hipX + Math.sin(lean) * 50;
-          shY = hipY - Math.cos(lean) * 50;
-          headX = shX + 4 * facing; headY = shY - 20;
-
+          lean = lerp(-0.18, 0.36, sw) * facing; hipY = -56;
+          shX = hipX + Math.sin(lean) * 50; shY = hipY - Math.cos(lean) * 50; headX = shX + 4 * facing; headY = shY - 20;
           lKneeX = -16 * facing; lKneeY = -28; lFootX = -26 * facing; lFootY = 0;
-          rKneeX = 20 * facing;  rKneeY = -28; rFootX = 24 * facing;  rFootY = 0;
-
+          rKneeX = 20 * facing; rKneeY = -28; rFootX = 24 * facing; rFootY = 0;
           const ang = lerp(-2.35, -0.08, sw);
-          const armR = 40;
-          rElbX = shX + Math.cos(ang) * 22 * facing;
-          rElbY = shY + Math.sin(ang) * 22;
-          rHandX = shX + Math.cos(ang) * armR * facing;
-          rHandY = shY + Math.sin(ang) * armR;
-          lElbX = rElbX - 6 * facing; lElbY = rElbY + 4;
-          lHandX = rHandX - 4 * facing; lHandY = rHandY + 2;
+          rElbX = shX + Math.cos(ang) * 22 * facing; rElbY = shY + Math.sin(ang) * 22;
+          rHandX = shX + Math.cos(ang) * 40 * facing; rHandY = shY + Math.sin(ang) * 40;
+          lElbX = rElbX - 6 * facing; lElbY = rElbY + 4; lHandX = rHandX - 4 * facing; lHandY = rHandY + 2;
         } else if (pose === "dodge") {
-          hipX = -6 * facing; hipY = -34;
-          shX = 22 * facing; shY = -54;
-          headX = 36 * facing; headY = -66;
+          hipX = -6 * facing; hipY = -34; shX = 22 * facing; shY = -54; headX = 36 * facing; headY = -66;
           lKneeX = -22 * facing; lKneeY = -16; lFootX = -38 * facing; lFootY = 0;
-          rKneeX = 14 * facing;  rKneeY = -16; rFootX = 22 * facing;  rFootY = 0;
+          rKneeX = 14 * facing; rKneeY = -16; rFootX = 22 * facing; rFootY = 0;
           lElbX = 4 * facing; lElbY = -38; lHandX = -10 * facing; lHandY = -26;
           rElbX = 34 * facing; rElbY = -38; rHandX = 48 * facing; rHandY = -30;
         } else if (pose === "kneel-defeat") {
-          hipX = -14 * facing; hipY = -24;
-          shX = 6 * facing; shY = -66;
-          headX = 18 * facing; headY = -80;
+          hipX = -14 * facing; hipY = -24; shX = 6 * facing; shY = -66; headX = 18 * facing; headY = -80;
           lKneeX = 6 * facing; lKneeY = -4; lFootX = -24 * facing; lFootY = 0;
           rKneeX = 12 * facing; rKneeY = -4; rFootX = -18 * facing; rFootY = 0;
           lElbX = 20 * facing; lElbY = -54; lHandX = 22 * facing; lHandY = -74;
           rElbX = 24 * facing; rElbY = -52; rHandX = 26 * facing; rHandY = -72;
         } else if (pose === "victory") {
           const pulse = Math.sin(phase * 2) * 3;
-          hipY = -58;
-          shX = 0; shY = -108;
-          headX = 0; headY = -130;
+          hipY = -58; shX = 0; shY = -108; headX = 0; headY = -130;
           lKneeX = -14; lKneeY = -30; lFootX = -18; lFootY = 0;
-          rKneeX = 14;  rKneeY = -30; rFootX = 18;  rFootY = 0;
+          rKneeX = 14; rKneeY = -30; rFootX = 18; rFootY = 0;
           lElbX = -24; lElbY = -126 + pulse; lHandX = -32; lHandY = -158 + pulse;
-          rElbX = 24;  rElbY = -126 - pulse; rHandX = 32;  rHandY = -158 - pulse;
+          rElbX = 24; rElbY = -126 - pulse; rHandX = 32; rHandY = -158 - pulse;
         } else {
-          // idle standing
           shX = 0; shY = -108; headX = 2 * facing; headY = -128;
         }
 
-        // Draw crisp dark outer stroke then bright white inner skeleton (Simply Animated signature look)
         const strokeColor = isHelper ? "#cbd5e1" : "#f8fafc";
         function drawSkeleton(lineW, col) {
-          ctx.strokeStyle = col;
-          ctx.lineWidth = lineW;
-          ctx.lineCap = "round";
-          ctx.lineJoin = "round";
-
-          // Legs
+          ctx.strokeStyle = col; ctx.lineWidth = lineW; ctx.lineCap = "round"; ctx.lineJoin = "round";
           ctx.beginPath();
           ctx.moveTo(hipX, hipY); ctx.lineTo(lKneeX, lKneeY); ctx.lineTo(lFootX, lFootY);
           ctx.moveTo(hipX, hipY); ctx.lineTo(rKneeX, rKneeY); ctx.lineTo(rFootX, rFootY);
-          // Torso
           ctx.moveTo(hipX, hipY); ctx.lineTo(shX, shY);
-          // Arms
           ctx.moveTo(shX, shY); ctx.lineTo(lElbX, lElbY); ctx.lineTo(lHandX, lHandY);
           ctx.moveTo(shX, shY); ctx.lineTo(rElbX, rElbY); ctx.lineTo(rHandX, rHandY);
           ctx.stroke();
         }
-
         drawSkeleton(15, "#050609");
         drawSkeleton(10, strokeColor);
 
-        // Head
         ctx.beginPath();
         ctx.arc(headX, headY, 16, 0, Math.PI * 2);
         ctx.fillStyle = strokeColor;
@@ -6745,439 +6833,298 @@
         ctx.strokeStyle = "#050609";
         ctx.stroke();
 
-        // Helper hard hat (Stage 4 top lane workers)
         if (isHelper) {
           ctx.fillStyle = "#facc15";
-          ctx.beginPath();
-          ctx.arc(headX, headY - 4, 17, Math.PI, 0);
-          ctx.fill();
+          ctx.beginPath(); ctx.arc(headX, headY - 4, 17, Math.PI, 0); ctx.fill();
           ctx.fillRect(headX - 20, headY - 5, 40, 4);
         }
 
-        // Sledgehammer when in hammer pose
         if (pose === "hammer") {
           const sw = clamp01(hammerSwing);
           const hAng = lerp(-2.6, 0.15, sw);
-          const handleLen = 78;
-          const hx = rHandX + Math.cos(hAng) * handleLen * facing;
-          const hy = rHandY + Math.sin(hAng) * handleLen;
-          ctx.strokeStyle = "#cbd5e1";
-          ctx.lineWidth = 6;
-          ctx.beginPath();
-          ctx.moveTo(rHandX, rHandY);
-          ctx.lineTo(hx, hy);
-          ctx.stroke();
-
-          ctx.save();
-          ctx.translate(hx, hy);
-          ctx.rotate(hAng * facing + Math.PI * 0.5);
-          ctx.fillStyle = "#475569";
-          ctx.strokeStyle = "#f8fafc";
-          ctx.lineWidth = 2;
-          ctx.fillRect(-14, -10, 28, 20);
-          ctx.strokeRect(-14, -10, 28, 20);
+          const hx = rHandX + Math.cos(hAng) * 78 * facing;
+          const hy = rHandY + Math.sin(hAng) * 78;
+          ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 6;
+          ctx.beginPath(); ctx.moveTo(rHandX, rHandY); ctx.lineTo(hx, hy); ctx.stroke();
+          ctx.save(); ctx.translate(hx, hy); ctx.rotate(hAng * facing + Math.PI * 0.5);
+          ctx.fillStyle = "#475569"; ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 2;
+          ctx.fillRect(-14, -10, 28, 20); ctx.strokeRect(-14, -10, 28, 20);
           ctx.restore();
         }
 
-        // Optional Top Runner Prop (Briefcase / Crown / Phone / Megaphone)
         if (prop === "briefcase" && pose !== "kneel-defeat") {
-          const bx = lHandX + 4 * facing;
-          const by = lHandY + 14;
-          ctx.save();
-          ctx.translate(bx, by);
-          ctx.shadowColor = theme.vip;
-          ctx.shadowBlur = 16;
+          ctx.save(); ctx.translate(lHandX + 4 * facing, lHandY + 14);
+          ctx.shadowColor = theme.vip; ctx.shadowBlur = 16;
           roundRectPath(ctx, -18, -12, 36, 26, 5);
-          ctx.fillStyle = "#1c1917";
-          ctx.fill();
-          ctx.lineWidth = 3;
-          ctx.strokeStyle = theme.vip;
-          ctx.stroke();
-          ctx.fillStyle = theme.vip;
-          ctx.font = '900 18px "Montserrat", sans-serif';
-          ctx.textAlign = "center";
-          ctx.textBaseline = "middle";
-          ctx.fillText("$", 0, 2);
+          ctx.fillStyle = "#1c1917"; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = theme.vip; ctx.stroke();
+          ctx.fillStyle = theme.vip; ctx.font = '900 18px "Montserrat", sans-serif';
+          ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("$", 0, 2);
           ctx.restore();
         } else if (prop === "crown" && pose !== "kneel-defeat") {
-          ctx.save();
-          ctx.translate(headX, headY - 26);
-          ctx.shadowColor = theme.vip;
-          ctx.shadowBlur = 14;
-          ctx.fillStyle = theme.vip;
-          ctx.beginPath();
-          ctx.moveTo(-14, 8); ctx.lineTo(-16, -6); ctx.lineTo(-6, 1);
-          ctx.lineTo(0, -10); ctx.lineTo(6, 1); ctx.lineTo(16, -6); ctx.lineTo(14, 8);
-          ctx.closePath();
-          ctx.fill();
+          ctx.save(); ctx.translate(headX, headY - 26);
+          ctx.shadowColor = theme.vip; ctx.shadowBlur = 14; ctx.fillStyle = theme.vip;
+          ctx.beginPath(); ctx.moveTo(-14, 8); ctx.lineTo(-16, -6); ctx.lineTo(-6, 1);
+          ctx.lineTo(0, -10); ctx.lineTo(6, 1); ctx.lineTo(16, -6); ctx.lineTo(14, 8); ctx.closePath(); ctx.fill();
           ctx.restore();
         } else if (prop === "phone" && pose !== "kneel-defeat") {
-          ctx.save();
-          ctx.translate(rHandX + 8 * facing, rHandY - 6);
-          ctx.shadowColor = "#38bdf8";
-          ctx.shadowBlur = 14;
+          ctx.save(); ctx.translate(rHandX + 8 * facing, rHandY - 6);
+          ctx.shadowColor = "#38bdf8"; ctx.shadowBlur = 14;
           roundRectPath(ctx, -7, -12, 14, 24, 3);
-          ctx.fillStyle = "#e0f2fe";
-          ctx.fill();
-          ctx.strokeStyle = "#0284c7";
-          ctx.lineWidth = 2;
-          ctx.stroke();
+          ctx.fillStyle = "#e0f2fe"; ctx.fill(); ctx.strokeStyle = "#0284c7"; ctx.lineWidth = 2; ctx.stroke();
           ctx.restore();
         } else if (prop === "megaphone" && pose !== "kneel-defeat") {
-          ctx.save();
-          ctx.translate(rHandX + 10 * facing, rHandY - 6);
+          ctx.save(); ctx.translate(rHandX + 10 * facing, rHandY - 6);
           ctx.fillStyle = "#ef4444";
-          ctx.beginPath();
-          ctx.moveTo(-6, -4); ctx.lineTo(18 * facing, -13); ctx.lineTo(18 * facing, 9); ctx.lineTo(-6, 4);
-          ctx.closePath();
-          ctx.fill();
+          ctx.beginPath(); ctx.moveTo(-6, -4); ctx.lineTo(18 * facing, -13); ctx.lineTo(18 * facing, 9); ctx.lineTo(-6, 4); ctx.closePath(); ctx.fill();
           ctx.restore();
         }
 
-        // Sweat drops when straining
         if (sweat) {
           ctx.fillStyle = "#93c5fd";
           for (let d = 0; d < 2; d++) {
             const dp = (phase * 0.7 + d * 0.5) % 1;
-            const dx = headX - (18 + d * 10) * facing - dp * 16 * facing;
-            const dy = headY - 8 + dp * 24;
             ctx.beginPath();
-            ctx.arc(dx, dy, 4 * (1 - dp * 0.5), 0, Math.PI * 2);
+            ctx.arc(headX - (18 + d * 10) * facing - dp * 16 * facing, headY - 8 + dp * 24, 4 * (1 - dp * 0.5), 0, Math.PI * 2);
             ctx.fill();
           }
         }
 
-        // Floating crisp uppercase label above character
         if (label && labelAlpha > 0.02) {
           ctx.save();
           ctx.globalAlpha = labelAlpha;
           ctx.font = '800 30px "Montserrat", system-ui, sans-serif';
-          ctx.textAlign = "center";
-          ctx.textBaseline = "bottom";
-          ctx.lineWidth = 7;
-          ctx.strokeStyle = "rgba(5, 6, 10, 0.9)";
+          ctx.textAlign = "center"; ctx.textBaseline = "bottom";
+          ctx.lineWidth = 7; ctx.strokeStyle = "rgba(5, 6, 10, 0.9)";
           const ly = headY - (prop === "crown" ? 44 : 30);
           ctx.strokeText(label, headX, ly);
           ctx.fillStyle = "#f8fafc";
           ctx.fillText(label, headX, ly);
           ctx.restore();
         }
-
         ctx.restore();
       }
 
-      // ---- CONTINUOUS 6-STAGE WORLD SIMULATION ----
-      // World coordinate system:
-      // Top track base Y = 640, climbs smoothly up to Y = -180
-      // Bottom track base Y = 1140, climbs smoothly up to Y = 320, then monolith summit at Y = -360!
-      function computeRaceState(normP) {
-        const p = clamp01(normP);
-        const top = { x: 180, y: 640, pose: "walk", phase: p * 75, aura: 0, sweat: false, labelAlpha: 1, hammerSwing: 0 };
-        const bot = { x: 180, y: 1140, pose: "run", phase: p * 95, aura: 0, sweat: false, labelAlpha: 1, hammerSwing: 0 };
+      // ---- SCRIPT-DRIVEN STAGE CHOREOGRAPHY ----
+      function computeStageState(stageType, s, normP) {
+        const top = { x: 180, y: 640, pose: "walk", phase: normP * 75, aura: 0, sweat: false, labelAlpha: 1, hammerSwing: 0 };
+        const bot = { x: 180, y: 1140, pose: "run", phase: normP * 95, aura: 0, sweat: false, labelAlpha: 1, hammerSwing: 0 };
 
-        let stageIdx = 0;
-        let camZoom = 1.0;
-        let shake = 0;
-        let stormLevel = 0;
-        let lightningFlash = 0;
-        let cashStairsProg = 0;
-        let topGateOpen = 0;
-        let botGateOpen = 0;
-        let topBoulderBroken = 0;
-        let botBoulderCrack = 0;
-        let botBoulderBoom = 0;
-        let vipElevY = 380;
-        let climaxStackCount = 0;
-        let climaxShatterT = 0; // 0 = intact, >0 = shattered burst progress
+        let camZoom = 1.0, shake = 0, stormLevel = 0, lightningFlash = 0;
+        let cashStairsProg = 1, topGateOpen = 1, botGateOpen = 1;
+        let topBoulderBroken = 1, botBoulderCrack = 1, botBoulderBoom = 1;
+        let vipElevY = 160, climaxStackCount = 0, climaxShatterT = 0;
 
-        if (p < 0.16) {
-          // STAGE 1: Green Cash Stairs vs Sheer Wall Climb
-          stageIdx = 0;
-          const s = p / 0.16;
-          cashStairsProg = clamp01(s * 2.1);
-          if (s < 0.35) {
-            top.x = lerp(180, 420, s / 0.35);
-            top.y = 640;
-            top.pose = "walk";
-          } else if (s < 0.78) {
-            const u = (s - 0.35) / 0.43;
-            top.x = lerp(420, 740, u);
-            top.y = lerp(640, 460, u);
-            top.pose = "walk";
-          } else {
-            top.x = lerp(740, 960, (s - 0.78) / 0.22);
-            top.y = 460;
-            top.pose = "walk";
-          }
+        if (stageType === "stairs") {
+          cashStairsProg = clamp01(s * 2.1); topGateOpen = 0; botGateOpen = 0;
+          topBoulderBroken = 0; botBoulderCrack = 0; botBoulderBoom = 0;
+          if (s < 0.35) { top.x = lerp(180, 420, s / 0.35); top.y = 640; top.pose = "walk"; }
+          else if (s < 0.78) { const u = (s - 0.35) / 0.43; top.x = lerp(420, 740, u); top.y = lerp(640, 460, u); top.pose = "walk"; }
+          else { top.x = lerp(740, 960, (s - 0.78) / 0.22); top.y = 460; top.pose = "walk"; }
 
-          if (s < 0.42) {
-            bot.x = lerp(180, 690, s / 0.42);
-            bot.y = 1140;
-            bot.pose = "run";
-          } else if (s < 0.80) {
-            const u = (s - 0.42) / 0.38;
-            bot.x = 708;
-            bot.y = lerp(1140, 960, u);
-            bot.pose = "climb";
-            bot.sweat = true;
-          } else {
-            bot.x = lerp(725, 920, (s - 0.80) / 0.20);
-            bot.y = 960;
-            bot.pose = "run";
-          }
-        } else if (p < 0.30) {
-          // STAGE 2: Automatic Gold Gate vs Heavy Red Hydraulic Blast Door
-          stageIdx = 1;
-          cashStairsProg = 1;
-          const s = (p - 0.16) / 0.14;
+          if (s < 0.42) { bot.x = lerp(180, 690, s / 0.42); bot.y = 1140; bot.pose = "run"; }
+          else if (s < 0.80) { const u = (s - 0.42) / 0.38; bot.x = 708; bot.y = lerp(1140, 960, u); bot.pose = "climb"; bot.sweat = true; }
+          else { bot.x = lerp(725, 920, (s - 0.80) / 0.20); bot.y = 960; bot.pose = "run"; }
+        } else if (stageType === "door") {
+          topGateOpen = clamp01((s - 0.12) / 0.24); botGateOpen = 0;
+          topBoulderBroken = 0; botBoulderCrack = 0; botBoulderBoom = 0;
+          top.x = lerp(960, 1520, s); top.y = 460; top.pose = "walk";
 
-          topGateOpen = clamp01((s - 0.12) / 0.24);
-          top.x = lerp(960, 1520, s);
-          top.y = 460;
-          top.pose = "walk";
-
-          if (s < 0.22) {
-            bot.x = lerp(920, 1145, s / 0.22);
-            bot.y = 960;
-            bot.pose = "run";
-          } else if (s < 0.72) {
+          if (s < 0.22) { bot.x = lerp(920, 1145, s / 0.22); bot.y = 960; bot.pose = "run"; }
+          else if (s < 0.72) {
             const u = (s - 0.22) / 0.50;
-            botGateOpen = easeInOut(u);
-            bot.x = lerp(1145, 1210, u);
-            bot.y = 960;
-            bot.pose = "lift";
-            bot.sweat = true;
+            botGateOpen = easeInOut(u); bot.x = lerp(1145, 1210, u); bot.y = 960; bot.pose = "lift"; bot.sweat = true;
             shake = u > 0.2 && u < 0.85 ? 2.5 : 0;
           } else {
-            botGateOpen = 1;
-            bot.x = lerp(1210, 1500, (s - 0.72) / 0.28);
-            bot.y = 960;
-            bot.pose = "run";
+            botGateOpen = 1; bot.x = lerp(1210, 1500, (s - 0.72) / 0.28); bot.y = 960; bot.pose = "run";
           }
-        } else if (p < 0.47) {
-          // STAGE 3: Smooth Gold Escalator vs Steep Red Escalator + WHITE AURA POWER-UP!
-          stageIdx = 2;
-          cashStairsProg = 1;
-          topGateOpen = 1;
-          botGateOpen = 1;
-          const s = (p - 0.30) / 0.17;
+        } else if (stageType === "aura") {
+          topBoulderBroken = 0; botBoulderCrack = 0; botBoulderBoom = 0;
+          if (s < 0.80) { const u = s / 0.80; top.x = lerp(1520, 2240, u); top.y = lerp(460, 160, u); top.pose = "idle"; }
+          else { top.x = lerp(2240, 2400, (s - 0.80) / 0.20); top.y = 160; top.pose = "walk"; }
 
-          if (s < 0.80) {
-            const u = s / 0.80;
-            top.x = lerp(1520, 2240, u);
-            top.y = lerp(460, 160, u);
-            top.pose = "idle";
+          if (s < 0.40) {
+            const u = s / 0.40; bot.x = lerp(1500, 1790, u); bot.y = lerp(960, 838, u); bot.pose = "run"; bot.sweat = true;
           } else {
-            top.x = lerp(2240, 2400, (s - 0.80) / 0.20);
-            top.y = 160;
-            top.pose = "walk";
-          }
-
-          if (s < 0.44) {
-            // Struggling up steep red escalator
-            const u = s / 0.44;
-            bot.x = lerp(1500, 1790, u);
-            bot.y = lerp(960, 838, u);
-            bot.pose = "run";
-            bot.sweat = true;
-          } else {
-            // WHITE AURA IGNITION & EXPLOSIVE SPRINT!
-            const u = (s - 0.44) / 0.56;
+            const u = (s - 0.40) / 0.60;
             bot.x = lerp(1790, 2360, easeOutCubic(u));
             bot.y = u < 0.82 ? lerp(838, 660, easeOutCubic(u / 0.82)) : 660;
             bot.pose = "sprint-aura";
             bot.aura = u < 0.85 ? 1.0 : (1 - (u - 0.85) / 0.15);
-            bot.phase = p * 145;
-            if (cameraZoomEl.checked) {
-              camZoom = 1 + Math.sin(clamp01(u) * Math.PI) * 0.22;
-            }
+            bot.phase = normP * 145;
+            camZoom = 1 + Math.sin(clamp01(u) * Math.PI) * 0.20;
             if (u < 0.12) shake = 8 * (1 - u / 0.12);
           }
-        } else if (p < 0.65) {
-          // STAGE 4: Golden Bridge + Hired Workers vs Chasm Leap & 3-Hit Giant Boulder Smash!
-          stageIdx = 3;
-          cashStairsProg = 1; topGateOpen = 1; botGateOpen = 1;
-          const s = (p - 0.47) / 0.18;
-
+        } else if (stageType === "boulder") {
           topBoulderBroken = clamp01((s - 0.25) / 0.15);
-          top.x = lerp(2400, 3280, s);
-          top.y = 160;
-          top.pose = "walk";
+          botBoulderCrack = 0; botBoulderBoom = 0;
+          top.x = lerp(2400, 3280, s); top.y = 160; top.pose = "walk";
 
-          if (s < 0.22) {
-            // Leap across dark chasm!
-            const u = s / 0.22;
-            bot.x = lerp(2360, 2670, u);
-            bot.y = 660 - Math.sin(u * Math.PI) * 145;
-            bot.pose = "jump";
-          } else if (s < 0.32) {
-            bot.x = lerp(2670, 2860, (s - 0.22) / 0.10);
-            bot.y = 660;
-            bot.pose = "run";
-          } else if (s < 0.82) {
-            // 3 heavy sledgehammer swings into the massive boulder!
+          if (s < 0.22) { const u = s / 0.22; bot.x = lerp(2360, 2670, u); bot.y = 660 - Math.sin(u * Math.PI) * 145; bot.pose = "jump"; }
+          else if (s < 0.32) { bot.x = lerp(2670, 2860, (s - 0.22) / 0.10); bot.y = 660; bot.pose = "run"; }
+          else if (s < 0.82) {
             const u = (s - 0.32) / 0.50;
             const hitNum = Math.floor(u * 3);
             const hitLocal = (u * 3) % 1;
-            bot.x = 2865;
-            bot.y = 660;
-            bot.pose = "hammer";
-            bot.sweat = true;
+            bot.x = 2865; bot.y = 660; bot.pose = "hammer"; bot.sweat = true;
             bot.hammerSwing = hitLocal < 0.55 ? easeInCubic(hitLocal / 0.55) : (1 - (hitLocal - 0.55) / 0.45);
             botBoulderCrack = clamp01((hitNum + (hitLocal > 0.50 ? 1 : 0)) / 3);
-            if (hitLocal >= 0.50 && hitLocal <= 0.64) {
-              shake = hitNum === 2 ? 15 : 8;
-            }
-            if (hitNum === 2 && hitLocal >= 0.52) {
-              botBoulderBoom = clamp01((hitLocal - 0.52) / 0.48);
-            }
+            if (hitLocal >= 0.50 && hitLocal <= 0.64) shake = hitNum === 2 ? 15 : 8;
+            if (hitNum === 2 && hitLocal >= 0.52) botBoulderBoom = clamp01((hitLocal - 0.52) / 0.48);
           } else {
-            botBoulderCrack = 1;
-            botBoulderBoom = 1;
-            bot.x = lerp(2865, 3260, (s - 0.82) / 0.18);
-            bot.y = 660;
-            bot.pose = "run";
+            botBoulderCrack = 1; botBoulderBoom = 1;
+            bot.x = lerp(2865, 3260, (s - 0.82) / 0.18); bot.y = 660; bot.pose = "run";
           }
-        } else if (p < 0.81) {
-          // STAGE 5: VIP Gold Elevator vs Swinging Red Traps & Shaft Climb
-          stageIdx = 4;
-          cashStairsProg = 1; topGateOpen = 1; botGateOpen = 1; topBoulderBroken = 1; botBoulderCrack = 1; botBoulderBoom = 1;
-          const s = (p - 0.65) / 0.16;
+        } else if (stageType === "elevator") {
+          if (s < 0.25) { top.x = lerp(3280, 3620, s / 0.25); top.y = 160; top.pose = "walk"; vipElevY = 160; }
+          else if (s < 0.72) { const u = easeInOut((s - 0.25) / 0.47); top.x = 3620; vipElevY = lerp(160, -160, u); top.y = vipElevY; top.pose = "idle"; }
+          else { vipElevY = -160; top.x = lerp(3620, 4040, (s - 0.72) / 0.28); top.y = -160; top.pose = "walk"; }
 
-          if (s < 0.25) {
-            top.x = lerp(3280, 3620, s / 0.25);
-            top.y = 160;
-            top.pose = "walk";
-            vipElevY = 160;
-          } else if (s < 0.72) {
-            const u = easeInOut((s - 0.25) / 0.47);
-            top.x = 3620;
-            vipElevY = lerp(160, -160, u);
-            top.y = vipElevY;
-            top.pose = "idle";
-          } else {
-            vipElevY = -160;
-            top.x = lerp(3620, 4040, (s - 0.72) / 0.28);
-            top.y = -160;
-            top.pose = "walk";
-          }
-
-          if (s < 0.42) {
-            // Duck & sprint under swinging red hazard traps!
-            const u = s / 0.42;
-            bot.x = lerp(3260, 3690, u);
-            bot.y = 660;
-            bot.pose = (u > 0.22 && u < 0.72) ? "dodge" : "run";
-          } else if (s < 0.86) {
-            // Climb sheer shaft wall right past VIP door
-            const u = (s - 0.42) / 0.44;
-            bot.x = 3710;
-            bot.y = lerp(660, 260, u);
-            bot.pose = "climb";
-            bot.sweat = true;
-          } else {
-            bot.x = lerp(3725, 4080, (s - 0.86) / 0.14);
-            bot.y = 260;
-            bot.pose = "run";
-          }
+          if (s < 0.42) { const u = s / 0.42; bot.x = lerp(3260, 3690, u); bot.y = 660; bot.pose = (u > 0.22 && u < 0.72) ? "dodge" : "run"; }
+          else if (s < 0.86) { const u = (s - 0.42) / 0.44; bot.x = 3710; bot.y = lerp(660, 260, u); bot.pose = "climb"; bot.sweat = true; }
+          else { bot.x = lerp(3725, 4080, (s - 0.86) / 0.14); bot.y = 260; bot.pose = "run"; }
         } else {
-          // STAGE 6: THE CLIMAX STORM COLLAPSE vs UNSTOPPABLE SUMMIT VICTORY!
-          stageIdx = 5;
-          cashStairsProg = 1; topGateOpen = 1; botGateOpen = 1; topBoulderBroken = 1; botBoulderCrack = 1; botBoulderBoom = 1; vipElevY = -160;
-          const s = (p - 0.81) / 0.19;
-
-          // Monolith wall is at X = 4420, Summit top at Y = -560!
+          // storm summit climax
+          vipElevY = -160;
           if (s < 0.34) {
-            // Top builds towering green shortcut stack & strolls up smugly
             const u = s / 0.34;
             climaxStackCount = Math.floor(u * 10);
-            top.x = lerp(4040, 4340, u);
-            top.y = lerp(-160, -490, u);
-            top.pose = "walk";
+            top.x = lerp(4040, 4340, u); top.y = lerp(-160, -490, u); top.pose = "walk";
             stormLevel = clamp01((u - 0.4) * 1.6);
           } else if (s < 0.48) {
-            // LIGHTNING STRIKE! SHORTCUT SHATTERS INTO FLYING GREEN BILLS!
             const u = (s - 0.34) / 0.14;
-            climaxStackCount = 10;
-            climaxShatterT = u;
-            stormLevel = 1.0;
+            climaxStackCount = 10; climaxShatterT = u; stormLevel = 1.0;
             lightningFlash = u < 0.35 ? (1 - u / 0.35) : (u > 0.48 && u < 0.65 ? 0.6 : 0);
             shake = (1 - u) * 16;
-            top.x = 4240 - u * 60;
-            top.y = lerp(-490, -160, easeInCubic(u));
-            top.pose = "jump";
+            top.x = 4240 - u * 60; top.y = lerp(-490, -160, easeInCubic(u)); top.pose = "jump";
           } else {
-            // Top falls to knees defeated in the rain
-            climaxStackCount = 10;
-            climaxShatterT = 1 + (s - 0.48);
+            climaxStackCount = 10; climaxShatterT = 1 + (s - 0.48);
             stormLevel = s < 0.80 ? 1.0 : (1 - (s - 0.80) / 0.20);
-            top.x = 4150;
-            top.y = -160;
-            top.pose = "kneel-defeat";
+            top.x = 4150; top.y = -160; top.pose = "kneel-defeat";
             top.labelAlpha = Math.max(0.25, 1 - (s - 0.48) * 1.4);
           }
 
-          // Bottom runner climbs steadily up the sheer monolith all the way to the top!
-          if (s < 0.15) {
-            bot.x = lerp(4080, 4402, s / 0.15);
-            bot.y = 260;
-            bot.pose = "run";
-          } else if (s < 0.78) {
+          if (s < 0.15) { bot.x = lerp(4080, 4402, s / 0.15); bot.y = 260; bot.pose = "run"; }
+          else if (s < 0.78) {
             const u = (s - 0.15) / 0.63;
-            bot.x = 4402;
-            bot.y = lerp(260, -560, u);
-            bot.pose = "climb";
-            bot.sweat = u < 0.85;
-            bot.aura = u > 0.55 ? (u - 0.55) * 1.2 : 0;
+            bot.x = 4402; bot.y = lerp(260, -560, u); bot.pose = "climb";
+            bot.sweat = u < 0.85; bot.aura = u > 0.55 ? (u - 0.55) * 1.2 : 0;
           } else {
-            // VICTORY AT THE SUMMIT!
             const u = (s - 0.78) / 0.22;
-            bot.x = lerp(4420, 4520, clamp01(u * 2.2));
-            bot.y = -560;
-            bot.pose = u > 0.45 ? "victory" : "run";
-            bot.aura = 0.85;
-            if (cameraZoomEl.checked) {
-              camZoom = 1 + clamp01(u) * 0.16;
-            }
+            bot.x = lerp(4420, 4520, clamp01(u * 2.2)); bot.y = -560;
+            bot.pose = u > 0.45 ? "victory" : "run"; bot.aura = 0.85;
+            camZoom = 1 + clamp01(u) * 0.16;
           }
         }
 
-        // Smooth camera tracking both runners (focuses closer on winner during Aura & Summit)
         let focusX = (top.x * 0.45 + bot.x * 0.55);
-        let focusY = (top.y * 0.45 + bot.y * 0.55) - 60;
-        if (stageIdx === 2 && bot.aura > 0.3) {
+        let focusY = (top.y * 0.45 + bot.y * 0.55) - 45;
+        if (stageType === "aura" && bot.aura > 0.3) {
           focusX = lerp(focusX, bot.x + 30, 0.55);
-          focusY = lerp(focusY, bot.y - 80, 0.45);
-        } else if (stageIdx === 5 && p > 0.90) {
+          focusY = lerp(focusY, bot.y - 75, 0.45);
+        } else if (stageType === "storm" && s > 0.70) {
           focusX = lerp(focusX, 4390, 0.7);
-          focusY = lerp(focusY, -460, 0.75);
+          focusY = lerp(focusY, -440, 0.75);
         }
 
         return {
-          p, stageIdx, top, bot, focusX, focusY, camZoom, shake,
+          stageType, top, bot, focusX, focusY, camZoom, shake,
           stormLevel, lightningFlash, cashStairsProg, topGateOpen, botGateOpen,
           topBoulderBroken, botBoulderCrack, botBoulderBoom, vipElevY,
           climaxStackCount, climaxShatterT
         };
       }
 
-      // ---- DRAW ENTIRE 2.5D ARCHITECTURAL WORLD + CHARACTERS ----
-      function renderRaceAt(elapsedSec, totalSec) {
-        const safeTotal = Math.max(10, totalSec || 30);
-        const p = clamp01(elapsedSec / safeTotal);
-        const st = computeRaceState(p);
-        const theme = THEMES[themeSelect.value] || THEMES["cash-gold"];
+      function drawScriptCaption(caption, sceneProg, stageType, theme) {
+        if (!caption) return;
+        const words = caption.toUpperCase().split(/\s+/).filter(Boolean);
+        if (!words.length) return;
 
-        // Update stage pill & chips
-        const meta = STAGE_META[st.stageIdx] || STAGE_META[0];
-        sceneBadge.textContent = `Stage ${st.stageIdx + 1}/6 • ${meta.name}`;
-        stageChips.forEach((chip, i) => chip.classList.toggle("active", i === st.stageIdx));
+        const activeIdx = Math.min(words.length - 1, Math.floor(sceneProg * words.length));
+        const fontFamily = '"Montserrat", "Noto Sans Devanagari", system-ui, sans-serif';
+        const fontSize = caption.length > 52 ? 44 : (caption.length > 34 ? 50 : 58);
+        const lineH = fontSize * 1.24;
+
+        ctx.save();
+        ctx.font = `900 ${fontSize}px ${fontFamily}`;
+        ctx.textBaseline = "middle";
+        const maxW = LOGICAL_W - 130;
+
+        const lines = [];
+        let cur = [], curStr = "";
+        for (let i = 0; i < words.length; i++) {
+          const test = curStr ? `${curStr} ${words[i]}` : words[i];
+          if (ctx.measureText(test).width > maxW && cur.length > 0) {
+            lines.push(cur); cur = [{ text: words[i], idx: i }]; curStr = words[i];
+          } else {
+            cur.push({ text: words[i], idx: i }); curStr = test;
+          }
+        }
+        if (cur.length) lines.push(cur);
+
+        const totalH = (lines.length - 1) * lineH;
+        const centerY = 335;
+        const spaceW = ctx.measureText(" ").width;
+        const popColor = stageType === "storm" || stageType === "aura" ? theme.vip : theme.barTop;
+
+        ctx.textAlign = "left";
+        ctx.lineJoin = "round";
+
+        lines.forEach((lineWords, li) => {
+          const y = centerY - totalH * 0.5 + li * lineH;
+          const widths = lineWords.map(w => ctx.measureText(w.text).width);
+          const totalLineW = widths.reduce((a, b) => a + b, 0) + spaceW * Math.max(0, lineWords.length - 1);
+          let x = (LOGICAL_W - totalLineW) * 0.5;
+
+          lineWords.forEach((wObj, wi) => {
+            const isAct = wObj.idx === activeIdx;
+            const wW = widths[wi];
+            ctx.save();
+            if (isAct) {
+              ctx.translate(x + wW * 0.5, y);
+              ctx.scale(1.08, 1.08);
+              ctx.translate(-(x + wW * 0.5), -y);
+              ctx.shadowColor = popColor;
+              ctx.shadowBlur = 20;
+            }
+            ctx.lineWidth = 14;
+            ctx.strokeStyle = "rgba(0, 0, 0, 0.94)";
+            ctx.strokeText(wObj.text, x, y + 4);
+            ctx.strokeText(wObj.text, x, y);
+            ctx.fillStyle = isAct ? popColor : "#ffffff";
+            ctx.fillText(wObj.text, x, y);
+            ctx.restore();
+            x += wW + spaceW;
+          });
+        });
+
+        ctx.restore();
+      }
+
+      // ---- DRAW ENTIRE 2.5D WORLD FOR CURRENT SCRIPT SCENE ----
+      function renderRaceAt(elapsedSec, totalSec) {
+        const safeTotal = Math.max(10, totalSec || 28);
+        const p = clamp01(elapsedSec / safeTotal);
+        const parsed = parseRaceScript();
+        const theme = parsed.theme;
+
+        let activeScene = parsed.scenes[parsed.scenes.length - 1];
+        for (let i = 0; i < parsed.scenes.length; i++) {
+          if (p <= parsed.scenes[i].endFrac || i === parsed.scenes.length - 1) {
+            activeScene = parsed.scenes[i];
+            break;
+          }
+        }
+        const localS = clamp01((p - activeScene.startFrac) / Math.max(0.001, activeScene.endFrac - activeScene.startFrac));
+        const st = computeStageState(activeScene.stage, localS, p);
+
+        sceneBadge.textContent = `Scene ${activeScene.idx + 1}/${parsed.scenes.length} • ${activeScene.stageName}`;
+        syncStageStripUI(parsed, activeScene.idx);
 
         ctx.setTransform(renderScale, 0, 0, renderScale, 0, 0);
 
-        // 1. Dark fluted architectural curtain background (parallax)
+        // 1. Dark fluted architectural curtain background
         const bgGrad = ctx.createLinearGradient(0, 0, 0, LOGICAL_H);
-        if (st.stormLevel > 0.1 && stormFxEl.checked) {
+        if (st.stormLevel > 0.1) {
           bgGrad.addColorStop(0, "#101626");
           bgGrad.addColorStop(0.5, "#0b0e18");
           bgGrad.addColorStop(1, "#050609");
@@ -7189,7 +7136,6 @@
         ctx.fillStyle = bgGrad;
         ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
 
-        // Parallax vertical dark columns / drapes (exact Simply Animated vibe)
         const colSpacing = 112;
         const parallaxX = -(st.focusX * 0.22) % colSpacing;
         for (let cx = parallaxX - colSpacing; cx < LOGICAL_W + colSpacing; cx += colSpacing) {
@@ -7202,8 +7148,7 @@
           ctx.fillRect(cx, 0, colSpacing, LOGICAL_H);
         }
 
-        // Climax Lightning cracks across sky
-        if (st.lightningFlash > 0.05 && stormFxEl.checked) {
+        if (st.lightningFlash > 0.05) {
           ctx.save();
           ctx.fillStyle = `rgba(219, 234, 254, ${(st.lightningFlash * 0.22).toFixed(3)})`;
           ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
@@ -7218,195 +7163,117 @@
           ctx.restore();
         }
 
-        // 2. Camera transform into world space
+        // 2. World-space camera transform
         ctx.save();
         const shakeX = st.shake > 0 ? Math.sin(elapsedSec * 95) * st.shake : 0;
         const shakeY = st.shake > 0 ? Math.cos(elapsedSec * 82) * st.shake * 0.8 : 0;
-        ctx.translate(LOGICAL_W * 0.5 + shakeX, LOGICAL_H * 0.53 + shakeY);
+        ctx.translate(LOGICAL_W * 0.5 + shakeX, LOGICAL_H * 0.56 + shakeY);
         ctx.scale(st.camZoom, st.camZoom);
         ctx.translate(-st.focusX, -st.focusY);
 
-        // ---- BUILD 2.5D ARCHITECTURE FOR ALL 6 STAGES ----
-        // STAGE 1 & 2 PLATFORMS
-        // Top Lane: Start platform -> Ledge after cash stairs -> Gate corridor
+        // Stage 1 & 2 Platforms
         draw25DBox(-100, 640, 840, 320, 48);
         draw25DBox(720, 460, 840, 500, 48);
-        // Bottom Lane: Start platform -> High wall climb ledge -> Blast door corridor
         draw25DBox(-100, 1140, 840, 520, 48);
         draw25DBox(720, 960, 840, 700, 48);
 
-        // Stage 1: Glowing Green Cash / Shortcut Stairs (Top Lane)
-        const numCashBars = 6;
-        for (let i = 0; i < numCashBars; i++) {
-          const barAppear = clamp01(st.cashStairsProg * numCashBars - i);
+        // Stage 1 Cash Stairs
+        for (let i = 0; i < 6; i++) {
+          const barAppear = clamp01(st.cashStairsProg * 6 - i);
           if (barAppear <= 0.01) continue;
-          const bw = 48;
-          const fullH = 30 + i * 28;
-          const bh = fullH * easeOutCubic(barAppear);
-          const bx = 430 + i * 48;
-          const by = 640 - bh;
-          draw25DBox(bx, by, bw - 4, bh, 26, theme.barTop, theme.barFront, theme.barSide, "rgba(255,255,255,0.45)");
+          const bh = (30 + i * 28) * easeOutCubic(barAppear);
+          draw25DBox(430 + i * 48, 640 - bh, 44, bh, 26, theme.barTop, theme.barFront, theme.barSide, "rgba(255,255,255,0.45)");
         }
 
-        // Stage 2: Top Automatic Gold Gate & Bottom Heavy Red Hydraulic Blast Door
-        // Top gate housing + moving door
+        // Stage 2 Gates
         const topDoorShift = st.topGateOpen * 165;
         draw25DBox(1190, 120, 66, 175, 34, "#475569", "#242936", "#10131c");
         draw25DBox(1195, 290 - topDoorShift, 56, 170, 30, "#475569", "#2d3444", "#151924", theme.ledTop);
-        // Glowing gold laser rails
         ctx.fillStyle = theme.ledTop;
-        ctx.fillRect(1188, 290, 5, 168);
-        ctx.fillRect(1256, 290, 5, 168);
+        ctx.fillRect(1188, 290, 5, 168); ctx.fillRect(1256, 290, 5, 168);
 
-        // Bottom heavy red hydraulic door
         const botDoorShift = st.botGateOpen * 135;
         draw25DBox(1190, 610, 66, 180, 34, "#475569", "#242936", "#10131c");
         draw25DBox(1195, 790 - botDoorShift, 56, 170, 30, "#525b6e", "#2b303e", "#12151f", theme.ledBot);
         ctx.fillStyle = theme.ledBot;
-        ctx.fillRect(1188, 788, 5, 170);
-        ctx.fillRect(1256, 788, 5, 170);
-        // Warning LED pips on hydraulic door base
+        ctx.fillRect(1188, 788, 5, 170); ctx.fillRect(1256, 788, 5, 170);
         ctx.fillStyle = "#facc15";
-        for (let pip = 0; pip < 3; pip++) {
-          ctx.fillRect(1203 + pip * 16, 945 - botDoorShift, 8, 8);
-        }
+        for (let pip = 0; pip < 3; pip++) ctx.fillRect(1203 + pip * 16, 945 - botDoorShift, 8, 8);
 
-        // STAGE 3: DUAL ESCALATORS WITH GLOWING LED DOTS
+        // Stage 3 Escalators
         function drawEscalator(x1, y1, x2, y2, ledColor, stepsCount) {
-          // Escalator thick side beam
-          ctx.beginPath();
-          ctx.moveTo(x1, y1);
-          ctx.lineTo(x2, y2);
-          ctx.lineTo(x2, y2 + 95);
-          ctx.lineTo(x1, y1 + 95);
-          ctx.closePath();
-          ctx.fillStyle = "#181c26";
-          ctx.fill();
-          ctx.strokeStyle = "rgba(148,163,184,0.35)";
-          ctx.lineWidth = 3;
-          ctx.stroke();
-
-          // Steps
+          ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.lineTo(x2, y2 + 95); ctx.lineTo(x1, y1 + 95); ctx.closePath();
+          ctx.fillStyle = "#181c26"; ctx.fill(); ctx.strokeStyle = "rgba(148,163,184,0.35)"; ctx.lineWidth = 3; ctx.stroke();
           for (let i = 0; i < stepsCount; i++) {
-            const u = i / stepsCount;
-            const sx = lerp(x1, x2, u);
-            const sy = lerp(y1, y2, u);
-            ctx.fillStyle = "#334155";
-            ctx.fillRect(sx, sy, (x2 - x1) / stepsCount + 2, 10);
-            // Glowing LED dots along step edges
-            ctx.fillStyle = ledColor;
-            ctx.beginPath();
-            ctx.arc(sx + 10, sy + 20, 4.5, 0, Math.PI * 2);
-            ctx.fill();
+            const u = i / stepsCount, sx = lerp(x1, x2, u), sy = lerp(y1, y2, u);
+            ctx.fillStyle = "#334155"; ctx.fillRect(sx, sy, (x2 - x1) / stepsCount + 2, 10);
+            ctx.fillStyle = ledColor; ctx.beginPath(); ctx.arc(sx + 10, sy + 20, 4.5, 0, Math.PI * 2); ctx.fill();
           }
-
-          // Glass handrail
-          ctx.strokeStyle = "rgba(226, 232, 240, 0.35)";
-          ctx.lineWidth = 6;
-          ctx.beginPath();
-          ctx.moveTo(x1, y1 - 58);
-          ctx.lineTo(x2, y2 - 58);
-          ctx.stroke();
+          ctx.strokeStyle = "rgba(226, 232, 240, 0.35)"; ctx.lineWidth = 6;
+          ctx.beginPath(); ctx.moveTo(x1, y1 - 58); ctx.lineTo(x2, y2 - 58); ctx.stroke();
         }
-
         drawEscalator(1530, 460, 2240, 160, theme.ledTop, 16);
         drawEscalator(1510, 960, 2240, 660, theme.ledBot, 16);
 
-        // Stage 3 Aura Footstrike Starburst at X=1790 when White Aura ignites!
-        if (st.stageIdx === 2 && st.bot.aura > 0.2) {
-          const bx = st.bot.x;
-          const by = st.bot.y;
-          ctx.save();
-          ctx.strokeStyle = "rgba(255, 255, 255, 0.85)";
-          ctx.lineWidth = 4;
+        if (st.stageType === "aura" && st.bot.aura > 0.2) {
+          ctx.save(); ctx.strokeStyle = "rgba(255, 255, 255, 0.85)"; ctx.lineWidth = 4;
           for (let ray = 0; ray < 8; ray++) {
             const a = (ray / 8) * Math.PI * 2 + elapsedSec * 4;
             ctx.beginPath();
-            ctx.moveTo(bx + Math.cos(a) * 14, by - 12 + Math.sin(a) * 14);
-            ctx.lineTo(bx + Math.cos(a) * 44, by - 12 + Math.sin(a) * 44);
+            ctx.moveTo(st.bot.x + Math.cos(a) * 14, st.bot.y - 12 + Math.sin(a) * 14);
+            ctx.lineTo(st.bot.x + Math.cos(a) * 44, st.bot.y - 12 + Math.sin(a) * 44);
             ctx.stroke();
           }
           ctx.restore();
         }
 
-        // STAGE 4: CHASM, GOLDEN BRIDGE & GIANT BOULDERS
-        // Left landing pads
+        // Stage 4 Chasm, Bridge & Giant Boulders
         draw25DBox(2235, 160, 240, 480, 48);
         draw25DBox(2235, 660, 215, 700, 48);
-
-        // Right landing pads (after chasm!)
         draw25DBox(2660, 160, 980, 480, 48);
         draw25DBox(2660, 660, 1080, 700, 48);
 
-        // Golden floating bridge over Top Chasm
         for (let b = 0; b < 7; b++) {
-          const bx = 2475 + b * 28;
-          ctx.fillStyle = theme.vip;
-          ctx.fillRect(bx, 156, 22, 12);
-          ctx.fillStyle = "rgba(250, 204, 21, 0.25)";
-          ctx.fillRect(bx, 168, 22, 8);
+          ctx.fillStyle = theme.vip; ctx.fillRect(2475 + b * 28, 156, 22, 12);
+          ctx.fillStyle = "rgba(250, 204, 21, 0.25)"; ctx.fillRect(2475 + b * 28, 168, 22, 8);
         }
 
-        // Top Boulder + 2 Golden-Helmet Helpers
         if (st.topBoulderBroken < 0.98) {
           const rad = 104 * (1 - st.topBoulderBroken * 0.45);
-          ctx.save();
-          ctx.globalAlpha = 1 - st.topBoulderBroken;
+          ctx.save(); ctx.globalAlpha = 1 - st.topBoulderBroken;
           const bg = ctx.createRadialGradient(2990, 42, 15, 3020, 56, rad);
-          bg.addColorStop(0, "#64748b");
-          bg.addColorStop(1, "#1e293b");
-          ctx.fillStyle = bg;
-          ctx.beginPath();
-          ctx.arc(3020, 160 - rad, rad, 0, Math.PI * 2);
-          ctx.fill();
+          bg.addColorStop(0, "#64748b"); bg.addColorStop(1, "#1e293b");
+          ctx.fillStyle = bg; ctx.beginPath(); ctx.arc(3020, 160 - rad, rad, 0, Math.PI * 2); ctx.fill();
           ctx.restore();
         }
-        // Two little helpers working for Top Runner
-        if (st.stageIdx >= 2 && st.stageIdx <= 4) {
+        if (st.stageType === "boulder" || st.stageType === "aura" || st.stageType === "elevator") {
           const hPose = st.topBoulderBroken < 0.8 ? "hammer" : "walk";
           drawStickman(2850, 160, hPose, elapsedSec * 10, { facing: 1, scale: 0.82, isHelper: true, hammerSwing: (elapsedSec * 3) % 1 });
           drawStickman(2895, 160, hPose, elapsedSec * 10 + 1.2, { facing: 1, scale: 0.82, isHelper: true, hammerSwing: ((elapsedSec * 3) + 0.5) % 1 });
         }
 
-        // Bottom Giant Cracked Boulder + Explosive Shatter!
         if (st.botBoulderBoom < 0.95) {
-          const br = 112;
-          const bcx = 3030;
-          const bcy = 660 - br;
-          ctx.save();
-          ctx.globalAlpha = 1 - st.botBoulderBoom;
+          const br = 112, bcx = 3030, bcy = 660 - br;
+          ctx.save(); ctx.globalAlpha = 1 - st.botBoulderBoom;
           const g = ctx.createRadialGradient(bcx - 32, bcy - 30, 18, bcx, bcy, br);
-          g.addColorStop(0, "#64748b");
-          g.addColorStop(0.7, "#334155");
-          g.addColorStop(1, "#0f172a");
-          ctx.fillStyle = g;
-          ctx.beginPath();
-          ctx.arc(bcx, bcy, br, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.strokeStyle = "#090b10";
-          ctx.lineWidth = 4;
-          ctx.stroke();
+          g.addColorStop(0, "#64748b"); g.addColorStop(0.7, "#334155"); g.addColorStop(1, "#0f172a");
+          ctx.fillStyle = g; ctx.beginPath(); ctx.arc(bcx, bcy, br, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = "#090b10"; ctx.lineWidth = 4; ctx.stroke();
 
-          // Progressive glowing white cracks as Bottom Runner hammers it!
           if (st.botBoulderCrack > 0.05) {
-            ctx.strokeStyle = "#050609";
-            ctx.lineWidth = 5;
+            ctx.strokeStyle = "#050609"; ctx.lineWidth = 5;
             const rays = Math.ceil(st.botBoulderCrack * 7);
             for (let c = 0; c < rays; c++) {
               const a = -0.65 + (c / 7) * 1.45;
-              ctx.beginPath();
-              ctx.moveTo(bcx - br + 10, bcy + 12);
+              ctx.beginPath(); ctx.moveTo(bcx - br + 10, bcy + 12);
               ctx.lineTo(bcx - 10 + Math.cos(a) * 65 * st.botBoulderCrack, bcy + Math.sin(a) * 75 * st.botBoulderCrack);
               ctx.stroke();
             }
-            // Impact sparks on swing contact
             if (st.bot.pose === "hammer" && st.bot.hammerSwing > 0.72) {
-              ctx.strokeStyle = "#f8fafc";
-              ctx.lineWidth = 4;
+              ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 4;
               for (let sp = 0; sp < 6; sp++) {
                 const sa = -1.2 + sp * 0.45;
-                ctx.beginPath();
-                ctx.moveTo(bcx - br, bcy + 6);
+                ctx.beginPath(); ctx.moveTo(bcx - br, bcy + 6);
                 ctx.lineTo(bcx - br - Math.cos(sa) * 52, bcy + 6 + Math.sin(sa) * 44);
                 ctx.stroke();
               }
@@ -7414,14 +7281,11 @@
           }
           ctx.restore();
         }
-        // Flying boulder shatter chunks when it explodes!
         if (st.botBoulderBoom > 0.02 && st.botBoulderBoom < 0.99) {
           const bt = st.botBoulderBoom;
-          ctx.save();
-          ctx.globalAlpha = 1 - bt;
+          ctx.save(); ctx.globalAlpha = 1 - bt;
           for (let k = 0; k < 22; k++) {
-            const ang = (k / 22) * Math.PI * 2;
-            const spd = 90 + hash01(k + 5) * 260;
+            const ang = (k / 22) * Math.PI * 2, spd = 90 + hash01(k + 5) * 260;
             const rx = 3030 + Math.cos(ang) * spd * bt;
             const ry = 550 + Math.sin(ang) * spd * bt + bt * bt * 240;
             const sz = 12 + hash01(k + 19) * 22;
@@ -7431,126 +7295,74 @@
           ctx.restore();
         }
 
-        // STAGE 5: VIP GOLD ELEVATOR vs SWINGING RED TRAPS & SHAFT WALL
-        // Swinging red-lit ceiling hazard traps over Bottom Lane
+        // Stage 5 Traps & VIP Elevator
         for (let tr = 0; tr < 2; tr++) {
-          const anchorX = 3390 + tr * 175;
-          const anchorY = 440;
+          const anchorX = 3390 + tr * 175, anchorY = 440;
           const swing = Math.sin(elapsedSec * 4.5 + tr * 2.1) * 0.45;
-          const tx = anchorX + Math.sin(swing) * 115;
-          const ty = anchorY + Math.cos(swing) * 115;
-          ctx.strokeStyle = "#475569";
-          ctx.lineWidth = 6;
-          ctx.beginPath();
-          ctx.moveTo(anchorX, anchorY);
-          ctx.lineTo(tx, ty);
-          ctx.stroke();
-
-          ctx.save();
-          ctx.translate(tx, ty);
-          ctx.rotate(-swing);
-          ctx.fillStyle = "#1e293b";
-          ctx.strokeStyle = theme.ledBot;
-          ctx.lineWidth = 4;
-          ctx.fillRect(-38, -22, 76, 44);
-          ctx.strokeRect(-38, -22, 76, 44);
+          const tx = anchorX + Math.sin(swing) * 115, ty = anchorY + Math.cos(swing) * 115;
+          ctx.strokeStyle = "#475569"; ctx.lineWidth = 6;
+          ctx.beginPath(); ctx.moveTo(anchorX, anchorY); ctx.lineTo(tx, ty); ctx.stroke();
+          ctx.save(); ctx.translate(tx, ty); ctx.rotate(-swing);
+          ctx.fillStyle = "#1e293b"; ctx.strokeStyle = theme.ledBot; ctx.lineWidth = 4;
+          ctx.fillRect(-38, -22, 76, 44); ctx.strokeRect(-38, -22, 76, 44);
           ctx.restore();
         }
 
-        // VIP Elevator Shaft & Golden Glowing Cabin
-        ctx.strokeStyle = "rgba(250, 204, 21, 0.35)";
-        ctx.lineWidth = 4;
-        ctx.beginPath();
-        ctx.moveTo(3620, -340); ctx.lineTo(3620, 180);
-        ctx.stroke();
+        ctx.strokeStyle = "rgba(250, 204, 21, 0.35)"; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(3620, -340); ctx.lineTo(3620, 180); ctx.stroke();
 
-        // Elevated Balcony for Top Lane + Mid Balcony for Bottom Lane
         draw25DBox(3720, -160, 720, 420, 52);
         draw25DBox(3720, 260, 720, 880, 52);
 
-        // Glowing VIP Doors on balcony
         function drawVipDoor(dx, dy, glowing) {
           ctx.save();
-          if (glowing) {
-            ctx.shadowColor = theme.vip;
-            ctx.shadowBlur = 22;
-          }
+          if (glowing) { ctx.shadowColor = theme.vip; ctx.shadowBlur = 22; }
           roundRectPath(ctx, dx, dy - 160, 96, 160, 8);
-          ctx.fillStyle = "#0f1219";
-          ctx.fill();
-          ctx.lineWidth = 5;
-          ctx.strokeStyle = glowing ? theme.vip : "#475569";
-          ctx.stroke();
+          ctx.fillStyle = "#0f1219"; ctx.fill(); ctx.lineWidth = 5;
+          ctx.strokeStyle = glowing ? theme.vip : "#475569"; ctx.stroke();
           ctx.fillStyle = glowing ? theme.vip : theme.ledBot;
-          ctx.font = '900 28px "Montserrat", sans-serif';
-          ctx.textAlign = "center";
+          ctx.font = '900 28px "Montserrat", sans-serif'; ctx.textAlign = "center";
           ctx.fillText("VIP", dx + 48, dy - 110);
           ctx.restore();
         }
         drawVipDoor(3770, -160, true);
         drawVipDoor(3770, 260, false);
 
-        // Moving Golden VIP Elevator Cabin
         ctx.save();
-        ctx.shadowColor = theme.vip;
-        ctx.shadowBlur = 24;
+        ctx.shadowColor = theme.vip; ctx.shadowBlur = 24;
         roundRectPath(ctx, 3566, st.vipElevY - 166, 108, 166, 8);
-        ctx.fillStyle = "rgba(250, 204, 21, 0.14)";
-        ctx.fill();
-        ctx.lineWidth = 5;
-        ctx.strokeStyle = theme.vip;
-        ctx.stroke();
+        ctx.fillStyle = "rgba(250, 204, 21, 0.14)"; ctx.fill();
+        ctx.lineWidth = 5; ctx.strokeStyle = theme.vip; ctx.stroke();
         ctx.restore();
 
-        // STAGE 6: THE TOWERING FINAL MONOLITH SUMMIT!
+        // Stage 6 Final Monolith Summit
         draw25DBox(4420, -560, 620, 1700, 64, "#3b4252", "#1c202c", "#0a0c12", "rgba(226, 232, 240, 0.45)");
-        // Climbing grips along the monolith face
         ctx.fillStyle = "#475569";
-        for (let gy = 220; gy >= -530; gy -= 46) {
-          ctx.fillRect(4414, gy, 14, 10);
-        }
+        for (let gy = 220; gy >= -530; gy -= 46) ctx.fillRect(4414, gy, 14, 10);
 
-        // Victory Golden Spotlight Beam at Summit when Bottom Runner tops out!
-        if (st.stageIdx === 5 && st.bot.y <= -420) {
+        if (st.stageType === "storm" && st.bot.y <= -420) {
           const spotAlpha = clamp01((-420 - st.bot.y) / 140) * 0.34;
           const sg = ctx.createLinearGradient(4520, -1100, 4520, -560);
-          sg.addColorStop(0, `rgba(253, 224, 71, 0)`);
+          sg.addColorStop(0, "rgba(253, 224, 71, 0)");
           sg.addColorStop(1, `rgba(253, 224, 71, ${spotAlpha.toFixed(3)})`);
           ctx.fillStyle = sg;
-          ctx.beginPath();
-          ctx.moveTo(4390, -1100);
-          ctx.lineTo(4650, -1100);
-          ctx.lineTo(4760, -560);
-          ctx.lineTo(4320, -560);
-          ctx.closePath();
-          ctx.fill();
+          ctx.beginPath(); ctx.moveTo(4390, -1100); ctx.lineTo(4650, -1100); ctx.lineTo(4760, -560); ctx.lineTo(4320, -560); ctx.closePath(); ctx.fill();
         }
 
-        // Stage 6: Top Runner's Towering Green Shortcut Stack -> SHATTERS INTO FLYING CASH/SHARDS!
         if (st.climaxStackCount > 0 && st.climaxShatterT === 0) {
           for (let i = 0; i < st.climaxStackCount; i++) {
-            const bw = 32;
             const bh = 36 + i * 32;
-            const bx = 4065 + i * 32;
-            const by = -160 - bh;
-            draw25DBox(bx, by, bw - 3, bh, 22, theme.barTop, theme.barFront, theme.barSide, "rgba(255,255,255,0.45)");
+            draw25DBox(4065 + i * 32, -160 - bh, 29, bh, 22, theme.barTop, theme.barFront, theme.barSide, "rgba(255,255,255,0.45)");
           }
         } else if (st.climaxShatterT > 0) {
-          // 56 flying shattered cash bills / glowing blocks exploding across the storm!
           const tShat = st.climaxShatterT;
-          ctx.save();
-          ctx.globalAlpha = Math.max(0, 1 - tShat * 0.72);
+          ctx.save(); ctx.globalAlpha = Math.max(0, 1 - tShat * 0.72);
           for (let k = 0; k < 56; k++) {
-            const sx0 = 4080 + (k % 10) * 32;
-            const sy0 = -190 - Math.floor(k / 10) * 48;
-            const vx = (hash01(k * 3.1) - 0.52) * 540;
-            const vy = -120 - hash01(k * 7.7) * 420;
-            const px = sx0 + vx * tShat;
-            const py = sy0 + vy * tShat + 520 * tShat * tShat;
-            const rot = (hash01(k * 2.3) - 0.5) * 10 * tShat;
+            const sx0 = 4080 + (k % 10) * 32, sy0 = -190 - Math.floor(k / 10) * 48;
+            const vx = (hash01(k * 3.1) - 0.52) * 540, vy = -120 - hash01(k * 7.7) * 420;
             ctx.save();
-            ctx.translate(px, py);
-            ctx.rotate(rot);
+            ctx.translate(sx0 + vx * tShat, sy0 + vy * tShat + 520 * tShat * tShat);
+            ctx.rotate((hash01(k * 2.3) - 0.5) * 10 * tShat);
             ctx.fillStyle = k % 2 === 0 ? theme.barTop : theme.barFront;
             ctx.fillRect(-16, -8, 32, 16);
             ctx.restore();
@@ -7558,88 +7370,45 @@
           ctx.restore();
         }
 
-        // ---- DRAW BOTH STICKMEN ----
-        const topName = (topLabelInput.value || "MONEY").trim().toUpperCase();
-        const botName = (botLabelInput.value || "HARD WORK").trim().toUpperCase();
-
+        // Draw Both Runners
         drawStickman(st.top.x, st.top.y, st.top.pose, st.top.phase, {
-          facing: 1,
-          prop: propSelect.value,
-          label: topName,
-          labelAlpha: st.top.labelAlpha,
-          theme
+          facing: 1, prop: parsed.prop, label: parsed.topName, labelAlpha: st.top.labelAlpha, theme
         });
-
         drawStickman(st.bot.x, st.bot.y, st.bot.pose, st.bot.phase, {
-          facing: 1,
-          aura: st.bot.aura,
-          sweat: st.bot.sweat,
-          hammerSwing: st.bot.hammerSwing,
-          label: botName,
-          theme
+          facing: 1, aura: st.bot.aura, sweat: st.bot.sweat, hammerSwing: st.bot.hammerSwing, label: parsed.botName, theme
         });
 
-        ctx.restore(); // End world-space camera transform
+        ctx.restore();
 
-        // 3. Screen-Space Storm Rain (Stage 6 climax)
-        if (st.stormLevel > 0.05 && stormFxEl.checked) {
+        // 3. Storm Rain
+        if (st.stormLevel > 0.05) {
           ctx.save();
           ctx.strokeStyle = `rgba(186, 230, 253, ${(0.34 * st.stormLevel).toFixed(3)})`;
           ctx.lineWidth = 2.5;
           for (let r = 0; r < 72; r++) {
             const rx = ((hash01(r * 13.7) * LOGICAL_W * 1.4 - elapsedSec * 460) % (LOGICAL_W * 1.4) + LOGICAL_W * 1.4) % (LOGICAL_W * 1.4) - 180;
             const ry = ((hash01(r * 29.3) * LOGICAL_H + elapsedSec * 1450) % (LOGICAL_H + 120)) - 60;
-            ctx.beginPath();
-            ctx.moveTo(rx, ry);
-            ctx.lineTo(rx - 14, ry + 42);
-            ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx - 14, ry + 42); ctx.stroke();
           }
           ctx.restore();
         }
 
-        // 4. Subtle cinematic edge vignette
+        // 4. Vignette
         const vig = ctx.createRadialGradient(LOGICAL_W * 0.5, LOGICAL_H * 0.5, 420, LOGICAL_W * 0.5, LOGICAL_H * 0.5, 1180);
-        vig.addColorStop(0, "rgba(0,0,0,0)");
-        vig.addColorStop(1, "rgba(0,0,0,0.52)");
+        vig.addColorStop(0, "rgba(0,0,0,0)"); vig.addColorStop(1, "rgba(0,0,0,0.52)");
         ctx.fillStyle = vig;
         ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
 
-        // 5. Optional Top Hook Banner
-        const hookTxt = (hookInput.value || "").trim().toUpperCase();
-        if (hookTxt) {
-          ctx.save();
-          ctx.font = '900 54px "Montserrat", system-ui, sans-serif';
-          ctx.textAlign = "center";
-          ctx.textBaseline = "middle";
-          ctx.lineWidth = 14;
-          ctx.strokeStyle = "rgba(0, 0, 0, 0.92)";
-          ctx.strokeText(hookTxt, LOGICAL_W * 0.5, 295);
-          ctx.fillStyle = "#ffffff";
-          ctx.fillText(hookTxt, LOGICAL_W * 0.5, 295);
-          ctx.restore();
-        }
+        // 5. Script-Synced Viral Scene Caption
+        drawScriptCaption(activeScene.caption, localS, activeScene.stage, theme);
 
-        // 6. Optional Subscribe Pop-Up (Summits or Mid-Race)
-        const subMode = subCtaSelect.value;
-        if (subMode !== "off") {
-          let winStart = -1;
-          const showDur = 2.8;
-          if (subMode === "summit") winStart = Math.max(1, safeTotal - 3.1);
-          else if (subMode === "mid") winStart = safeTotal * 0.45;
-          const localT = elapsedSec - winStart;
-          if (localT >= 0 && localT <= showDur) {
-            drawRaceSubscribePill(localT / showDur, (handleInput.value || "@quietpowerdaily022").trim());
-          }
-        }
-
-        // 7. Signature Clean Watermark (Lower-mid safe zone, matching Simply Animated placement)
+        // 6. Clean Watermark
         const wm = (handleInput.value || "@quietpowerdaily022").trim();
         if (wm) {
           ctx.save();
           ctx.font = '700 28px "Montserrat", system-ui, sans-serif';
-          ctx.textAlign = "center";
-          ctx.textBaseline = "middle";
-          ctx.fillStyle = "rgba(255, 255, 255, 0.52)";
+          ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.fillStyle = "rgba(255, 255, 255, 0.55)";
           ctx.strokeStyle = "rgba(0, 0, 0, 0.72)";
           ctx.lineWidth = 5;
           ctx.strokeText(wm, LOGICAL_W * 0.5, 1495);
@@ -7650,74 +7419,14 @@
         ctx.setTransform(1, 0, 0, 1, 0, 0);
       }
 
-      function drawRaceSubscribePill(p, handleText) {
-        let alpha = 1, slideY = 0, scale = 1;
-        if (p < 0.14) {
-          const k = 1 - Math.pow(1 - p / 0.14, 3);
-          alpha = k; slideY = (1 - k) * 28; scale = 0.90 + 0.10 * k;
-        } else if (p > 0.84) {
-          const k = (p - 0.84) / 0.16;
-          alpha = 1 - k * k; slideY = -k * 18; scale = 1 - k * 0.05;
-        }
-        const clicked = p >= 0.46;
-        const pillW = 640, pillH = 96;
-        const cx = LOGICAL_W * 0.5, cy = 340 + slideY;
-        const px = -pillW * 0.5, py = -pillH * 0.5;
-
-        ctx.save();
-        ctx.globalAlpha = clamp01(alpha);
-        ctx.translate(cx, cy);
-        ctx.scale(scale, scale);
-
-        roundRectPath(ctx, px, py + 10, pillW, pillH, 48);
-        ctx.fillStyle = "rgba(0, 0, 0, 0.55)";
-        ctx.fill();
-
-        roundRectPath(ctx, px, py, pillW, pillH, 48);
-        ctx.fillStyle = "rgba(12, 14, 22, 0.94)";
-        ctx.fill();
-        ctx.lineWidth = 3;
-        ctx.strokeStyle = clicked ? "rgba(74, 222, 128, 0.6)" : "rgba(255, 255, 255, 0.26)";
-        ctx.stroke();
-
-        ctx.beginPath();
-        ctx.arc(px + 52, 0, 30, 0, Math.PI * 2);
-        ctx.fillStyle = "#f8fafc";
-        ctx.fill();
-        ctx.fillStyle = "#090a0f";
-        ctx.font = '900 24px "Montserrat", sans-serif';
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText("QP", px + 52, 1);
-
-        const shortHandle = handleText.length > 20 ? handleText.slice(0, 19) + "…" : handleText;
-        ctx.textAlign = "left";
-        ctx.fillStyle = "#ffffff";
-        ctx.font = '800 23px "Montserrat", sans-serif';
-        ctx.fillText(shortHandle, px + 96, -11);
-        ctx.fillStyle = "#94a3b8";
-        ctx.font = '700 17px "Montserrat", sans-serif';
-        ctx.fillText(clicked ? "Welcome to the top!" : "Daily Mindset & Discipline", px + 96, 15);
-
-        const btnW = 212, btnH = 60, btnCx = px + pillW - btnW * 0.5 - 20;
-        roundRectPath(ctx, btnCx - btnW * 0.5, -btnH * 0.5, btnW, btnH, 30);
-        ctx.fillStyle = clicked ? "#1f2937" : "#ff0033";
-        ctx.fill();
-        if (clicked) { ctx.lineWidth = 2.5; ctx.strokeStyle = "#4ade80"; ctx.stroke(); }
-
-        ctx.textAlign = "center";
-        ctx.fillStyle = "#ffffff";
-        ctx.font = clicked ? '800 20px "Montserrat", sans-serif' : '900 22px "Montserrat", sans-serif';
-        ctx.fillText(clicked ? "SUBSCRIBED" : "SUBSCRIBE", btnCx, 1);
-        ctx.restore();
-      }
-
-      // ---- BUILT-IN PROCEDURAL DARK PHONK BEAT + IMPACT SFX GENERATOR ----
+      // ---- TRENDING SLOWED + REVERB BRAZILIAN PHONK / FUNK SYNTH + SCRIPT-SYNCED SFX ----
       async function buildRaceAudioBuffer(totalSec) {
-        const mode = audioModeSelect.value;
+        const songKey = songSelect.value;
+        const parsed = parseRaceScript();
+        const sceneSig = parsed.scenes.map(s => `${s.stage}:${s.startFrac.toFixed(2)}`).join(",");
         const sampleRate = 48000;
         const totalSamples = Math.ceil(totalSec * sampleRate);
-        const key = `${mode}|${totalSec}|${uploadedAudioBuffer ? uploadedAudioBuffer.duration.toFixed(2) : "none"}`;
+        const key = `${songKey}|${totalSec}|${sceneSig}|${uploadedAudioBuffer ? uploadedAudioBuffer.duration.toFixed(2) : "none"}`;
         if (synthCacheBuffer && synthCacheKey === key) return synthCacheBuffer;
 
         const OfflineAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
@@ -7726,8 +7435,17 @@
         const L = buf.getChannelData(0);
         const R = buf.getChannelData(1);
 
-        // Mix uploaded audio first if selected
-        if ((mode === "upload-sfx" || mode === "upload-only") && uploadedAudioBuffer) {
+        // Find script-synced beat drop & climax timestamps
+        const auraScene = parsed.scenes.find(s => s.stage === "aura");
+        const stormScene = parsed.scenes.find(s => s.stage === "storm");
+        const dropTime = auraScene
+          ? (auraScene.startFrac + (auraScene.endFrac - auraScene.startFrac) * 0.40) * totalSec
+          : totalSec * 0.30;
+        const climaxTime = stormScene
+          ? (stormScene.startFrac + (stormScene.endFrac - stormScene.startFrac) * 0.34) * totalSec
+          : totalSec * 0.85;
+
+        if (songKey === "uploaded" && uploadedAudioBuffer) {
           const upOff = new OfflineAC(2, totalSamples, sampleRate);
           const src = upOff.createBufferSource();
           src.buffer = uploadedAudioBuffer;
@@ -7735,147 +7453,158 @@
           src.connect(upOff.destination);
           src.start(0, 0, totalSec);
           const renderedUp = await upOff.startRendering();
-          const uL = renderedUp.getChannelData(0);
-          const uR = renderedUp.getChannelData(1);
-          for (let i = 0; i < totalSamples; i++) {
-            L[i] = uL[i] * 0.88;
-            R[i] = uR[i] * 0.88;
-          }
-        }
+          const uL = renderedUp.getChannelData(0), uR = renderedUp.getChannelData(1);
+          for (let i = 0; i < totalSamples; i++) { L[i] = uL[i] * 0.88; R[i] = uR[i] * 0.88; }
+        } else if (TRENDING_SONGS[songKey]) {
+          const cfg = TRENDING_SONGS[songKey];
+          const beatSec = 60 / cfg.bpm;
+          const sixteenthSec = beatSec * 0.25;
+          const dryL = new Float32Array(totalSamples);
+          const dryR = new Float32Array(totalSamples);
 
-        // Procedural Dark Phonk / Dramatic Bass Synth (100% copyright-free, beat-drop synced to Stage 3 Aura!)
-        if (mode === "phonk-sfx" || mode === "cinematic-sfx") {
-          const isPhonk = mode === "phonk-sfx";
-          const dropTime = totalSec * 0.375; // Exact moment Bottom Runner ignites White Aura!
-          const climaxTime = totalSec * 0.875; // Lightning strike & shortcut collapse!
-          const bpm = isPhonk ? 128 : 104;
-          const beatSec = 60 / bpm;
-          // Dark minor phonk motif (D minor: D4, F4, A4, Bb4, G4, E4)
-          const melodyNotes = [293.66, 349.23, 440.00, 466.16, 440.00, 392.00, 349.23, 329.63];
-          const bassNotes = [73.42, 73.42, 58.27, 65.41]; // D2, D2, Bb1, C2
+          // Brazilian Funk tresillo kick steps (0, 3, 6, 8, 11, 14) vs Memphis Phonk (0, 6, 10) vs Slowed Wave (0, 8)
+          const kickSteps = cfg.groove === "funk"
+            ? new Set([0, 3, 6, 8, 11, 14])
+            : (cfg.groove === "phonk" ? new Set([0, 6, 8, 14]) : new Set([0, 8]));
+          const snareSteps = cfg.groove === "funk" ? new Set([4, 12]) : new Set([4, 12]);
 
           for (let i = 0; i < totalSamples; i++) {
             const t = i / sampleRate;
-            const beatFloat = t / beatSec;
-            const beatIdx = Math.floor(beatFloat);
-            const beatPos = beatFloat - beatIdx;
-            const barIdx = Math.floor(beatIdx / 4);
-            const subStep = Math.floor(beatFloat * 2);
-            const subPos = (beatFloat * 2) - subStep;
+            const stepFloat = t / sixteenthSec;
+            const stepIdx = Math.floor(stepFloat);
+            const stepPos = stepFloat - stepIdx;
+            const stepInBar = stepIdx % 16;
+            const barIdx = Math.floor(stepIdx / 16);
+            const bassFreq = cfg.bass[barIdx % cfg.bass.length];
 
-            const isDropped = t >= dropTime && t < climaxTime + 1.8;
-            const isVictory = t >= climaxTime + 1.8;
-
-            // Brooding moody bass / 808
-            const bassFreq = bassNotes[barIdx % bassNotes.length];
-            let sample = 0;
+            const isDropped = t >= dropTime && t < climaxTime + 2.0;
+            const isVictory = t >= climaxTime + 2.0;
+            let sL = 0, sR = 0;
 
             if (isDropped) {
-              // Punchy 808 kick on beats 0 & 2.5
-              const stepInBar = beatIdx % 4;
-              if (stepInBar === 0 || stepInBar === 2) {
-                const kFreq = 135 * Math.exp(-beatPos * 16) + 46;
-                const kEnv = Math.exp(-beatPos * 7.5) * Math.min(1, beatPos / 0.004);
-                sample += Math.tanh(Math.sin(2 * Math.PI * kFreq * beatPos * beatSec) * 2.2) * kEnv * 0.44;
+              // Heavy Slowed 808 Kick + Distorted Sub Bass
+              if (kickSteps.has(stepInBar)) {
+                const kT = stepPos * sixteenthSec;
+                const kFreq = 115 * Math.exp(-kT * 28) + bassFreq;
+                const kEnv = Math.exp(-kT * 11) * Math.min(1, kT / 0.004);
+                const kVal = Math.tanh(Math.sin(2 * Math.PI * kFreq * kT) * cfg.drive) * kEnv * 0.48;
+                sL += kVal; sR += kVal;
               }
-              // Snare / clap on beats 1 & 3
-              if (stepInBar === 1 || stepInBar === 3) {
-                const nEnv = Math.exp(-beatPos * 18);
-                const noise = (hash01(i * 0.17) * 2 - 1);
-                sample += noise * nEnv * 0.22;
+              // Slowed Snare / Brazilian Rim Clap
+              if (snareSteps.has(stepInBar)) {
+                const nT = stepPos * sixteenthSec;
+                const nEnv = Math.exp(-nT * 24);
+                const snap = Math.sin(2 * Math.PI * 195 * nT) * Math.exp(-nT * 38) * 0.25;
+                const noise = (hash01(i * 0.19) * 2 - 1) * nEnv * 0.22;
+                sL += (noise + snap) * 0.95; sR += (noise + snap) * 1.05;
               }
-              // Crisp 8th-note hi-hat
-              const hatEnv = Math.exp(-subPos * 32);
-              sample += (hash01(i * 0.73) * 2 - 1) * hatEnv * 0.06;
+              // Slowed Hi-Hat ticks
+              if (stepInBar % 2 === 0) {
+                const hEnv = Math.exp(-stepPos * 14);
+                const h = (hash01(i * 0.71) * 2 - 1) * hEnv * 0.055;
+                sL += h; sR += h;
+              }
+              // Continuous Deep Sub-808 Drone
+              const barPos = (stepFloat % 16) / 16;
+              const subEnv = Math.exp(-barPos * 1.4);
+              const subVal = Math.tanh(Math.sin(2 * Math.PI * bassFreq * t) * (cfg.drive * 0.85)) * subEnv * 0.26;
+              sL += subVal; sR += subVal;
 
-              // Saturated 808 sub-bass
-              const bEnv = Math.exp(-beatPos * 2.6);
-              sample += Math.tanh(Math.sin(2 * Math.PI * bassFreq * t) * 2.0) * bEnv * 0.28;
-
-              // Signature Memphis cowbell / dark synth lead
-              if (isPhonk) {
-                const note = melodyNotes[subStep % melodyNotes.length];
-                const mEnv = Math.exp(-subPos * 7.5) * Math.min(1, subPos / 0.005);
-                const cow = Math.sin(2 * Math.PI * note * t) * 0.65 + Math.sin(2 * Math.PI * note * 1.498 * t) * 0.35;
-                sample += Math.tanh(cow * 1.6) * mEnv * 0.18;
-              } else {
-                const note = melodyNotes[beatIdx % melodyNotes.length] * 0.5;
-                const pad = Math.sin(2 * Math.PI * note * t) + 0.4 * Math.sin(2 * Math.PI * note * 1.5 * t);
-                sample += pad * 0.16;
+              // Signature Dark Slowed Cowbell / Detuned Synth Riff (stereo wide!)
+              if (stepInBar % 2 === 0) {
+                const rNote = cfg.riff[Math.floor(stepIdx / 2) % cfg.riff.length];
+                const rT = stepPos * sixteenthSec * 2;
+                const rEnv = Math.exp(-rT * (cfg.groove === "wave" ? 4.5 : 9.0)) * Math.min(1, rT / 0.005);
+                const toneL = Math.sin(2 * Math.PI * rNote * t) * 0.6 + Math.sin(2 * Math.PI * rNote * 1.498 * t) * 0.4;
+                const toneR = Math.sin(2 * Math.PI * (rNote * 1.004) * t) * 0.6 + Math.sin(2 * Math.PI * (rNote * 1.503) * t) * 0.4;
+                const driveLead = cfg.groove === "wave" ? 1.2 : 1.9;
+                sL += Math.tanh(toneL * driveLead) * rEnv * 0.20;
+                sR += Math.tanh(toneR * driveLead) * rEnv * 0.20;
               }
             } else if (isVictory) {
-              // Soaring triumphant summit chord (D major / power fifth swell)
-              const vt = t - (climaxTime + 1.8);
-              const swell = Math.min(1, vt / 0.8);
-              const chord =
-                Math.sin(2 * Math.PI * 146.83 * t) * 0.35 +
-                Math.sin(2 * Math.PI * 220.00 * t) * 0.28 +
-                Math.sin(2 * Math.PI * 293.66 * t) * 0.22 +
-                Math.sin(2 * Math.PI * 369.99 * t) * 0.18;
-              sample += chord * swell * 0.30;
+              // Deep Slowed Reverberant Summit Swell
+              const vt = t - (climaxTime + 2.0);
+              const sw = Math.min(1, vt / 0.65);
+              const root = cfg.bass[0] * 2;
+              const padL = Math.sin(2 * Math.PI * root * t) * 0.34 + Math.sin(2 * Math.PI * root * 1.5 * t) * 0.26 + Math.sin(2 * Math.PI * root * 2.0 * t) * 0.18;
+              const padR = Math.sin(2 * Math.PI * (root * 1.003) * t) * 0.34 + Math.sin(2 * Math.PI * (root * 1.497) * t) * 0.26 + Math.sin(2 * Math.PI * root * 2.0 * t) * 0.18;
+              sL += padL * sw * 0.30; sR += padR * sw * 0.30;
             } else {
-              // Pre-drop tense moody intro pulse
-              const pEnv = Math.exp(-beatPos * 4.5);
-              sample += Math.sin(2 * Math.PI * bassFreq * t) * pEnv * 0.26;
-              const note = melodyNotes[beatIdx % 4] * 0.5;
-              sample += Math.sin(2 * Math.PI * note * t) * Math.exp(-beatPos * 5.0) * 0.12;
+              // Moody Slowed+Reverb Tension Intro before the Beat Drop
+              const pEnv = Math.exp(-(stepFloat % 4) * 1.1);
+              const introSub = Math.tanh(Math.sin(2 * Math.PI * bassFreq * t) * 1.8) * pEnv * 0.28;
+              const rNote = cfg.riff[Math.floor(stepIdx / 4) % cfg.riff.length] * 0.5;
+              const darkPad = Math.sin(2 * Math.PI * rNote * t) * Math.exp(-(stepFloat % 4) * 0.9) * 0.15;
+              sL += introSub + darkPad; sR += introSub + darkPad * 0.92;
             }
 
-            // Fade out last 0.25s cleanly
             const tailFade = t > totalSec - 0.25 ? clamp01((totalSec - t) / 0.25) : 1;
-            L[i] += sample * tailFade;
-            R[i] += sample * tailFade;
+            dryL[i] = sL * tailFade;
+            dryR[i] = sR * tailFade;
+          }
+
+          // Fast 4-tap Stereo Slowed+Reverb Hall Processor
+          const d1 = 1847, d2 = 2593, d3 = 3517, d4 = 4639;
+          const wet = cfg.reverb;
+          const dryGain = 1.0 - wet * 0.35;
+          for (let i = 0; i < totalSamples; i++) {
+            const rL = (i >= d1 ? dryL[i - d1] * 0.38 : 0) + (i >= d2 ? dryR[i - d2] * 0.28 : 0)
+                     + (i >= d3 ? dryL[i - d3] * 0.20 : 0) + (i >= d4 ? dryR[i - d4] * 0.14 : 0);
+            const rR = (i >= d1 ? dryR[i - d1] * 0.38 : 0) + (i >= d2 ? dryL[i - d2] * 0.28 : 0)
+                     + (i >= d3 ? dryR[i - d3] * 0.20 : 0) + (i >= d4 ? dryL[i - d4] * 0.14 : 0);
+            L[i] += dryL[i] * dryGain + rL * wet;
+            R[i] += dryR[i] * dryGain + rR * wet;
           }
         }
 
-        // Synced Impact SFX Layer (Aura Whoosh, 3 Boulder Hammer Slams, Lightning Thunder + Shatter!)
-        if (mode !== "upload-only") {
-          function addBurst(timeSec, durSec, fn) {
-            const startSmp = Math.max(0, Math.floor(timeSec * sampleRate));
-            const lenSmp = Math.min(totalSamples - startSmp, Math.floor(durSec * sampleRate));
-            for (let k = 0; k < lenSmp; k++) {
-              const dt = k / sampleRate;
-              const val = fn(dt, k);
-              L[startSmp + k] += val;
-              R[startSmp + k] += val;
-            }
+        // Script-Synced Impact SFX Layer (fires on exact script scenes!)
+        function addBurst(timeSec, durSec, fn) {
+          const startSmp = Math.max(0, Math.floor(timeSec * sampleRate));
+          const lenSmp = Math.min(totalSamples - startSmp, Math.floor(durSec * sampleRate));
+          for (let k = 0; k < lenSmp; k++) {
+            const dt = k / sampleRate;
+            const val = fn(dt, k);
+            L[startSmp + k] += val;
+            R[startSmp + k] += val;
           }
+        }
 
-          // Stage 3: Aura Power-Up Whoosh + Sub Drop
-          addBurst(totalSec * 0.372, 0.55, (dt, k) => {
-            const freq = 180 + dt * 620;
-            const env = Math.exp(-dt * 5.5) * Math.min(1, dt / 0.02);
-            const sub = Math.sin(2 * Math.PI * (120 - dt * 110) * dt) * Math.exp(-dt * 8) * 0.32;
-            return (Math.sin(2 * Math.PI * freq * dt) * 0.16 + sub + (hash01(k * 0.31) * 2 - 1) * 0.09) * env;
-          });
-
-          // Stage 4: 3 Sledgehammer Boulder Impacts + Final Shatter Boom
-          const smashBase = totalSec * (0.47 + 0.18 * 0.32);
-          const smashSpan = totalSec * (0.18 * 0.50);
-          for (let h = 0; h < 3; h++) {
-            const hitTime = smashBase + (h + 0.52) * (smashSpan / 3);
-            const isFinal = h === 2;
-            addBurst(hitTime, isFinal ? 0.85 : 0.32, (dt, k) => {
-              const thud = Math.sin(2 * Math.PI * (150 * Math.exp(-dt * 18) + 42) * dt) * Math.exp(-dt * (isFinal ? 5 : 14));
-              const clang = Math.sin(2 * Math.PI * 820 * dt) * Math.exp(-dt * 28) * 0.25;
-              const crumble = (hash01(k * 0.91 + h * 17) * 2 - 1) * Math.exp(-dt * (isFinal ? 3.5 : 16)) * (isFinal ? 0.42 : 0.22);
-              return (thud * (isFinal ? 0.48 : 0.34) + clang + crumble);
+        parsed.scenes.forEach((sc) => {
+          const scStart = sc.startFrac * totalSec;
+          const scDur = (sc.endFrac - sc.startFrac) * totalSec;
+          if (sc.stage === "aura") {
+            addBurst(scStart + scDur * 0.39, 0.55, (dt, k) => {
+              const freq = 180 + dt * 620;
+              const env = Math.exp(-dt * 5.5) * Math.min(1, dt / 0.02);
+              const sub = Math.sin(2 * Math.PI * (120 - dt * 110) * dt) * Math.exp(-dt * 8) * 0.32;
+              return (Math.sin(2 * Math.PI * freq * dt) * 0.15 + sub + (hash01(k * 0.31) * 2 - 1) * 0.09) * env;
+            });
+          } else if (sc.stage === "boulder") {
+            const smashBase = scStart + scDur * 0.32;
+            const smashSpan = scDur * 0.50;
+            for (let h = 0; h < 3; h++) {
+              const hitTime = smashBase + (h + 0.52) * (smashSpan / 3);
+              const isFinal = h === 2;
+              addBurst(hitTime, isFinal ? 0.85 : 0.32, (dt, k) => {
+                const thud = Math.sin(2 * Math.PI * (150 * Math.exp(-dt * 18) + 42) * dt) * Math.exp(-dt * (isFinal ? 5 : 14));
+                const clang = Math.sin(2 * Math.PI * 820 * dt) * Math.exp(-dt * 28) * 0.25;
+                const crumble = (hash01(k * 0.91 + h * 17) * 2 - 1) * Math.exp(-dt * (isFinal ? 3.5 : 16)) * (isFinal ? 0.42 : 0.22);
+                return (thud * (isFinal ? 0.48 : 0.34) + clang + crumble);
+              });
+            }
+          } else if (sc.stage === "storm") {
+            addBurst(scStart + scDur * 0.34, 1.45, (dt, k) => {
+              const crack = (hash01(k * 0.53) * 2 - 1) * Math.exp(-dt * 3.8) * 0.48;
+              const thunder = Math.sin(2 * Math.PI * (78 * Math.exp(-dt * 2.5) + 34) * dt) * Math.exp(-dt * 2.6) * 0.42;
+              const glass = Math.sin(2 * Math.PI * (1850 + (k % 7) * 190) * dt) * Math.exp(-dt * 7.5) * 0.12;
+              return crack + thunder + glass;
             });
           }
+        });
 
-          // Stage 6: Climax Lightning Crack + Shortcut Shatter Cascade!
-          addBurst(totalSec * (0.81 + 0.19 * 0.34), 1.45, (dt, k) => {
-            const crack = (hash01(k * 0.53) * 2 - 1) * Math.exp(-dt * 3.8) * 0.48;
-            const thunder = Math.sin(2 * Math.PI * (78 * Math.exp(-dt * 2.5) + 34) * dt) * Math.exp(-dt * 2.6) * 0.42;
-            const glass = Math.sin(2 * Math.PI * (1850 + (k % 7) * 190) * dt) * Math.exp(-dt * 7.5) * 0.12;
-            return crack + thunder + glass;
-          });
-        }
-
-        // Transparent soft limiter across whole stereo mix
         for (let i = 0; i < totalSamples; i++) {
-          L[i] = Math.tanh(L[i] * 0.95);
-          R[i] = Math.tanh(R[i] * 0.95);
+          L[i] = Math.tanh(L[i] * 0.94);
+          R[i] = Math.tanh(R[i] * 0.94);
         }
 
         synthCacheKey = key;
@@ -7894,10 +7623,7 @@
       }
 
       function stopRaceLoop() {
-        if (animId) {
-          cancelAnimationFrame(animId);
-          animId = null;
-        }
+        if (animId) { cancelAnimationFrame(animId); animId = null; }
       }
 
       function startRaceLoop() {
@@ -7937,7 +7663,7 @@
           try { await ac.resume(); } catch (_) {}
         }
         const totalSec = getDurationSec();
-        statusText.textContent = "Building synced Phonk & SFX soundtrack...";
+        statusText.textContent = "Synthesizing Slowed + Reverb Phonk & Impact SFX...";
         const audioBuf = await buildRaceAudioBuffer(totalSec);
         const src = ac.createBufferSource();
         src.buffer = audioBuf;
@@ -7949,7 +7675,7 @@
         playStartMs = performance.now();
         previewTimeSec = 0;
         isPlaying = true;
-        statusText.textContent = `Playing ${totalSec}s Stickman Race preview...`;
+        statusText.textContent = `Playing ${totalSec}s script-driven Stickman Race...`;
       });
 
       stopBtn.addEventListener("click", () => {
@@ -7978,10 +7704,8 @@
         const muxerOk = await ensureMp4MuxerLoaded();
         if (!muxerOk) throw new Error("mp4-muxer did not load");
 
-        const width = canvas.width;
-        const height = canvas.height;
+        const width = canvas.width, height = canvas.height;
         const bitrate = width >= 1080 ? 5200000 : 3200000;
-
         const avcProfiles = ["avc1.42001f", "avc1.4d0028", "avc1.640028", "avc1.42E01E"];
         let videoConfig = null;
         for (const codec of avcProfiles) {
@@ -7993,8 +7717,7 @@
         }
         if (!videoConfig) throw new Error("No supported H.264 encoder found");
 
-        let audioConfig = null;
-        let muxerAudioCodec = null;
+        let audioConfig = null, muxerAudioCodec = null;
         if (audioBuf && typeof AudioEncoder !== "undefined" && typeof AudioData !== "undefined") {
           const cands = [
             { codec: "mp4a.40.2", muxerCodec: "aac", sampleRate: 48000, numberOfChannels: 2, bitrate: 128000 },
@@ -8021,13 +7744,7 @@
           fastStart: "in-memory",
           firstTimestampBehavior: "offset"
         };
-        if (audioConfig) {
-          muxerOpts.audio = {
-            codec: muxerAudioCodec,
-            numberOfChannels: 2,
-            sampleRate: 48000
-          };
-        }
+        if (audioConfig) muxerOpts.audio = { codec: muxerAudioCodec, numberOfChannels: 2, sampleRate: 48000 };
         const muxer = new window.Mp4Muxer.Muxer(muxerOpts);
         let encoderError = null;
 
@@ -8053,10 +7770,7 @@
           if (encoderError) throw encoderError;
           renderRaceAt(i / EXPORT_FPS, totalSec);
 
-          const frame = new VideoFrame(canvas, {
-            timestamp: Math.round(i * 1000000 / EXPORT_FPS),
-            duration: frameDurationUs
-          });
+          const frame = new VideoFrame(canvas, { timestamp: Math.round(i * 1000000 / EXPORT_FPS), duration: frameDurationUs });
           videoEncoder.encode(frame, { keyFrame: i % (EXPORT_FPS * 2) === 0 });
           frame.close();
 
@@ -8077,11 +7791,10 @@
         if (encoderError) throw encoderError;
 
         if (audioEncoder && audioBuf) {
-          statusText.textContent = "Encoding Phonk & SFX audio track...";
+          statusText.textContent = "Encoding Slowed Phonk & SFX audio track...";
           progressBar.style.width = "92%";
           const sampleRate = audioBuf.sampleRate;
-          const ch0 = audioBuf.getChannelData(0);
-          const ch1 = audioBuf.getChannelData(1);
+          const ch0 = audioBuf.getChannelData(0), ch1 = audioBuf.getChannelData(1);
           const chunkFrames = 1024;
           for (let offset = 0; offset < audioBuf.length; offset += chunkFrames) {
             if (encoderError) throw encoderError;
@@ -8090,12 +7803,8 @@
             planar.set(ch0.subarray(offset, offset + frames), 0);
             planar.set(ch1.subarray(offset, offset + frames), frames);
             const audioData = new AudioData({
-              format: "f32-planar",
-              sampleRate,
-              numberOfFrames: frames,
-              numberOfChannels: 2,
-              timestamp: Math.round((offset / sampleRate) * 1000000),
-              data: planar
+              format: "f32-planar", sampleRate, numberOfFrames: frames, numberOfChannels: 2,
+              timestamp: Math.round((offset / sampleRate) * 1000000), data: planar
             });
             audioEncoder.encode(audioData);
             audioData.close();
@@ -8128,7 +7837,6 @@
         const videoStream = canvas.captureStream(EXPORT_FPS);
         const videoTrack = videoStream.getVideoTracks()[0];
         const dest = ac.createMediaStreamDestination();
-
         const gain = ac.createGain();
         gain.gain.value = 1.0;
         gain.connect(dest);
@@ -8145,9 +7853,7 @@
 
         return await new Promise((resolve, reject) => {
           const chunks = [];
-          let loopId = null;
-          let frameCount = 0;
-          let lastDraw = 0;
+          let loopId = null, frameCount = 0, lastDraw = 0;
           const frameIntervalMs = 1000 / EXPORT_FPS;
           let srcNode = null;
 
@@ -8199,8 +7905,9 @@
       function setRaceControlsLocked(locked) {
         exportBtn.disabled = locked;
         playBtn.disabled = locked;
-        presetSelect.disabled = locked;
-        durationSelect.disabled = locked;
+        scriptInput.disabled = locked;
+        durationInput.disabled = locked;
+        songSelect.disabled = locked;
         resSelect.disabled = locked;
         engineSelect.disabled = locked;
       }
@@ -8230,7 +7937,7 @@
         const mode = engineSelect.value;
 
         try {
-          statusText.textContent = "Synthesizing Dark Phonk Beat & Impact SFX...";
+          statusText.textContent = "Synthesizing Slowed + Reverb Phonk & Impact SFX...";
           const audioBuf = await buildRaceAudioBuffer(totalSec);
           let result = null;
           if (mode === "classic-webm") {
@@ -8275,12 +7982,12 @@
         }
       });
 
-      // Listen to hub view changes cleanly
       window.addEventListener("qps:viewchange", (e) => {
         const target = e.detail && e.detail.target;
         isActiveView = (target === "race");
         if (isActiveView) {
           applyResolution();
+          syncSongInfoUI();
           renderRaceAt(previewTimeSec, getDurationSec());
           startRaceLoop();
         } else {
@@ -8290,9 +7997,9 @@
       });
 
       applyResolution();
+      syncSongInfoUI();
       renderRaceAt(0, getDurationSec());
     })();
   </script>
-
 </body>
 </html>
