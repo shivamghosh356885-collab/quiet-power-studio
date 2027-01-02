@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Quiet Power Studio (v5.3)</title>
+  <title>Quiet Power Studio (v5.4)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&family=Noto+Sans+Devanagari:wght@700;800;900&display=swap" rel="stylesheet" />
@@ -661,7 +661,7 @@
       <div class="brand-dot"></div>
       <div class="brand">Quiet Power Studio</div>
     </div>
-    <div id="versionBadge" class="version-badge">v5.3</div>
+    <div id="versionBadge" class="version-badge">v5.4</div>
   </header>
 
   <nav class="hub-nav-wrap" aria-label="Studio Switcher">
@@ -1228,36 +1228,43 @@
           <div class="sr-stage-strip" id="sr_stageStrip"></div>
         </section>
 
-        <!-- STEP 2: BEAT-MATCHED AUDIO, SMOOTHNESS & EXPORT -->
+        <!-- STEP 2: SUBSCRIBE POP-UP, SOUND EFFECTS ONLY & EXPORT -->
         <section class="panel">
           <div class="panel-header">
-            <h2 class="panel-title">2. Beat-Matched Audio &amp; Smooth Export</h2>
+            <h2 class="panel-title">2. Subscribe Pop-Up, Sound Effects &amp; Export</h2>
             <span class="step-pill" id="sr_resBadge">720×1280 • 24fps • 2.5D</span>
           </div>
 
-          <div class="row">
-            <div style="grid-column: 1 / -1;">
-              <label for="sr_songSelect">Audio Mode / Trending Slowed Phonk Groove</label>
-              <select id="sr_songSelect">
-                <option value="xcool">X-COOL! Style Beat (88 BPM Slowed+Reverb • Multi-Act up to 90s)</option>
-                <option value="sfx_only">Impact SFX Only (Best — Add Official Song in YT Shorts)</option>
-                <option value="montagem_alquimia">MONTAGEM ALQUIMIA Style Beat (80 BPM • Multi-Act up to 90s)</option>
-                <option value="avangard">AVANGARD Style Beat (84 BPM Slowed+Reverb • Multi-Act)</option>
-                <option value="revenge">REVENGE Style Beat (76 BPM Super Slowed • Multi-Act)</option>
-                <option value="funk_abnormal">FUNK ABNORMAL Style Beat (92 BPM • Multi-Act)</option>
-                <option value="worry">worry Style Beat (74 BPM Ultra Slowed • Multi-Act)</option>
-                <option value="mutilator">MUTILATOR Style Beat (86 BPM • Multi-Act)</option>
-                <option value="eclipser">ECLIPSER Style Beat (78 BPM Ultra Slowed • Multi-Act)</option>
-                <option value="pulsebreaker">PULSEBREAKER Style Beat (82 BPM • Multi-Act)</option>
-                <option value="no_batidao">NO BATIDÃO Style Beat (90 BPM • Multi-Act)</option>
-                <option value="uploaded">Uploaded Custom Song (.mp3 / .wav) + Beat-Synced SFX</option>
-              </select>
+          <div class="audio-box" style="margin-top: 0; margin-bottom: 12px; border-color: rgba(245, 183, 49, 0.42); background: rgba(245, 183, 49, 0.06);">
+            <div class="row">
+              <div>
+                <label for="sr_subCtaSelect">Subscribe Pop-Up Timing</label>
+                <select id="sr_subCtaSelect">
+                  <option value="finale">Final Climax (Best for Subs)</option>
+                  <option value="both">Mid-Video + Final Climax (2× Trigger)</option>
+                  <option value="mid">Mid-Video Peak</option>
+                  <option value="off">Off</option>
+                </select>
+              </div>
+              <div>
+                <label for="sr_subPresetSelect">High-Converting Message Preset</label>
+                <select id="sr_subPresetSelect">
+                  <option value="ONLY 1% MOVE IN SILENCE — SUBSCRIBE IF YOU'RE ONE">Only 1% Move in Silence (Best)</option>
+                  <option value="DON'T LOSE THIS MINDSET — SUBSCRIBE TO STAY LOCKED IN">Don't Lose This Mindset</option>
+                  <option value="MOST SCROLL &amp; FORGET. THE 1% SUBSCRIBE &amp; WIN.">Most Scroll &amp; Forget. 1% Win.</option>
+                  <option value="IF THIS HIT HOME, JOIN THE QUIET 1% TODAY">If This Hit Home, Join the 1%</option>
+                  <option value="SUBSCRIBE NOW — YOUR FUTURE SELF WILL THANK YOU">Your Future Self Will Thank You</option>
+                </select>
+              </div>
+            </div>
+            <div style="margin-top: 8px;">
+              <label for="sr_subMsgInput">Powerful Subscribe Message (Shown on Pop-Up Card)</label>
+              <input id="sr_subMsgInput" value="ONLY 1% MOVE IN SILENCE — SUBSCRIBE IF YOU'RE ONE" placeholder="Type any powerful subscribe hook message..." />
             </div>
           </div>
 
-          <div class="diag-line" id="sr_songInfoLine" style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
-            <span id="sr_songInfoText">88 BPM beat-locked multi-act Slowed+Reverb groove • Cuts snap to musical bars</span>
-            <button id="sr_copySongBtn" type="button" style="width: auto; flex: 0 0 auto; padding: 6px 10px; font-size: 11.5px;">Copy YT Song Name</button>
+          <div class="diag-line" id="sr_songInfoLine">
+            <span id="sr_songInfoText">Audio: Impact Sound Effects Only (Hook Hit, Transition Whooshes, Shield &amp; Smash SFX + Subscribe Bell) — Add your song inside YouTube Shorts &rarr; Add Sound.</span>
           </div>
 
           <div class="row" style="margin-top: 10px;">
@@ -1275,18 +1282,6 @@
                 <option value="fast-mp4">Fast Real MP4 (H.264 + AAC)</option>
                 <option value="classic-webm">Classic WebM (Duration Patched)</option>
               </select>
-            </div>
-            <div>
-              <label for="sr_audioOffsetInput">Uploaded Song Start At (Sec)</label>
-              <input id="sr_audioOffsetInput" type="number" min="0" max="240" step="0.5" value="0" />
-            </div>
-          </div>
-
-          <div class="audio-box">
-            <label for="sr_audioUpload">Or Upload Your Exact Song MP3 (.mp3 / .wav / .m4a — Auto-Matches up to 90s!)</label>
-            <input id="sr_audioUpload" type="file" accept="audio/*" />
-            <div class="hint" id="sr_audioHint" style="margin-top: 6px;">
-              Upload any song MP3 to auto-detect its loudest beat drop and match video duration up to 1:30 — or export with <strong>Impact SFX Only</strong> to pair official audio in YouTube Shorts.
             </div>
           </div>
 
@@ -3693,7 +3688,7 @@
     (function () {
       "use strict";
 
-      const STUDIO_HUB_VERSION = "v5.3";
+      const STUDIO_HUB_VERSION = "v5.4";
       const LOGICAL_W = 1080;
       const LOGICAL_H = 1920;
       const EXPORT_FPS = 24;
@@ -6285,7 +6280,7 @@
     (function () {
       "use strict";
 
-      const RACE_VERSION = "v5.3";
+      const RACE_VERSION = "v5.4";
       const LOGICAL_W = 1080;
       const LOGICAL_H = 1920;
       const EXPORT_FPS = 24;
@@ -6306,14 +6301,12 @@
       const len60Btn = document.getElementById("sr_len60Btn");
       const len90Btn = document.getElementById("sr_len90Btn");
       const autoFitBtn = document.getElementById("sr_autoFitBtn");
-      const songSelect = document.getElementById("sr_songSelect");
+      const subCtaSelect = document.getElementById("sr_subCtaSelect");
+      const subPresetSelect = document.getElementById("sr_subPresetSelect");
+      const subMsgInput = document.getElementById("sr_subMsgInput");
       const songInfoText = document.getElementById("sr_songInfoText");
-      const copySongBtn = document.getElementById("sr_copySongBtn");
       const resSelect = document.getElementById("sr_resSelect");
       const engineSelect = document.getElementById("sr_engineSelect");
-      const audioOffsetInput = document.getElementById("sr_audioOffsetInput");
-      const audioUpload = document.getElementById("sr_audioUpload");
-      const audioHint = document.getElementById("sr_audioHint");
       const resBadge = document.getElementById("sr_resBadge");
       const sceneBadge = document.getElementById("sr_sceneBadge");
       const stagePill = document.getElementById("sr_stagePill");
@@ -6358,69 +6351,6 @@
         race:        "Dual Ascent"
       };
 
-      const TRENDING_SONGS = {
-        xcool: {
-          searchTitle: "X-COOL! (Slowed) - tienanh109, HDN, MC K3",
-          bpm: 88, groove: "funk", drive: 2.8, reverb: 0.42,
-          bass: [55.00, 55.00, 49.00, 43.65],
-          riff: [220.00, 261.63, 329.63, 293.66, 220.00, 246.94, 261.63, 196.00]
-        },
-        montagem_alquimia: {
-          searchTitle: "MONTAGEM ALQUIMIA (Slowed) - h6itam, n7san7os",
-          bpm: 80, groove: "funk", drive: 3.1, reverb: 0.45,
-          bass: [46.25, 46.25, 51.91, 41.20],
-          riff: [185.00, 220.00, 277.18, 246.94, 185.00, 207.65, 220.00, 164.81]
-        },
-        avangard: {
-          searchTitle: "AVANGARD (Slowed + Reverb) - LONOWN",
-          bpm: 84, groove: "wave", drive: 2.2, reverb: 0.50,
-          bass: [65.41, 58.27, 51.91, 49.00],
-          riff: [261.63, 311.13, 392.00, 349.23, 311.13, 293.66, 261.63, 233.08]
-        },
-        revenge: {
-          searchTitle: "REVENGE (Super Slowed) - 1HXSX & wnorg17",
-          bpm: 76, groove: "phonk", drive: 3.2, reverb: 0.46,
-          bass: [49.00, 49.00, 43.65, 36.71],
-          riff: [196.00, 233.08, 293.66, 261.63, 196.00, 220.00, 233.08, 174.61]
-        },
-        funk_abnormal: {
-          searchTitle: "FUNK ABNORMAL (Slowed) - DJ V12 & SXID",
-          bpm: 92, groove: "funk", drive: 3.0, reverb: 0.36,
-          bass: [61.74, 61.74, 55.00, 49.00],
-          riff: [246.94, 293.66, 369.99, 329.63, 246.94, 277.18, 293.66, 220.00]
-        },
-        worry: {
-          searchTitle: "worry (Ultra Slowed) - LONOWN & riserayss",
-          bpm: 74, groove: "wave", drive: 1.9, reverb: 0.52,
-          bass: [58.27, 51.91, 46.25, 43.65],
-          riff: [233.08, 277.18, 349.23, 311.13, 277.18, 261.63, 233.08, 207.65]
-        },
-        mutilator: {
-          searchTitle: "MUTILATOR (Slowed) - ZMAJOR & Lurk",
-          bpm: 86, groove: "phonk", drive: 3.1, reverb: 0.38,
-          bass: [51.91, 51.91, 46.25, 41.20],
-          riff: [207.65, 246.94, 311.13, 277.18, 207.65, 233.08, 246.94, 185.00]
-        },
-        eclipser: {
-          searchTitle: "ECLIPSER (Ultra Slowed) - PINKY SMASH",
-          bpm: 78, groove: "phonk", drive: 2.7, reverb: 0.48,
-          bass: [43.65, 43.65, 49.00, 38.89],
-          riff: [174.61, 207.65, 261.63, 233.08, 174.61, 196.00, 207.65, 155.56]
-        },
-        pulsebreaker: {
-          searchTitle: "PULSEBREAKER (Super Slowed) - OTVphonk & ZERTAL",
-          bpm: 82, groove: "funk", drive: 2.9, reverb: 0.44,
-          bass: [55.00, 49.00, 43.65, 49.00],
-          riff: [220.00, 246.94, 293.66, 329.63, 293.66, 261.63, 246.94, 220.00]
-        },
-        no_batidao: {
-          searchTitle: "NO BATIDÃO (Slowed) - ZXKAI & slxughter",
-          bpm: 90, groove: "funk", drive: 3.0, reverb: 0.38,
-          bass: [65.41, 65.41, 58.27, 51.91],
-          riff: [261.63, 311.13, 349.23, 392.00, 311.13, 293.66, 261.63, 233.08]
-        }
-      };
-
       // Rich 18-Scene Original Quiet Power Story Bank for 24s / 37s / 60s / 90s Auto-Scaling!
       const MASTER_ARC_POOL = [
         "[soundwave] LOUD EGO vs QUIET POWER | Let them scream. Stay calm.",
@@ -6453,9 +6383,7 @@
       let playAudioStartAcTime = -1;
       let audioCtx = null;
       let activeAudioSource = null;
-      let uploadedAudioBuffer = null;
-      let detectedUploadDropSec = null;
-      let detectedUploadRms = null; // 20fps RMS energy curve for uploaded audio beat-pulse!
+      const DEFAULT_BPM = 88;
       let synthCacheKey = "";
       let synthCacheBuffer = null;
       let exportedVideoUrl = null;
@@ -6488,94 +6416,30 @@
         return Math.max(8, Math.min(MAX_DURATION_SEC, Number.isFinite(v) && v > 0 ? v : 37));
       }
 
-      function getAudioOffsetSec() {
-        const v = Number(audioOffsetInput ? audioOffsetInput.value : 0);
-        return Math.max(0, Number.isFinite(v) ? v : 0);
-      }
-
       function getActiveBpm() {
-        const song = TRENDING_SONGS[songSelect.value];
-        return song ? song.bpm : 88;
+        return DEFAULT_BPM;
       }
 
-      // Compute exact beat drop time (respects manual user input, detected uploaded drop, or BPM-aligned auto bar)
+      // Compute exact beat drop time (respects manual user input or BPM-aligned auto bar)
       function getEffectiveDropTimeSec(totalSec) {
         const manual = dropSecInput ? Number(dropSecInput.value) : NaN;
         if (dropSecInput && dropSecInput.value.trim() !== "" && Number.isFinite(manual) && manual >= 0 && manual < totalSec - 2) {
           return manual;
         }
-        if (songSelect.value === "uploaded" && detectedUploadDropSec !== null) {
-          const shifted = detectedUploadDropSec - getAudioOffsetSec();
-          if (shifted >= 1.5 && shifted < totalSec - 3) return shifted;
-        }
         const bpm = getActiveBpm();
         const barSec = (60 / bpm) * 4;
-        // Drop right after 2 bars (~5.4s at 88 BPM) for shorter videos, or 3 bars (~8.2s) for 55-90s videos!
         const barsIntro = totalSec >= 55 ? 3 : 2;
         return Math.min(totalSec * 0.22, barsIntro * barSec);
       }
 
-      // Analyze uploaded audio RMS curve & detect strongest bass-drop energy jump!
-      function analyzeUploadedAudio(buf) {
-        try {
-          const sr = buf.sampleRate;
-          const ch = buf.getChannelData(0);
-          const hop = Math.max(1, Math.floor(sr / 20)); // 20 Hz envelope
-          const n = Math.floor(ch.length / hop);
-          const rms = new Float32Array(n);
-          let maxR = 0.001;
-          for (let i = 0; i < n; i++) {
-            let sum = 0;
-            const s0 = i * hop, s1 = Math.min(ch.length, s0 + hop);
-            for (let k = s0; k < s1; k++) { const v = ch[k]; sum += v * v; }
-            const r = Math.sqrt(sum / Math.max(1, s1 - s0));
-            rms[i] = r;
-            if (r > maxR) maxR = r;
-          }
-          for (let i = 0; i < n; i++) rms[i] /= maxR;
-
-          // Locate strongest sudden energy rise between 2s and 32s (classic Phonk drop!)
-          let bestIdx = -1, bestJump = 0;
-          const startFrame = Math.min(n - 1, 40); // 2s
-          const endFrame = Math.min(n - 20, Math.floor(Math.min(35, buf.duration * 0.5) * 20));
-          for (let i = startFrame; i < endFrame; i++) {
-            let prevAvg = 0, nextAvg = 0;
-            for (let j = Math.max(0, i - 20); j < i; j++) prevAvg += rms[j];
-            for (let j = i; j < Math.min(n, i + 20); j++) nextAvg += rms[j];
-            prevAvg /= 20; nextAvg /= 20;
-            const jump = nextAvg - prevAvg;
-            if (jump > bestJump && nextAvg > 0.45) {
-              bestJump = jump;
-              bestIdx = i;
-            }
-          }
-          detectedUploadRms = rms;
-          detectedUploadDropSec = bestIdx > 0 ? (bestIdx / 20) : null;
-        } catch (_) {
-          detectedUploadRms = null;
-          detectedUploadDropSec = null;
-        }
-      }
-
-      // Compute beat kick pulse (0..1) at any timestamp for smooth beat-reactive camera & glow!
+      // Compute smooth rhythmic visual pulse (0..1) for camera & glow energy
       function getBeatPulseAt(elapsedSec, totalSec) {
-        const songKey = songSelect.value;
-        if (songKey === "uploaded" && detectedUploadRms && detectedUploadRms.length > 0) {
-          const tAud = elapsedSec + getAudioOffsetSec();
-          const idx = Math.floor(tAud * 20) % detectedUploadRms.length;
-          const cur = detectedUploadRms[idx] || 0;
-          const prev = detectedUploadRms[Math.max(0, idx - 1)] || 0;
-          return clamp01(Math.max(0, cur - prev * 0.72) * 2.2);
-        }
-        const cfg = TRENDING_SONGS[songKey] || TRENDING_SONGS.xcool;
+        const beatSec = 60 / getActiveBpm();
         const dropTime = getEffectiveDropTimeSec(totalSec);
         if (elapsedSec < dropTime) {
-          // Subtle slow tension pulse during intro
-          const beatSec = 60 / cfg.bpm;
           const bp = (elapsedSec % beatSec) / beatSec;
           return Math.exp(-bp * 6) * 0.28;
         }
-        const beatSec = 60 / cfg.bpm;
         const halfBeat = beatSec * 0.5;
         const pos = ((elapsedSec - dropTime) % halfBeat) / halfBeat;
         return Math.exp(-pos * 8.5);
@@ -7013,37 +6877,12 @@ Make scene 1 an explosive 0:00 hook, build tension through the middle, and end t
       }
 
       function syncSongInfoUI() {
-        const key = songSelect.value;
-        const song = TRENDING_SONGS[key];
         const totalSec = getDurationSec();
         const dropAt = getEffectiveDropTimeSec(totalSec);
-        if (song) {
-          songInfoText.textContent = `${song.bpm} BPM Beat-Locked Multi-Act Groove (Drop @ ${dropAt.toFixed(1)}s) • YT Audio: ${song.searchTitle}`;
-          copySongBtn.style.display = "inline-block";
-        } else if (key === "sfx_only") {
-          songInfoText.textContent = `Impact SFX Only (Cuts locked to ${getActiveBpm()} BPM, Drop @ ${dropAt.toFixed(1)}s) — Add official song in YT Shorts!`;
-          copySongBtn.style.display = "none";
-        } else {
-          const dropNote = detectedUploadDropSec !== null ? ` • Auto Drop @ ${dropAt.toFixed(1)}s` : "";
-          songInfoText.textContent = uploadedAudioBuffer
-            ? `Uploaded MP3 (${uploadedAudioBuffer.duration.toFixed(1)}s${dropNote}) + Beat-Reactive Visuals & SFX.`
-            : "Upload your .mp3/.wav file below to auto-match up to 90s!";
-          copySongBtn.style.display = "none";
+        if (songInfoText) {
+          songInfoText.textContent = `Audio: Impact Sound Effects Only (Cuts locked to ${getActiveBpm()} BPM, Drop @ ${dropAt.toFixed(1)}s + Subscribe Bell) — Add your song inside YouTube Shorts → Add Sound.`;
         }
       }
-
-      copySongBtn.addEventListener("click", async () => {
-        const song = TRENDING_SONGS[songSelect.value];
-        if (!song) return;
-        try {
-          await navigator.clipboard.writeText(song.searchTitle);
-          const orig = copySongBtn.textContent;
-          copySongBtn.textContent = "Copied!";
-          setTimeout(() => { copySongBtn.textContent = orig; }, 1400);
-        } catch (_) {
-          statusText.textContent = `Search on YouTube Shorts Add Sound: ${song.searchTitle}`;
-        }
-      });
 
       function invalidateAndRefresh() {
         synthCacheBuffer = null;
@@ -7052,11 +6891,17 @@ Make scene 1 an explosive 0:00 hook, build tension through the middle, and end t
         if (!isPlaying && !isExporting) renderRaceAt(previewTimeSec, getDurationSec());
       }
 
-      songSelect.addEventListener("change", invalidateAndRefresh);
       scriptInput.addEventListener("input", invalidateAndRefresh);
       durationInput.addEventListener("input", invalidateAndRefresh);
       if (dropSecInput) dropSecInput.addEventListener("input", invalidateAndRefresh);
-      if (audioOffsetInput) audioOffsetInput.addEventListener("input", invalidateAndRefresh);
+      if (subCtaSelect) subCtaSelect.addEventListener("change", invalidateAndRefresh);
+      if (subMsgInput) subMsgInput.addEventListener("input", () => {
+        if (!isPlaying && !isExporting) renderRaceAt(previewTimeSec, getDurationSec());
+      });
+      if (subPresetSelect) subPresetSelect.addEventListener("change", () => {
+        if (subMsgInput) subMsgInput.value = subPresetSelect.value;
+        if (!isPlaying && !isExporting) renderRaceAt(previewTimeSec, getDurationSec());
+      });
 
       function applyResolution() {
         const [w, h] = resSelect.value.split("x").map(Number);
@@ -7068,32 +6913,6 @@ Make scene 1 an explosive 0:00 hook, build tension through the middle, and end t
         if (isExporting) return;
         applyResolution();
         renderRaceAt(previewTimeSec, getDurationSec());
-      });
-
-      audioUpload.addEventListener("change", async (e) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-        try {
-          const ac = getAudioContext();
-          uploadedAudioBuffer = await ac.decodeAudioData(await file.arrayBuffer());
-          analyzeUploadedAudio(uploadedAudioBuffer);
-          synthCacheBuffer = null;
-          compiledCacheKey = "";
-          songSelect.value = "uploaded";
-
-          // Automatically match duration to uploaded song length (up to 90s / 1:30!)
-          const matchedSec = Math.max(10, Math.min(MAX_DURATION_SEC, Math.round(uploadedAudioBuffer.duration * 2) / 2));
-          durationInput.value = matchedSec;
-          autoFitCurrentScriptToDuration(matchedSec);
-          syncSongInfoUI();
-
-          const dropMsg = detectedUploadDropSec !== null
-            ? ` • Detected beat drop at ${detectedUploadDropSec.toFixed(1)}s!`
-            : "";
-          audioHint.textContent = `Loaded "${file.name}" (${uploadedAudioBuffer.duration.toFixed(1)}s) — auto-matched video to ${matchedSec}s${dropMsg}`;
-        } catch (err) {
-          audioHint.textContent = "Could not decode audio file: " + err.message;
-        }
       });
 
       // ---- SHARED QUIET POWER ARCHITECTURAL PRIMITIVES ----
@@ -8338,6 +8157,9 @@ Make scene 1 an explosive 0:00 hook, build tension through the middle, and end t
         ctx.fillStyle = vig;
         ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
 
+        // High-Converting Subscribe Pop-Up with Powerful Psychological Message
+        drawStickmanSubscribePopup(elapsedSec, safeTotal, compiled);
+
         // Clean @quietpowerdaily022 watermark
         const wm = (handleInput.value || "@quietpowerdaily022").trim();
         if (wm) {
@@ -8354,16 +8176,249 @@ Make scene 1 an explosive 0:00 hook, build tension through the middle, and end t
         ctx.setTransform(1, 0, 0, 1, 0, 0);
       }
 
-      // ---- MULTI-ACT 90s SLOWED+REVERB SYNTH + BEAT-SYNCED IMPACT SFX ----
+      // ---- HIGH-CONVERTING QUIET POWER SUBSCRIBE POP-UP ENGINE ----
+      function getStickmanSubWindows(totalSec, compiled) {
+        const mode = subCtaSelect ? subCtaSelect.value : "finale";
+        if (!mode || mode === "off") return [];
+        const wins = [];
+        const showDur = Math.min(3.8, Math.max(2.6, totalSec * 0.14));
+        if (mode === "mid" || mode === "both") {
+          const midStart = Math.max(2.2, totalSec * 0.44);
+          wins.push({ start: midStart, dur: Math.min(3.2, showDur), clickAt: midStart + Math.min(3.2, showDur) * 0.45 });
+        }
+        if (mode === "finale" || mode === "both") {
+          const lastSc = compiled && compiled.scenes && compiled.scenes.length
+            ? compiled.scenes[compiled.scenes.length - 1]
+            : null;
+          const finDur = Math.min(4.0, Math.max(2.8, lastSc ? lastSc.durSec * 0.80 : showDur));
+          const finStart = Math.max(2.5, totalSec - finDur - 0.18);
+          wins.push({ start: finStart, dur: finDur, clickAt: finStart + finDur * 0.44 });
+        }
+        return wins;
+      }
+
+      function drawStickmanSubscribePopup(elapsedSec, totalSec, compiled) {
+        const wins = getStickmanSubWindows(totalSec, compiled);
+        if (!wins.length) return;
+        let activeWin = null;
+        for (let i = 0; i < wins.length; i++) {
+          if (elapsedSec >= wins[i].start && elapsedSec <= wins[i].start + wins[i].dur) {
+            activeWin = wins[i];
+            break;
+          }
+        }
+        if (!activeWin) return;
+
+        const p = clamp01((elapsedSec - activeWin.start) / Math.max(0.2, activeWin.dur));
+        let alpha = 1, slideY = 0, scale = 1;
+        if (p < 0.14) {
+          const k = easeOutBack(p / 0.14);
+          alpha = clamp01((p / 0.14) * 1.4);
+          slideY = (1 - clamp01(p / 0.14)) * 42;
+          scale = 0.84 + 0.16 * k;
+        } else if (p > 0.86) {
+          const k = (p - 0.86) / 0.14;
+          alpha = 1 - k * k;
+          slideY = -k * 24;
+          scale = 1 - k * 0.05;
+        }
+
+        const clicked = p >= 0.44;
+        const clickDip = (p >= 0.40 && p < 0.48) ? (1 - Math.sin(((p - 0.40) / 0.08) * Math.PI) * 0.08) : 1;
+        const msg = ((subMsgInput && subMsgInput.value) || "ONLY 1% MOVE IN SILENCE — SUBSCRIBE IF YOU'RE ONE").trim().toUpperCase();
+
+        const cardW = 810;
+        const cardH = 186;
+        const cx = LOGICAL_W * 0.5;
+        const cy = 532 + slideY;
+        const px = -cardW * 0.5;
+        const py = -cardH * 0.5;
+
+        ctx.save();
+        ctx.globalAlpha = clamp01(alpha);
+        ctx.translate(cx, cy);
+        ctx.scale(scale, scale);
+
+        // Ambient glow behind card
+        ctx.save();
+        ctx.shadowColor = clicked ? "rgba(34, 197, 94, 0.55)" : "rgba(245, 183, 49, 0.55)";
+        ctx.shadowBlur = 34;
+        roundRectPath(ctx, px, py + 8, cardW, cardH, 30);
+        ctx.fillStyle = "rgba(0, 0, 0, 0.68)";
+        ctx.fill();
+        ctx.restore();
+
+        // Main Obsidian-Gold Card
+        roundRectPath(ctx, px, py, cardW, cardH, 30);
+        const cardGrad = ctx.createLinearGradient(0, py, 0, py + cardH);
+        cardGrad.addColorStop(0, "rgba(18, 20, 30, 0.97)");
+        cardGrad.addColorStop(1, "rgba(8, 10, 16, 0.97)");
+        ctx.fillStyle = cardGrad;
+        ctx.fill();
+        ctx.lineWidth = 3.5;
+        ctx.strokeStyle = clicked ? "#4ade80" : QP.goldBright;
+        ctx.stroke();
+
+        // Top Psychological Hook Strip (Gold-accented banner)
+        roundRectPath(ctx, px + 16, py + 14, cardW - 32, 62, 16);
+        ctx.fillStyle = clicked ? "rgba(34, 197, 94, 0.16)" : "rgba(245, 183, 49, 0.16)";
+        ctx.fill();
+        ctx.lineWidth = 1.8;
+        ctx.strokeStyle = clicked ? "rgba(74, 222, 128, 0.45)" : "rgba(253, 224, 71, 0.42)";
+        ctx.stroke();
+
+        // Fit powerful message cleanly inside banner
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        let msgFont = 24;
+        ctx.font = `900 ${msgFont}px "Montserrat", "Noto Sans Devanagari", system-ui, sans-serif`;
+        while (msgFont > 15 && ctx.measureText(msg).width > cardW - 68) {
+          msgFont -= 1;
+          ctx.font = `900 ${msgFont}px "Montserrat", "Noto Sans Devanagari", system-ui, sans-serif`;
+        }
+        ctx.fillStyle = clicked ? "#bbf7d0" : QP.goldBright;
+        ctx.fillText(msg, 0, py + 45);
+
+        // Bottom Row: QP Avatar + Channel Handle + Animated SUBSCRIBE Button
+        const rowY = py + 128;
+
+        // Left QP emblem
+        const avX = px + 58;
+        ctx.beginPath();
+        ctx.arc(avX, rowY, 34, 0, Math.PI * 2);
+        ctx.fillStyle = "#f8fafc";
+        ctx.fill();
+        ctx.lineWidth = 3.5;
+        ctx.strokeStyle = clicked ? "#4ade80" : QP.goldBright;
+        ctx.stroke();
+        ctx.fillStyle = "#090a0f";
+        ctx.font = '900 27px "Montserrat", system-ui, sans-serif';
+        ctx.textAlign = "center";
+        ctx.fillText("QP", avX, rowY + 1);
+
+        // Channel handle & power sub-caption
+        const cleanHandle = (handleInput.value || "@quietpowerdaily022").trim();
+        const shortHandle = cleanHandle.length > 22 ? cleanHandle.slice(0, 21) + "…" : cleanHandle;
+        ctx.textAlign = "left";
+        ctx.fillStyle = "#ffffff";
+        ctx.font = '800 25px "Montserrat", system-ui, sans-serif';
+        ctx.fillText(shortHandle, px + 108, rowY - 13);
+        ctx.fillStyle = clicked ? "#86efac" : "#cbd5e1";
+        ctx.font = '700 19px "Montserrat", system-ui, sans-serif';
+        ctx.fillText(clicked ? "Welcome to the Quiet 1% ✓" : "Daily Quiet Power & Mindset", px + 108, rowY + 17);
+
+        // Right SUBSCRIBE / SUBSCRIBED Button
+        const btnW = 248;
+        const btnH = 68;
+        const btnCx = px + cardW - btnW * 0.5 - 24;
+        const btnCy = rowY;
+
+        // Expanding click shockwave ripple
+        if (p >= 0.43 && p < 0.72) {
+          const rp = (p - 0.43) / 0.29;
+          ctx.save();
+          ctx.strokeStyle = `rgba(253, 224, 71, ${(1 - rp) * 0.85})`;
+          ctx.lineWidth = 4.5;
+          roundRectPath(ctx, btnCx - btnW * 0.5 - rp * 20, btnCy - btnH * 0.5 - rp * 15, btnW + rp * 40, btnH + rp * 30, 38);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        ctx.save();
+        ctx.translate(btnCx, btnCy);
+        const pulseBtn = !clicked ? (1 + Math.sin(p * 26) * 0.03) : 1;
+        ctx.scale(clickDip * pulseBtn, clickDip * pulseBtn);
+        if (!clicked) {
+          ctx.shadowColor = "rgba(255, 0, 51, 0.65)";
+          ctx.shadowBlur = 20;
+        }
+        roundRectPath(ctx, -btnW * 0.5, -btnH * 0.5, btnW, btnH, 34);
+        ctx.fillStyle = clicked ? "#18222f" : "#ff0033";
+        ctx.fill();
+        if (clicked) {
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = "#4ade80";
+          ctx.stroke();
+        }
+
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        if (!clicked) {
+          ctx.fillStyle = "#ffffff";
+          ctx.font = '900 25px "Montserrat", system-ui, sans-serif';
+          ctx.fillText("SUBSCRIBE", 0, 1);
+        } else {
+          ctx.fillStyle = "#f8fafc";
+          ctx.font = '800 22px "Montserrat", system-ui, sans-serif';
+          ctx.fillText("SUBSCRIBED", -18, 1);
+
+          // Animated ringing golden bell
+          const bellT = Math.max(0, p - 0.44);
+          const swing = Math.sin(bellT * 68) * Math.exp(-bellT * 6.5) * 0.46;
+          ctx.save();
+          ctx.translate(84, 0);
+          ctx.rotate(swing);
+          ctx.fillStyle = QP.goldBright;
+          ctx.beginPath();
+          ctx.arc(0, -5, 10, Math.PI, 0);
+          ctx.lineTo(12, 8);
+          ctx.lineTo(-12, 8);
+          ctx.closePath();
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(0, 11, 3.6, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+        ctx.restore();
+
+        // Gliding pointer cursor tapping the Subscribe button
+        if (p >= 0.20 && p < 0.60) {
+          let curAlpha = 1;
+          let curX = btnCx + 26;
+          let curY = btnCy + 14;
+          if (p < 0.40) {
+            const m = easeOutCubic((p - 0.20) / 0.20);
+            curX = btnCx + 108 - m * 82;
+            curY = btnCy + 72 - m * 58;
+            curAlpha = Math.min(1, m * 1.4);
+          } else if (p >= 0.50) {
+            curAlpha = Math.max(0, 1 - (p - 0.50) / 0.10);
+          }
+          const tapScale = (p >= 0.40 && p < 0.47) ? 0.84 : 1;
+          ctx.save();
+          ctx.globalAlpha *= curAlpha;
+          ctx.translate(curX, curY);
+          ctx.scale(tapScale, tapScale);
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(0, 32);
+          ctx.lineTo(10, 24);
+          ctx.lineTo(17, 37);
+          ctx.lineTo(24, 34);
+          ctx.lineTo(16, 21);
+          ctx.lineTo(27, 20);
+          ctx.closePath();
+          ctx.fillStyle = "#ffffff";
+          ctx.fill();
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = "#090a0f";
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        ctx.restore();
+      }
+
+      // ---- SOUND EFFECTS ONLY ENGINE (ZERO MUSIC — PURE SYNCED IMPACT SFX + SUBSCRIBE BELL!) ----
       async function buildRaceAudioBuffer(totalSec) {
-        const songKey = songSelect.value;
         const compiled = compileUniversalScript(totalSec);
-        const offsetSec = getAudioOffsetSec();
         const dropTime = compiled.dropSec;
+        const subMode = subCtaSelect ? subCtaSelect.value : "finale";
         const sceneSig = compiled.scenes.map(s => `${s.engine}:${s.startSec.toFixed(2)}`).join(",");
         const sampleRate = 48000;
         const totalSamples = Math.ceil(totalSec * sampleRate);
-        const key = `${songKey}|${totalSec}|${dropTime.toFixed(2)}|${offsetSec.toFixed(2)}|${sceneSig}|${uploadedAudioBuffer ? uploadedAudioBuffer.duration.toFixed(2) : "none"}`;
+        const key = `sfx_only|${totalSec}|${dropTime.toFixed(2)}|${subMode}|${sceneSig}`;
         if (synthCacheBuffer && synthCacheKey === key) return synthCacheBuffer;
 
         const OfflineAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
@@ -8371,131 +8426,6 @@ Make scene 1 an explosive 0:00 hook, build tension through the middle, and end t
         const buf = offline.createBuffer(2, totalSamples, sampleRate);
         const L = buf.getChannelData(0), R = buf.getChannelData(1);
 
-        const hasBreakdown = totalSec >= 48;
-        const breakStart = hasBreakdown ? totalSec * 0.48 : 9999;
-        const breakEnd = hasBreakdown ? totalSec * 0.58 : 9999;
-        const finaleTime = compiled.scenes.length > 1 ? compiled.scenes[compiled.scenes.length - 1].startSec : totalSec * 0.88;
-
-        if (songKey === "uploaded" && uploadedAudioBuffer) {
-          const upOff = new OfflineAC(2, totalSamples, sampleRate);
-          const src = upOff.createBufferSource();
-          src.buffer = uploadedAudioBuffer;
-          src.loop = true;
-          const safeOffset = uploadedAudioBuffer.duration > 1 ? (offsetSec % uploadedAudioBuffer.duration) : 0;
-          src.connect(upOff.destination);
-          src.start(0, safeOffset, totalSec);
-          const renderedUp = await upOff.startRendering();
-          const uL = renderedUp.getChannelData(0), uR = renderedUp.getChannelData(1);
-          const fadeTailSmp = Math.floor(sampleRate * 0.35);
-          for (let i = 0; i < totalSamples; i++) {
-            const tail = i > totalSamples - fadeTailSmp ? (totalSamples - i) / fadeTailSmp : 1;
-            L[i] = uL[i] * 0.90 * tail;
-            R[i] = uR[i] * 0.90 * tail;
-          }
-        } else if (TRENDING_SONGS[songKey]) {
-          const cfg = TRENDING_SONGS[songKey];
-          const beatSec = 60 / cfg.bpm;
-          const sixteenthSec = beatSec * 0.25;
-          const dryL = new Float32Array(totalSamples);
-          const dryR = new Float32Array(totalSamples);
-
-          const kickSteps = cfg.groove === "funk"
-            ? new Set([0, 3, 6, 8, 11, 14])
-            : (cfg.groove === "phonk" ? new Set([0, 6, 8, 14]) : new Set([0, 8]));
-          const snareSteps = new Set([4, 12]);
-
-          for (let i = 0; i < totalSamples; i++) {
-            const t = i / sampleRate;
-            const tRel = Math.max(0, t - dropTime);
-            const stepFloat = (t >= dropTime ? tRel : t) / sixteenthSec;
-            const stepIdx = Math.floor(stepFloat);
-            const stepPos = stepFloat - stepIdx;
-            const stepInBar = stepIdx % 16;
-            const barIdx = Math.floor(stepIdx / 16);
-            const bassFreq = cfg.bass[barIdx % cfg.bass.length];
-
-            const inBreakdown = t >= breakStart && t < breakEnd;
-            const isDrop2 = hasBreakdown && t >= breakEnd && t < finaleTime;
-            const isDropped = t >= dropTime && t < finaleTime && !inBreakdown;
-            const isVictory = t >= finaleTime;
-            let sL = 0, sR = 0;
-
-            if (isDropped) {
-              const boost = isDrop2 ? 1.12 : 1.0;
-              if (kickSteps.has(stepInBar)) {
-                const kT = stepPos * sixteenthSec;
-                const kFreq = 115 * Math.exp(-kT * 28) + bassFreq;
-                const kEnv = Math.exp(-kT * 11) * Math.min(1, kT / 0.004);
-                const kVal = Math.tanh(Math.sin(2 * Math.PI * kFreq * kT) * cfg.drive) * kEnv * 0.46 * boost;
-                sL += kVal; sR += kVal;
-              }
-              if (snareSteps.has(stepInBar)) {
-                const nT = stepPos * sixteenthSec;
-                const snap = Math.sin(2 * Math.PI * 195 * nT) * Math.exp(-nT * 38) * 0.24;
-                const noise = (hash01(i * 0.19) * 2 - 1) * Math.exp(-nT * 24) * 0.21;
-                sL += (noise + snap) * 0.95; sR += (noise + snap) * 1.05;
-              }
-              if (stepInBar % 2 === 0 || isDrop2) {
-                const h = (hash01(i * 0.71) * 2 - 1) * Math.exp(-stepPos * 15) * (isDrop2 ? 0.065 : 0.05);
-                sL += h; sR += h;
-              }
-              const barPos = (stepFloat % 16) / 16;
-              const subVal = Math.tanh(Math.sin(2 * Math.PI * bassFreq * t) * (cfg.drive * 0.85)) * Math.exp(-barPos * 1.35) * 0.26 * boost;
-              sL += subVal; sR += subVal;
-
-              if (stepInBar % 2 === 0) {
-                const oct = isDrop2 && (barIdx % 4 >= 2) ? 1.5 : 1.0;
-                const rNote = cfg.riff[Math.floor(stepIdx / 2) % cfg.riff.length] * (oct === 1.5 ? 1.0 : 1.0);
-                const rT = stepPos * sixteenthSec * 2;
-                const rEnv = Math.exp(-rT * (cfg.groove === "wave" ? 4.5 : 9.0)) * Math.min(1, rT / 0.005);
-                const toneL = Math.sin(2 * Math.PI * rNote * t) * 0.6 + Math.sin(2 * Math.PI * rNote * 1.498 * t) * 0.4;
-                const toneR = Math.sin(2 * Math.PI * (rNote * 1.004) * t) * 0.6 + Math.sin(2 * Math.PI * (rNote * 1.503) * t) * 0.4;
-                const driveLead = cfg.groove === "wave" ? 1.2 : 1.9;
-                sL += Math.tanh(toneL * driveLead) * rEnv * 0.19 * boost;
-                sR += Math.tanh(toneR * driveLead) * rEnv * 0.19 * boost;
-              }
-            } else if (isVictory) {
-              const vt = t - finaleTime;
-              const sw = Math.min(1, vt / 0.55);
-              const root = cfg.bass[0] * 2;
-              const padL = Math.sin(2 * Math.PI * root * t) * 0.34 + Math.sin(2 * Math.PI * root * 1.5 * t) * 0.26 + Math.sin(2 * Math.PI * root * 2.0 * t) * 0.18;
-              const padR = Math.sin(2 * Math.PI * (root * 1.003) * t) * 0.34 + Math.sin(2 * Math.PI * (root * 1.497) * t) * 0.26 + Math.sin(2 * Math.PI * root * 2.0 * t) * 0.18;
-              // Keep slow epic 808 heartbeat under victory swell
-              const hb = Math.exp(-((vt % (beatSec * 2)) / (beatSec * 2)) * 7) * 0.26;
-              const hbTone = Math.sin(2 * Math.PI * cfg.bass[0] * t) * hb;
-              sL += padL * sw * 0.30 + hbTone;
-              sR += padR * sw * 0.30 + hbTone;
-            } else {
-              // Atmospheric moody Intro OR Mid-Video Breakdown tension riser!
-              const pEnv = Math.exp(-(stepFloat % 4) * 1.1);
-              const introSub = Math.tanh(Math.sin(2 * Math.PI * bassFreq * t) * 1.8) * pEnv * 0.26;
-              const rNote = cfg.riff[Math.floor(stepIdx / 4) % cfg.riff.length] * 0.5;
-              const darkPad = Math.sin(2 * Math.PI * rNote * t) * Math.exp(-(stepFloat % 4) * 0.85) * 0.16;
-              // Subtle tension riser right before the drop!
-              let riser = 0;
-              const secToDrop = inBreakdown ? (breakEnd - t) : (dropTime - t);
-              if (secToDrop > 0 && secToDrop < 1.2) {
-                const ru = 1 - secToDrop / 1.2;
-                riser = (hash01(i * 0.37) * 2 - 1) * ru * ru * 0.16;
-              }
-              sL += introSub + darkPad + riser;
-              sR += introSub + darkPad * 0.92 + riser;
-            }
-            const tailFade = t > totalSec - 0.30 ? clamp01((totalSec - t) / 0.30) : 1;
-            dryL[i] = sL * tailFade; dryR[i] = sR * tailFade;
-          }
-
-          const d1 = 1847, d2 = 2593, d3 = 3517, d4 = 4639;
-          const wet = cfg.reverb, dryGain = 1.0 - wet * 0.35;
-          for (let i = 0; i < totalSamples; i++) {
-            const rL = (i >= d1 ? dryL[i - d1] * 0.38 : 0) + (i >= d2 ? dryR[i - d2] * 0.28 : 0) + (i >= d3 ? dryL[i - d3] * 0.20 : 0) + (i >= d4 ? dryR[i - d4] * 0.14 : 0);
-            const rR = (i >= d1 ? dryR[i - d1] * 0.38 : 0) + (i >= d2 ? dryL[i - d2] * 0.28 : 0) + (i >= d3 ? dryR[i - d3] * 0.20 : 0) + (i >= d4 ? dryL[i - d4] * 0.14 : 0);
-            L[i] += dryL[i] * dryGain + rL * wet;
-            R[i] += dryR[i] * dryGain + rR * wet;
-          }
-        }
-
-        // Beat-Locked Transition Whooshes + Scene Impact SFX Layer!
         function addBurst(timeSec, durSec, fn) {
           const startSmp = Math.max(0, Math.floor(timeSec * sampleRate));
           const lenSmp = Math.min(totalSamples - startSmp, Math.floor(durSec * sampleRate));
@@ -8505,34 +8435,50 @@ Make scene 1 an explosive 0:00 hook, build tension through the middle, and end t
           }
         }
 
-        // Subtle 0:00 Hook Hit
-        addBurst(0.02, 0.35, (dt) => Math.sin(2 * Math.PI * (135 * Math.exp(-dt * 14) + 46) * dt) * Math.exp(-dt * 9) * 0.34);
+        // 0:00 Anti-Swipe Hook Sub-Hit
+        addBurst(0.02, 0.38, (dt) => Math.sin(2 * Math.PI * (140 * Math.exp(-dt * 14) + 45) * dt) * Math.exp(-dt * 8.5) * 0.42);
 
         compiled.scenes.forEach((sc, idx) => {
-          // Smooth low whoosh on every scene transition cut
+          // Smooth cinematic transition whoosh on every scene cut
           if (idx > 0) {
-            addBurst(Math.max(0, sc.startSec - 0.08), 0.24, (dt, k) => {
-              const env = Math.sin(clamp01(dt / 0.24) * Math.PI);
-              return (hash01(k * 0.41) * 2 - 1) * env * 0.12 + Math.sin(2 * Math.PI * (90 + dt * 260) * dt) * env * 0.10;
+            addBurst(Math.max(0, sc.startSec - 0.08), 0.26, (dt, k) => {
+              const env = Math.sin(clamp01(dt / 0.26) * Math.PI);
+              return (hash01(k * 0.41) * 2 - 1) * env * 0.16 + Math.sin(2 * Math.PI * (95 + dt * 280) * dt) * env * 0.13;
             });
           }
           if (sc.engine === "soundwave" || sc.engine === "meter") {
-            addBurst(sc.startSec + sc.durSec * 0.64, 0.65, (dt) => {
-              const sub = Math.sin(2 * Math.PI * (120 * Math.exp(-dt * 10) + 42) * dt) * Math.exp(-dt * 6) * 0.40;
-              const shimmer = Math.sin(2 * Math.PI * 660 * dt) * Math.exp(-dt * 8) * 0.15;
+            addBurst(sc.startSec + sc.durSec * 0.64, 0.68, (dt) => {
+              const sub = Math.sin(2 * Math.PI * (125 * Math.exp(-dt * 10) + 42) * dt) * Math.exp(-dt * 6) * 0.46;
+              const shimmer = Math.sin(2 * Math.PI * 660 * dt) * Math.exp(-dt * 8) * 0.18;
               return sub + shimmer;
             });
           } else if (sc.engine === "weight" || sc.engine === "duel" || sc.engine === "presence" || sc.engine === "gauntlet") {
-            addBurst(sc.startSec + sc.durSec * 0.54, 0.65, (dt, k) => {
-              const boom = Math.sin(2 * Math.PI * (135 * Math.exp(-dt * 16) + 40) * dt) * Math.exp(-dt * 7) * 0.44;
-              const shatter = (hash01(k * 0.89) * 2 - 1) * Math.exp(-dt * 8) * 0.24;
+            addBurst(sc.startSec + sc.durSec * 0.50, 0.68, (dt, k) => {
+              const boom = Math.sin(2 * Math.PI * (138 * Math.exp(-dt * 16) + 40) * dt) * Math.exp(-dt * 7) * 0.50;
+              const shatter = (hash01(k * 0.89) * 2 - 1) * Math.exp(-dt * 8) * 0.28;
               return boom + shatter;
             });
           } else if (sc.engine === "trustbridge" || sc.engine === "flip") {
-            addBurst(sc.startSec + sc.durSec * 0.45, 0.52, (dt, k) => {
-              return (hash01(k * 0.57) * 2 - 1) * Math.exp(-dt * 9) * 0.24 + Math.sin(2 * Math.PI * 523.25 * dt) * Math.exp(-dt * 6) * 0.18;
+            addBurst(sc.startSec + sc.durSec * 0.45, 0.55, (dt, k) => {
+              return (hash01(k * 0.57) * 2 - 1) * Math.exp(-dt * 9) * 0.28 + Math.sin(2 * Math.PI * 523.25 * dt) * Math.exp(-dt * 6) * 0.22;
             });
           }
+        });
+
+        // Subscribe Pop-Up Entrance Pop + Click Bell Chime SFX!
+        const subWins = getStickmanSubWindows(totalSec, compiled);
+        subWins.forEach((w) => {
+          // Soft slide-in whoosh
+          addBurst(w.start, 0.18, (dt) => Math.sin(2 * Math.PI * (240 + dt * 520) * dt) * Math.sin(clamp01(dt / 0.18) * Math.PI) * 0.16);
+          // Crisp click pop + golden bell chime right as Subscribe flips to Subscribed
+          addBurst(w.clickAt, 0.45, (dt) => {
+            const pop = dt < 0.018 ? Math.sin(2 * Math.PI * 540 * dt) * Math.exp(-dt * 170) * 0.30 : 0;
+            const bell = (
+              Math.sin(2 * Math.PI * 1318.5 * dt) * 0.72 +
+              Math.sin(2 * Math.PI * 1975.5 * dt) * 0.28
+            ) * Math.exp(-dt * 10.5) * Math.min(1, dt / 0.004) * 0.26;
+            return pop + bell;
+          });
         });
 
         for (let i = 0; i < totalSamples; i++) {
@@ -8743,10 +8689,12 @@ Make scene 1 an explosive 0:00 hook, build tension through the middle, and end t
 
       function setRaceControlsLocked(locked) {
         exportBtn.disabled = locked; playBtn.disabled = locked; aiGenBtn.disabled = locked;
-        scriptInput.disabled = locked; durationInput.disabled = locked; songSelect.disabled = locked;
+        scriptInput.disabled = locked; durationInput.disabled = locked;
         resSelect.disabled = locked; engineSelect.disabled = locked;
+        if (subCtaSelect) subCtaSelect.disabled = locked;
+        if (subPresetSelect) subPresetSelect.disabled = locked;
+        if (subMsgInput) subMsgInput.disabled = locked;
         if (dropSecInput) dropSecInput.disabled = locked;
-        if (audioOffsetInput) audioOffsetInput.disabled = locked;
         if (autoFitBtn) autoFitBtn.disabled = locked;
         [len24Btn, len37Btn, len60Btn, len90Btn].forEach(b => { if (b) b.disabled = locked; });
       }
